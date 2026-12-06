@@ -1,12 +1,12 @@
 # Product Analysis Agent (PAA)
 
-## Version 2.0.45 · Spec Kit / SDD
+## Version 2.0.46 · Spec Kit / SDD
 
-[Download the SDD source](PAA-2.0.45-SDD-source.zip). Extract the archive before building.
+[Download the SDD source](PAA-2.0.46-SDD-source.zip). Extract the archive before building.
 
-PAA compares API contracts, requirements and backend implementation evidence. Import a project ZIP, a browser-selected folder or an authorized Git branch. Select the document goal and preferred source from Analysis settings. Disable, enable or choose an AI connection without removing its credentials. The new controls support Persian and English, in the System and Dotin themes.
+PAA compares API contracts, requirements and backend implementation evidence. Import a project ZIP, a browser-selected folder, a registered Git branch, or a GitHub repository. Add typed hints or upload a readable hint document. Select the document goal and preferred source from Analysis settings. Disable, enable or choose an AI connection without removing its credentials. The new controls support Persian and English, in the System and Dotin themes.
 
-For Git import, install Git on the application host and register allowed repositories per user through PAA_CODE_REPOSITORIES. See SDD/RELEASE_2.0.45_FA.md inside the archive for the configuration format. The folder picker can be used from a physical or virtual desktop.
+For Git import, install Git on the application host and register allowed repositories per user through PAA_CODE_REPOSITORIES. See SDD/RELEASE_2.0.46_FA.md inside the archive for the configuration format. The folder picker can be used from a physical or virtual desktop.
 
 ### Build and verify
 
