@@ -1,8 +1,8 @@
 # Product Analysis Agent (PAA)
 
-## Version 2.0.50 · Spec Kit / SDD
+## Version 2.0.51 · Spec Kit / SDD
 
-[Download the SDD source](PAA-2.0.50-SDD-source.zip). Extract the archive before building.
+[Download the SDD source](PAA-2.0.51-SDD-source.zip). Extract the archive before building.
 
 PAA compares API contracts, requirements and backend implementation evidence. Import a project ZIP, a browser-selected folder, a registered Git branch, or a GitHub repository. Add typed hints or upload a readable hint document. Select the document goal and preferred source from Analysis settings. Disable, enable or choose an AI connection without removing its credentials. The new controls support Persian and English, in the System and Dotin themes.
 
@@ -13,6 +13,8 @@ Swagger reports display compact differences with expandable long values. Downloa
 The Swagger bell keeps availability and contract-change history across sessions. Signing in triggers fresh checks. Only newly confirmed events trigger live notifications.
 
 The GitHub tab also accepts a link to a ZIP file page in a repository. Use the branch field to disambiguate branch names that contain slashes. Public archives do not need a token.
+
+For a saved analysis with services, open Documentation and find Test and acceptance exports after the full analysis report.
 
 ### Build and verify
 
