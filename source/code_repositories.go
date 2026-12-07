@@ -1,15 +1,14 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"net/http"
 	"net/url"
 	"os"
@@ -55,12 +54,8 @@ func (a *App) codeCatalog(w http.ResponseWriter, r *http.Request, u *User) {
 	jsonWrite(w, 200, out)
 }
 func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) {
-	id, _ := strconv.Atoi(r.PathValue("id"))
-	a.store.mu.RLock()
-	b := a.store.businessByIDLocked(id)
-	ok := b != nil && a.store.hasTeamAccessLocked(u.ID, u.Role, b.TeamID)
-	a.store.mu.RUnlock()
-	if !ok || u.Role == "VIEWER" {
+	id, ok := a.codeImportBusiness(r, u)
+	if !ok {
 		jsonError(w, 403, "Access denied")
 		return
 	}
@@ -74,6 +69,8 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		return
 	}
 	var repo codeRepository
+	var subpath string
+	branchProvided := in.Branch != ""
 	for _, p := range codeRepositories() {
 		if p.Name == in.Name && p.UserID == u.ID {
 			repo = p
@@ -101,16 +98,32 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 			a.saveCodeIndex(w, u, id, target.repo+" @ "+target.ref+":"+target.file, index)
 			return
 		}
-		name, err := canonicalGitHubRepository(in.Name)
+		name, ref, folder, err := githubRepositorySelection(in.Name, in.Branch)
 		if err != nil {
-			jsonError(w, 400, "Enter a GitHub repository URL or owner/repository.")
+			jsonError(w, 400, err.Error())
 			return
 		}
 		repo = codeRepository{Name: name, Location: "https://github.com/" + name + ".git"}
+		subpath, in.Branch = folder, ref
 	}
 	if repo.Name == "" {
 		jsonError(w, 404, "Repository unavailable")
 		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Minute)
+	defer cancel()
+	if filepath.IsAbs(repo.Location) && !in.GitHub && in.Branch == "" {
+		if _, err := os.Lstat(filepath.Join(repo.Location, ".git")); errors.Is(err, os.ErrNotExist) {
+			if _, bareErr := os.Stat(filepath.Join(repo.Location, "HEAD")); errors.Is(bareErr, os.ErrNotExist) {
+				index, err := collectHostCodeFolder(ctx, repo.Location)
+				if err != nil {
+					codeImportError(w, err)
+					return
+				}
+				a.saveCodeIndex(w, u, id, repo.Name, index)
+				return
+			}
+		}
 	}
 	tmp, e := os.MkdirTemp("", "paa-repo-")
 	if e != nil {
@@ -118,11 +131,9 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		return
 	}
 	defer os.RemoveAll(tmp)
-	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
-	defer cancel()
-	git := func(args ...string) (string, error) {
+	gitCommand := func(args ...string) (*exec.Cmd, error) {
 		cmd := exec.CommandContext(ctx, "git", args...)
-		cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_ALLOW_PROTOCOL=file:https:ssh")
+		cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_LITERAL_PATHSPECS=1", "GIT_ALLOW_PROTOCOL=file:https:ssh")
 		if in.GitHub {
 			cmd.Env = append(cmd.Env, "GIT_ALLOW_PROTOCOL=https", "GIT_CONFIG_COUNT=2", "GIT_CONFIG_KEY_0=http.followRedirects", "GIT_CONFIG_VALUE_0=false", "GIT_CONFIG_KEY_1=credential.helper", "GIT_CONFIG_VALUE_1=")
 		}
@@ -130,7 +141,7 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		if in.Token != "" {
 			remote, err := url.Parse(repo.Location)
 			if err != nil || remote.Scheme != "https" || remote.User != nil || strings.ContainsAny(in.Token, "\r\n") {
-				return "", fmt.Errorf("Invalid HTTPS authorization")
+				return nil, fmt.Errorf("Invalid HTTPS authorization")
 			}
 			username := "oauth2"
 			if in.GitHub {
@@ -138,8 +149,38 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 			}
 			cmd.Env = append(cmd.Env, "GIT_CONFIG_COUNT=3", "GIT_CONFIG_KEY_0=http."+repo.Location+".extraHeader", "GIT_CONFIG_VALUE_0=Authorization: Basic "+base64.StdEncoding.EncodeToString([]byte(username+":"+in.Token)), "GIT_CONFIG_KEY_1=http.followRedirects", "GIT_CONFIG_VALUE_1=false", "GIT_CONFIG_KEY_2=credential.helper", "GIT_CONFIG_VALUE_2=")
 		}
+		cmd.Dir = tmp
+		return cmd, nil
+	}
+	git := func(args ...string) (string, error) {
+		cmd, err := gitCommand(args...)
+		if err != nil {
+			return "", err
+		}
 		o, e := cmd.Output()
 		return strings.TrimSpace(string(o)), e
+	}
+	if in.GitHub && subpath != "" && !branchProvided {
+		segments := strings.Split(in.Branch+"/"+subpath, "/")
+		if len(segments) <= 32 {
+			args := []string{"ls-remote", "--heads", "--tags", repo.Location}
+			for i := 1; i < len(segments); i++ {
+				candidate := strings.Join(segments[:i], "/")
+				args = append(args, "refs/heads/"+candidate, "refs/tags/"+candidate)
+			}
+			if refs, err := git(args...); err == nil {
+				for _, line := range strings.Split(refs, "\n") {
+					_, ref, ok := strings.Cut(line, "\t")
+					if !ok {
+						continue
+					}
+					name := strings.TrimPrefix(strings.TrimPrefix(ref, "refs/heads/"), "refs/tags/")
+					if rest, ok := strings.CutPrefix(in.Branch+"/"+subpath, name+"/"); ok && len(name) > len(in.Branch) {
+						in.Branch, subpath = name, rest
+					}
+				}
+			}
+		}
 	}
 	root := repo.Location
 	ref := "HEAD"
@@ -152,17 +193,33 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 	}
 	if !filepath.IsAbs(root) {
 		dest := filepath.Join(tmp, "source")
-		args := []string{"clone", "--depth=1", "--no-tags", "--no-checkout"}
+		args := []string{"clone", "--depth=1", "--single-branch", "--no-tags", "--no-checkout"}
 		if in.Branch != "" {
 			args = append(args, "--branch", in.Branch)
 		}
 		args = append(args, "--", root, dest)
-		if _, e = git(args...); e != nil {
-			jsonError(w, 422, "Check repository access and branch")
+		_, decodeErr := hex.DecodeString(in.Branch)
+		pinnedCommit := in.GitHub && len(in.Branch) == 40 && decodeErr == nil
+		if pinnedCommit {
+			if _, e = git("init", "--", dest); e == nil {
+				_, e = git("-C", dest, "fetch", "--depth=1", "--no-tags", "--", root, in.Branch)
+			}
+		} else {
+			_, e = git(args...)
+		}
+		if e != nil {
+			if ctx.Err() != nil {
+				jsonError(w, 504, "مهلت خواندن مخزن تمام شد. دسترسی شبکه و اندازهٔ مخزن را بررسی کنید.")
+			} else {
+				jsonError(w, 422, "خواندن مخزن انجام نشد. دسترسی میزبان سامانه به Git، مجوز خواندن و نام شاخه را بررسی کنید.")
+			}
 			return
 		}
 		root = dest
 		ref = "HEAD"
+		if pinnedCommit {
+			ref = "FETCH_HEAD"
+		}
 	}
 	commit, e := git("-C", root, "rev-parse", "--verify", ref+"^{commit}")
 	if e != nil {
@@ -170,22 +227,55 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		return
 	}
 	archive := filepath.Join(tmp, "source.zip")
-	if _, e = git("-C", root, "archive", "--format=zip", "-o", archive, commit); e != nil {
-		jsonError(w, 422, "Cannot read source")
+	args := []string{"-C", root, "archive", "--format=zip", commit}
+	if subpath != "" {
+		args = append(args, "--", subpath)
+	}
+	cmd, err := gitCommand(args...)
+	if err != nil {
+		codeImportError(w, err)
 		return
 	}
-	index, e := collectCodeIndex(archive)
+	file, err := os.OpenFile(archive, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		codeImportError(w, err)
+		return
+	}
+	destination := &codeArchiveWriter{file: file, remaining: maxCodeTransfer}
+	cmd.Stdout = destination
+	err = cmd.Run()
+	closeErr := file.Close()
+	if destination.remaining < 0 {
+		codeImportError(w, errCodeIndexLimit)
+		return
+	}
+	if err != nil {
+		codeImportError(w, err)
+		return
+	}
+	if closeErr != nil {
+		codeImportError(w, closeErr)
+		return
+	}
+	index, e := collectCodeIndexContext(ctx, archive)
+	if in.GitHub && errors.Is(e, errCodeIndexEmpty) {
+		index, e = indexSinglePackagedSource(ctx, archive)
+	}
 	if e != nil {
 		if in.GitHub && errors.Is(e, errCodeIndexEmpty) {
-			jsonError(w, 422, "در شاخهٔ GitHub کد قابل پردازش پیدا نشد. اگر سورس داخل ZIP است، لینک همان فایل را وارد کنید.")
+			jsonError(w, 422, "در مسیر انتخاب‌شدهٔ GitHub شواهد کد شناسایی نشد. پوشهٔ سورس را بررسی کنید.")
 			return
 		}
-		jsonError(w, 422, e.Error())
+		codeImportError(w, e)
 		return
 	}
 	a.saveCodeIndex(w, u, id, repo.Name+" @ "+commit, index)
 }
 func (a *App) saveCodeIndex(w http.ResponseWriter, u *User, id int, name, index string) {
+	a.saveImportedEvidence(w, u, id, "BACKEND_CODE", name, index)
+}
+
+func (a *App) saveImportedEvidence(w http.ResponseWriter, u *User, id int, kind, name, index string) {
 	var e error
 	dir := filepath.Join(a.store.DataDir(), "storage", "business", strconv.Itoa(id))
 	if e = os.MkdirAll(dir, 0700); e != nil {
@@ -216,14 +306,14 @@ func (a *App) saveCodeIndex(w http.ResponseWriter, u *User, id int, name, index 
 	v := 1
 	for i := range a.store.state.Sources {
 		s := &a.store.state.Sources[i]
-		if s.BusinessID == id && s.SourceType == "BACKEND_CODE" {
+		if s.BusinessID == id && s.SourceType == kind {
 			if s.VersionNo >= v {
 				v = s.VersionNo + 1
 			}
 			s.IsCurrent = false
 		}
 	}
-	s := BusinessSource{ID: a.store.nextIDLocked(), BusinessID: id, SourceType: "BACKEND_CODE", VersionNo: v, IsCurrent: true, Path: f.Name(), Filename: name, Checksum: fmt.Sprintf("%x", sha256.Sum256([]byte(index))), UploadedBy: u.ID, CreatedAt: nowISO()}
+	s := BusinessSource{ID: a.store.nextIDLocked(), BusinessID: id, SourceType: kind, VersionNo: v, IsCurrent: true, Path: f.Name(), Filename: name, Checksum: fmt.Sprintf("%x", sha256.Sum256([]byte(index))), UploadedBy: u.ID, CreatedAt: nowISO()}
 	a.store.state.Sources = append(a.store.state.Sources, s)
 	if e = a.store.saveLocked(); e != nil {
 		a.store.state.Sources, a.store.state.NextID = original, nextID
@@ -234,67 +324,174 @@ func (a *App) saveCodeIndex(w http.ResponseWriter, u *User, id int, name, index 
 	jsonWrite(w, 200, map[string]bool{"ok": true})
 }
 
-func (a *App) importFolder(w http.ResponseWriter, r *http.Request, u *User) {
+const (
+	codeUploadLimit      = "حجم منبع کد از ظرفیت پردازش بیشتر است. فقط ماژول مرتبط را انتخاب کنید."
+	codeUploadInvalid    = "فایل یا پوشهٔ کد کامل دریافت نشد یا قابل خواندن نیست."
+	codeUploadStorage    = "سامانه نتوانست فایل را در فضای موقت ذخیره کند."
+	codeUploadNoEvidence = "در منبع انتخابی کد قابل شناسایی برای تحلیل پیدا نشد."
+)
+
+func (a *App) codeImportBusiness(r *http.Request, u *User) (int, bool) {
 	id, _ := strconv.Atoi(r.PathValue("id"))
 	a.store.mu.RLock()
-	b := a.store.businessByIDLocked(id)
-	ok := b != nil && a.store.hasTeamAccessLocked(u.ID, u.Role, b.TeamID)
-	a.store.mu.RUnlock()
-	if !ok || u.Role == "VIEWER" {
+	defer a.store.mu.RUnlock()
+	business := a.store.businessByIDLocked(id)
+	return id, business != nil && u.Role != "VIEWER" && a.store.hasTeamAccessLocked(u.ID, u.Role, business.TeamID)
+}
+
+func codeImportError(w http.ResponseWriter, err error) {
+	var limit *http.MaxBytesError
+	var disk *os.PathError
+	switch {
+	case errors.As(err, &limit), errors.Is(err, errCodeIndexLimit):
+		jsonError(w, 413, codeUploadLimit)
+	case errors.Is(err, errCodeUnsupported), errors.Is(err, errMultiplePackagedSources):
+		jsonError(w, 422, err.Error())
+	case errors.Is(err, errCodeIndexEmpty):
+		jsonError(w, 422, codeUploadNoEvidence)
+	case errors.As(err, &disk):
+		jsonError(w, 500, codeUploadStorage)
+	default:
+		jsonError(w, 422, codeUploadInvalid)
+	}
+}
+
+func (a *App) importCodeZIP(w http.ResponseWriter, r *http.Request, u *User) {
+	id, ok := a.codeImportBusiness(r, u)
+	if !ok {
 		jsonError(w, 403, "Access denied")
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
-	if e := r.ParseMultipartForm(4 << 20); e != nil {
-		jsonError(w, 400, "Select a smaller module")
+	r.Body = http.MaxBytesReader(w, r.Body, maxCodeTransfer+1<<20)
+	parts, err := r.MultipartReader()
+	if err != nil {
+		codeImportError(w, err)
 		return
 	}
-	defer r.MultipartForm.RemoveAll()
-	files := r.MultipartForm.File["file"]
-	paths := r.MultipartForm.Value["path"]
-	if len(files) == 0 || len(files) != len(paths) {
-		jsonError(w, 400, "Invalid source folder")
-		return
-	}
-	f, e := os.CreateTemp("", "paa-folder-*.zip")
-	if e != nil {
-		jsonError(w, 500, "Temporary storage unavailable")
-		return
-	}
-	defer os.Remove(f.Name())
-	defer f.Close()
-	z := zip.NewWriter(f)
-	for i, h := range files {
-		name := paths[i]
-		if !sourceFile(name) || !fs.ValidPath(name) || strings.ContainsAny(name, "\\\r\n") {
-			jsonError(w, 400, "Invalid source path")
+	index := codeIndexBuilder{ctx: r.Context()}
+	var names []string
+	for {
+		part, err := parts.NextPart()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			codeImportError(w, err)
 			return
 		}
-		dst, e := z.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Store})
-		if e != nil {
-			jsonError(w, 500, "Archive error")
+		name := part.FileName()
+		if part.FormName() != "file" || !validCodePath(name) || (!sourceFile(name) && codeArchiveFormat(name) == "") {
+			codeImportError(w, errCodeUnsupported)
 			return
 		}
-		in, e := h.Open()
-		if e != nil {
-			jsonError(w, 400, "Unreadable file")
+		if len(names) >= 128 {
+			codeImportError(w, errCodeIndexLimit)
 			return
 		}
-		_, e = io.Copy(dst, in)
-		in.Close()
-		if e != nil {
-			jsonError(w, 500, "Archive error")
+		names = append(names, name)
+		if codeArchiveFormat(name) == "" {
+			err = index.add(name, part)
+		} else {
+			err = indexUploadedCodeArchive(&index, part, name)
+		}
+		if err != nil {
+			codeImportError(w, err)
 			return
 		}
 	}
-	if z.Close() != nil || f.Close() != nil {
-		jsonError(w, 500, "Archive error")
+	result, err := index.result()
+	if err != nil {
+		codeImportError(w, err)
 		return
 	}
-	index, e := collectCodeIndex(f.Name())
-	if e != nil {
-		jsonError(w, 422, e.Error())
+	name := names[0]
+	if len(names) > 1 {
+		name = fmt.Sprintf("%s + %d", name, len(names)-1)
+	}
+	a.saveCodeIndex(w, u, id, name, result)
+}
+
+func indexUploadedCodeArchive(index *codeIndexBuilder, source io.Reader, name string) error {
+	file, err := os.CreateTemp("", "paa-code-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	size, err := io.Copy(file, io.LimitReader(source, maxCodeTransfer+1))
+	closeErr := file.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if size > maxCodeTransfer {
+		return errCodeIndexLimit
+	}
+	return indexCodeAsset(index, file.Name(), name)
+}
+
+func indexCodeFolder(r *http.Request) (string, string, error) {
+	parts, err := r.MultipartReader()
+	if err != nil {
+		return "", "", err
+	}
+	index := codeIndexBuilder{ctx: r.Context()}
+	var folder string
+	for count := 0; ; count++ {
+		part, err := parts.NextPart()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return "", "", err
+		}
+		if count >= maxCodeEntries {
+			return "", "", errCodeIndexLimit
+		}
+		name, err := url.PathUnescape(part.FileName())
+		if err != nil || part.FormName() != "file" || !validCodePath(name) || !sourceFile(name) {
+			return "", "", errors.New("invalid folder entry")
+		}
+		root, _, ok := strings.Cut(name, "/")
+		if !ok || (folder != "" && root != folder) {
+			return "", "", errors.New("invalid folder root")
+		}
+		folder = root
+		if err := index.add(name, part); err != nil {
+			return "", "", err
+		}
+	}
+	result, err := index.result()
+	return folder, result, err
+}
+
+func (a *App) importFolder(w http.ResponseWriter, r *http.Request, u *User) {
+	id, ok := a.codeImportBusiness(r, u)
+	if !ok {
+		jsonError(w, 403, "Access denied")
 		return
 	}
-	a.saveCodeIndex(w, u, id, strings.Split(paths[0], "/")[0], index)
+	r.Body = http.MaxBytesReader(w, r.Body, maxCodeTransfer+64<<20)
+	name, index, err := indexCodeFolder(r)
+	if err != nil {
+		codeImportError(w, err)
+		return
+	}
+	a.saveCodeIndex(w, u, id, name, index)
+}
+
+type codeArchiveWriter struct {
+	file      *os.File
+	remaining int
+}
+
+func (w *codeArchiveWriter) Write(data []byte) (int, error) {
+	if len(data) > w.remaining {
+		w.remaining = -1
+		return 0, errCodeIndexLimit
+	}
+	n, err := w.file.Write(data)
+	w.remaining -= n
+	return n, err
 }

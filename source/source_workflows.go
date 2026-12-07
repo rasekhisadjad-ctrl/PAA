@@ -3,6 +3,10 @@ package main
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
+	"io"
+	"mime/multipart"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -89,13 +93,26 @@ func normalizeAnalysisHint(path, name string) error {
 // Keep the full text as evidence and bound only the context sent to analysis.
 func focusAnalysisHint(hint, scope string) string {
 	const limit = 8000
+	if parts := strings.Split(hint, hintSectionBreak); len(parts) > 1 {
+		each := (limit - 2*(len(parts)-1)) / len(parts)
+		for i, part := range parts {
+			parts[i] = focusHintPart(part, scope, each)
+		}
+		return strings.Join(parts, "\n\n")
+	}
+	return focusHintPart(hint, scope, limit)
+}
+
+const hintSectionBreak = "\n\x1e\n"
+
+func focusHintPart(hint, scope string, limit int) string {
 	if utf8.RuneCountInString(hint) <= limit {
 		return hint
 	}
 	_, route, found := strings.Cut(scope, " ")
 	if found && strings.HasPrefix(route, "/") {
 		// Preserve the introduction and then prefer the passage that names the selected route.
-		if at := strings.Index(hint, route); at > 0 {
+		if at := strings.Index(hint, route); at > 0 && limit > 1800 {
 			prefix := []rune(hint[:at])
 			focus := prefix[max(0, len(prefix)-500):]
 			tail := []rune(hint[at:])
@@ -152,4 +169,127 @@ func (a *App) freshSwaggerAvailabilityLocked(e SwaggerMonitorEvent) bool {
 			(e.Kind == swaggerUnavailableEvent) == source.Unavailable
 	}
 	return false
+}
+
+// A GitHub page URL can select a branch, a directory or a tracked file.
+func githubRepositorySelection(input, branch string) (repo, ref, subpath string, err error) {
+	repo, err = canonicalGitHubRepository(input)
+	if err == nil {
+		return repo, branch, "", nil
+	}
+	link, err := url.Parse(strings.TrimSpace(input))
+	invalid := errors.New("لینک مخزن، شاخه، پوشه یا فایل کد در GitHub معتبر نیست.")
+	if err != nil || link.Scheme != "https" || link.User != nil {
+		return "", "", "", invalid
+	}
+	parts := strings.Split(strings.Trim(link.EscapedPath(), "/"), "/")
+	if strings.EqualFold(link.Host, "raw.githubusercontent.com") && len(parts) >= 4 {
+		start := 2
+		if len(parts) >= 6 && parts[2] == "refs" && (parts[3] == "heads" || parts[3] == "tags") {
+			start = 4
+		}
+		parts = append(append(append([]string{}, parts[:2]...), "blob"), parts[start:]...)
+	} else if !strings.EqualFold(link.Host, "github.com") {
+		return "", "", "", invalid
+	}
+	if len(parts) < 4 || (parts[2] != "tree" && parts[2] != "blob") {
+		return "", "", "", invalid
+	}
+	repo, err = canonicalGitHubRepository(parts[0] + "/" + parts[1])
+	if err != nil {
+		return "", "", "", invalid
+	}
+	for i := 3; i < len(parts); i++ {
+		parts[i], err = url.PathUnescape(parts[i])
+		if err != nil || !validCodePath(parts[i]) {
+			return "", "", "", invalid
+		}
+	}
+	ref = parts[3]
+	subpath = strings.Join(parts[4:], "/")
+	if branch != "" {
+		if strings.Join(parts[3:], "/") == branch {
+			return repo, branch, "", nil
+		}
+		var ok bool
+		subpath, ok = strings.CutPrefix(strings.Join(parts[3:], "/"), branch+"/")
+		if !ok {
+			return "", "", "", errors.New(githubZIPRefError)
+		}
+		ref = branch
+	}
+	if strings.HasPrefix(ref, "-") || ref == "." || subpath == "." || (parts[2] == "blob" && subpath == "") {
+		return "", "", "", invalid
+	}
+	return repo, ref, subpath, nil
+}
+
+func (a *App) uploadCombinedHint(w http.ResponseWriter, r *http.Request, u *User) {
+	id, ok := a.codeImportBusiness(r, u)
+	if !ok {
+		jsonError(w, 403, "Access denied")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 65<<20)
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
+		jsonError(w, 400, "دریافت سرنخ و پیوست‌ها کامل نشد.")
+		return
+	}
+	defer r.MultipartForm.RemoveAll()
+	text := strings.TrimSpace(r.FormValue("hint"))
+	files := r.MultipartForm.File["file"]
+	if utf8.RuneCountInString(text) > 8000 || len(files) > 8 || (text == "" && len(files) == 0) {
+		jsonError(w, 422, "متن سرنخ تا ۸٬۰۰۰ نویسه و حداکثر ۸ پیوست پذیرفته می‌شود.")
+		return
+	}
+	var sections []string
+	if text != "" {
+		sections = append(sections, text)
+	}
+	for _, file := range files {
+		extracted, err := readHintAttachment(file)
+		if err != nil {
+			jsonError(w, 422, analysisHintMessage(err, r.FormValue("hint_language") == "en"))
+			return
+		}
+		sections = append(sections, filepath.Base(file.Filename)+"\n"+extracted)
+	}
+	name := "Analysis hint"
+	if len(files) > 0 {
+		name = filepath.Base(files[0].Filename)
+	}
+	if len(files) > 1 {
+		name = fmt.Sprintf("%s + %d", name, len(files)-1)
+	}
+	a.saveImportedEvidence(w, u, id, "ANALYSIS_HINT", name, strings.Join(sections, hintSectionBreak))
+}
+
+func readHintAttachment(part *multipart.FileHeader) (string, error) {
+	file, err := part.Open()
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+	// Retain the source extension so document extractors select the correct reader.
+	local, err := os.CreateTemp("", "paa-hint-*"+filepath.Ext(part.Filename))
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(local.Name())
+	size, err := io.Copy(local, io.LimitReader(file, 8<<20+1))
+	closeErr := local.Close()
+	if err != nil {
+		return "", err
+	}
+	if closeErr != nil {
+		return "", closeErr
+	}
+	if size > 8<<20 {
+		return "", analysisHintInputError{"حجم هر پیوست حداکثر ۸ مگابایت است.", "Each attachment can be at most 8 MB."}
+	}
+	if err := normalizeAnalysisHint(local.Name(), part.Filename); err != nil {
+		return "", err
+	}
+	data, err := os.ReadFile(local.Name())
+	return string(data), err
 }

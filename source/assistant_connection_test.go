@@ -10,18 +10,40 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 )
+
+func TestMain(m *testing.M) {
+	// Windows cannot start the Python fixture directly from its shebang.
+	if script := os.Getenv("PAA_TEST_CODEX_FIXTURE"); script != "" &&
+		len(os.Args) > 1 && os.Args[1] == "app-server" {
+		cmd := exec.Command("python", "-X", "utf8", script)
+		// Copy through the wrapper so Python does not retain either endpoint of
+		// the app's protocol pipes when a reconnect terminates this process.
+		cmd.Stdin = bufio.NewReader(os.Stdin)
+		cmd.Stdout = io.MultiWriter(os.Stdout)
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
 
 func TestAssistantConnectionMethodContract(t *testing.T) {
 	_, a, token := v190Fixture(t)
@@ -90,7 +112,16 @@ for line in sys.stdin:
 	if e := os.WriteFile(script, []byte(code), 0700); e != nil {
 		t.Fatal(e)
 	}
-	t.Setenv("PAA_CODEX_PATH", script)
+	binary := script
+	if runtime.GOOS == "windows" {
+		var err error
+		binary, err = os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("PAA_TEST_CODEX_FIXTURE", script)
+	}
+	t.Setenv("PAA_CODEX_PATH", binary)
 	h, e := a.assistantHub()
 	if e != nil {
 		t.Fatal(e)
@@ -103,10 +134,10 @@ for line in sys.stdin:
 		}
 		h.mu.Unlock()
 		for _, c := range clients {
+			_ = c.input.Close()
 			_ = c.cmd.Process.Kill()
 			<-c.done
 		}
-		h.db.close()
 	})
 }
 func TestAssistantInstallerVerifiedAndRetryable(t *testing.T) {
@@ -252,8 +283,9 @@ func TestAssistantBrowserHTTPFlow(t *testing.T) {
 	digest := sha256.Sum256(archive.Bytes())
 	download := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", strconv.Itoa(archive.Len()))
-		for i := 0; i < archive.Len(); i += 25 {
-			end := i + 25
+		chunkSize := max(25, archive.Len()/20)
+		for i := 0; i < archive.Len(); i += chunkSize {
+			end := i + chunkSize
 			if end > archive.Len() {
 				end = archive.Len()
 			}

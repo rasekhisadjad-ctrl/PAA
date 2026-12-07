@@ -1,0 +1,85 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/backend_index.go",
+        "source/code_repositories.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestCodeFolderStreamsManyFiles",
+        "TestCodeZIPKeepsLargeProjectSource"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/github_code_zip.go"
+      ],
+      "tests": [
+        "TestGitHubPublicZIPAlternateEndpoint"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/parser.go",
+        "source/analysis_source_scope.go",
+        "source/service_selection_v169.go",
+        "source/analysis.go",
+        "source/swagger_fields_v1510.go",
+        "source/ux_quality.go",
+        "source/export.go"
+      ],
+      "tests": [
+        "TestSwaggerSummaryAndResponseProjection",
+        "TestSwaggerWideNestedResponsePreservesSiblingFields"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/app.js",
+        "source/web/backend_sources.css",
+        "source/web/messages.js",
+        "source/web/index.html"
+      ],
+      "tests": [
+        "TestSourceIntakeErrorPresentationWiring"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/source_intake_formats.go",
+        "source/code_repositories.go",
+        "source/source_workflows.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestDirectCodeAndCompressedSource",
+        "TestGitHubTrackedSourceSelection"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/source_workflows.go",
+        "source/formal_analysis_notes.go",
+        "source/semantic_pipeline.go",
+        "source/confluence_v161.go"
+      ],
+      "tests": [
+        "TestSaveCombinedTextAndHintFiles",
+        "TestFormalSwaggerReportNotes"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,14 @@ const maxFlattenedFields = 900
 
 func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool) []map[string]any {
 	out := make([]map[string]any, 0, 32)
+	type branch struct {
+		schema      map[string]any
+		prefix      string
+		depth       int
+		conditional bool
+		stack       map[string]bool
+	}
+	pending := []branch{{schema: schema, stack: map[string]bool{}}}
 	var walk func(m map[string]any, prefix string, depth int, conditional bool, stack map[string]bool)
 	walk = func(m map[string]any, prefix string, depth int, conditional bool, stack map[string]bool) {
 		if depth > maxSchemaDepth || len(out) >= maxFlattenedFields || len(m) == 0 {
@@ -39,7 +47,7 @@ func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool
 		if typ == "array" {
 			items := anyMap(actual["items"])
 			if len(items) > 0 {
-				walk(items, prefix, depth+1, true, stack)
+				pending = append(pending, branch{items, prefix, depth + 1, true, stack})
 			}
 			return
 		}
@@ -59,6 +67,12 @@ func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool
 			}
 			raw := anyMap(props[name])
 			fm := derefMap(raw, root)
+			if loc == "" && (asBool(raw["writeOnly"]) || asBool(fm["writeOnly"])) {
+				continue
+			}
+			if loc != "" && (asBool(raw["readOnly"]) || asBool(fm["readOnly"])) {
+				continue
+			}
 			dtype := pstr(fm, "type")
 			if dtype == "" {
 				if raw["$ref"] != nil || len(anyMap(fm["properties"])) > 0 {
@@ -84,6 +98,7 @@ func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool
 			if desc := pstr(fm, "description", "title"); desc != "" {
 				field["description"] = desc
 			}
+			captureSwaggerConstraints(field, fm)
 			sourceSwaggerEnum(field, fm, raw)
 			if loc != "" {
 				field["requestBehavior"] = map[string]any{"send": true, "parameterLocation": loc}
@@ -96,10 +111,10 @@ func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool
 				if dtype == "array" {
 					inner = anyMap(fm["items"])
 					if len(inner) > 0 {
-						walk(inner, path+"[]", depth+1, true, stack)
+						pending = append(pending, branch{inner, path + "[]", depth + 1, true, stack})
 					}
 				} else if dtype == "object" || inner["properties"] != nil || inner["allOf"] != nil {
-					walk(raw, path, depth+1, true, stack)
+					pending = append(pending, branch{raw, path, depth + 1, true, stack})
 				}
 			}
 		}
@@ -107,11 +122,15 @@ func flattenSchemaFieldsComplete(schema, root map[string]any, loc string, _ bool
 		// variants. Flag their fields as conditionally present.
 		for _, key := range []string{"oneOf", "anyOf"} {
 			for _, piece := range asSlice(actual[key]) {
-				walk(anyMap(piece), prefix, depth+1, true, stack)
+				pending = append(pending, branch{anyMap(piece), prefix, depth + 1, true, stack})
 			}
 		}
 	}
-	walk(schema, "", 0, false, map[string]bool{})
+	for len(pending) > 0 && len(out) < maxFlattenedFields {
+		next := pending[0]
+		pending = pending[1:]
+		walk(next.schema, next.prefix, next.depth, next.conditional, next.stack)
+	}
 	dedup := make([]map[string]any, 0, len(out))
 	seen := map[string]bool{}
 	for _, item := range out {

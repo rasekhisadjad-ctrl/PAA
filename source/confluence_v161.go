@@ -429,6 +429,10 @@ func docValidationRows(a, s map[string]any) [][]string {
 		f := anyMap(raw)
 		v := docFieldValidation(f)
 		if v == "" {
+			v = swaggerValidationNotes(a, f)
+		}
+		v = formalTechnicalNotes(a, v)
+		if v == "" {
 			continue
 		}
 		n := docUIName(a, s, f)
@@ -445,7 +449,7 @@ func docValidationRows(a, s map[string]any) [][]string {
 		}
 		stmt := strings.Join(fieldNoteLines(docMeaningful(pstr(r, "statement"))), "\n")
 		if stmt != "" {
-			rows = append(rows, []string{strings.Join(stringSlice(r["fieldRefs"]), "، "), resolveServiceNames(a, stmt), pstr(r, "condition")})
+			rows = append(rows, []string{strings.Join(stringSlice(r["fieldRefs"]), "، "), resolveServiceNames(a, formalTechnicalNotes(a, stmt)), formalTechnicalNotes(a, pstr(r, "condition"))})
 		}
 	}
 	_ = known
@@ -617,8 +621,8 @@ func confluenceServiceHTML(a, s map[string]any, baseDir string) string {
 		_ = count
 	}
 	b.WriteString(confHeadingHTML(confluenceSectionOrder[12]) + `<p class="sample-note">نمونه زیر بر اساس پارامترهای ورودی مستند و با مقادیر مجازی تولید شده است.</p><pre>` + confCell(mockJSONString(documentedInputFields(s))) + `</pre>`)
-	b.WriteString(confHeadingHTML(confluenceSectionOrder[13]) + `<pre>` + confCell(mockResponseJSON(s, true)) + `</pre>`)
-	b.WriteString(confHeadingHTML(confluenceSectionOrder[14]) + `<pre>` + confCell(mockResponseJSON(s, false)) + `</pre>`)
+	b.WriteString(confHeadingHTML(confluenceSectionOrder[13]) + `<pre>` + confCell(displayResponseSample(s, true)) + `</pre>`)
+	b.WriteString(confHeadingHTML(confluenceSectionOrder[14]) + `<pre>` + confCell(displayResponseSample(s, false)) + `</pre>`)
 	b.WriteString(`</main></body></html>`)
 	return inlineConfluenceDocument(b.String())
 }
@@ -659,8 +663,8 @@ func confluenceDOCXBody(a, s map[string]any) string {
 	b.WriteString(docxP(confluenceSectionOrder[12], "Heading1", false, true))
 	b.WriteString(docxJSONBlock(mockJSONString(documentedInputFields(s))))
 	b.WriteString(docxP(confluenceSectionOrder[13], "Heading1", false, true))
-	b.WriteString(docxJSONBlock(mockResponseJSON(s, true)))
+	b.WriteString(docxResponseSample(s, true))
 	b.WriteString(docxP(confluenceSectionOrder[14], "Heading1", false, true))
-	b.WriteString(docxJSONBlock(mockResponseJSON(s, false)))
+	b.WriteString(docxResponseSample(s, false))
 	return b.String()
 }

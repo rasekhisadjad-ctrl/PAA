@@ -166,6 +166,7 @@ type AIModelTrace struct {
 type AnalysisRun struct {
 	HintSourceID          int                   `json:"hintSourceId,omitempty"`
 	CodeSourceID          int                   `json:"codeSourceId,omitempty"`
+	DocumentLanguage      string                `json:"documentLanguage,omitempty"`
 	DocumentGoal          string                `json:"documentGoal,omitempty"`
 	PreferredSource       string                `json:"preferredSource,omitempty"`
 	DevelopmentShare      string                `json:"developmentShare,omitempty"`

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"runtime"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"unsafe"
@@ -26,14 +27,15 @@ var sqlColumnCount = sqliteDLL.NewProc("sqlite3_column_count")
 var sqlColumnName = sqliteDLL.NewProc("sqlite3_column_name")
 var sqlColumnType = sqliteDLL.NewProc("sqlite3_column_type")
 var sqlColumnInt64 = sqliteDLL.NewProc("sqlite3_column_int64")
-var sqlColumnDouble = sqliteDLL.NewProc("sqlite3_column_double")
 var sqlColumnText = sqliteDLL.NewProc("sqlite3_column_text")
 var sqlColumnBlob = sqliteDLL.NewProc("sqlite3_column_blob")
 var sqlColumnBytes = sqliteDLL.NewProc("sqlite3_column_bytes")
+var sqliteStringLength = syscall.NewLazyDLL("kernel32.dll").NewProc("lstrlenA")
+var sqliteCopyMemory = syscall.NewLazyDLL("ntdll.dll").NewProc("RtlMoveMemory")
 
 type nativeSQLite struct {
 	ptr             uintptr
-	reportingBudget int64
+	reportingBudget atomic.Int64
 }
 type nativeStatement struct{ ptr uintptr }
 
@@ -56,6 +58,7 @@ func sqliteOpen(path string) (*nativeSQLite, error) {
 func (d *nativeSQLite) close() {
 	if d.ptr != 0 {
 		sqlClose.Call(d.ptr)
+		sqliteReportingConnections.Delete(d.ptr)
 		d.ptr = 0
 	}
 }
@@ -70,11 +73,19 @@ func goSQLiteCString(p uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	n := 0
-	for *(*byte)(unsafe.Pointer(p + uintptr(n))) != 0 && n < 1<<20 {
-		n++
+	n, _, _ := sqliteStringLength.Call(p)
+	return string(goSQLiteBytes(p, min(n, 1<<20)))
+}
+
+// SQLite owns the returned address. Copy its bytes before another SQLite
+// operation can invalidate them, without converting that address to a Go pointer.
+func goSQLiteBytes(p, n uintptr) []byte {
+	if p == 0 || n == 0 {
+		return nil
 	}
-	return string(unsafe.Slice((*byte)(unsafe.Pointer(p)), n))
+	b := make([]byte, n)
+	sqliteCopyMemory.Call(uintptr(unsafe.Pointer(unsafe.SliceData(b))), p, n)
+	return b
 }
 func (d *nativeSQLite) exec(sql string) error {
 	p, e := syscall.BytePtrFromString(sql)
@@ -152,7 +163,7 @@ func (s *nativeStatement) columnValue(i int) any {
 		if p == 0 || n == 0 {
 			return nil
 		}
-		f, err := strconv.ParseFloat(string(unsafe.Slice((*byte)(unsafe.Pointer(p)), int(n))), 64)
+		f, err := strconv.ParseFloat(string(goSQLiteBytes(p, n)), 64)
 		if err != nil {
 			return nil
 		}
@@ -163,21 +174,23 @@ func (s *nativeStatement) columnValue(i int) any {
 		if n == 0 {
 			return []byte{}
 		}
-		return append([]byte(nil), unsafe.Slice((*byte)(unsafe.Pointer(p)), int(n))...)
+		return goSQLiteBytes(p, n)
 	default:
 		p, _, _ := sqlColumnText.Call(s.ptr, uintptr(i))
 		n, _, _ := sqlColumnBytes.Call(s.ptr, uintptr(i))
 		if n == 0 {
 			return ""
 		}
-		return string(unsafe.Slice((*byte)(unsafe.Pointer(p)), int(n)))
+		return string(goSQLiteBytes(p, n))
 	}
 }
 
 var sqlLimit = sqliteDLL.NewProc("sqlite3_limit")
 var sqlProgress = sqliteDLL.NewProc("sqlite3_progress_handler")
-var sqlReportProgressCallback = syscall.NewCallbackCDecl(func(p uintptr) uintptr {
-	if atomic.AddInt64((*int64)(unsafe.Pointer(p)), 1) > 1000 {
+var sqliteReportingConnections sync.Map
+var sqlReportProgressCallback = syscall.NewCallbackCDecl(func(handle uintptr) uintptr {
+	d, ok := sqliteReportingConnections.Load(handle)
+	if !ok || d.(*nativeSQLite).reportingBudget.Add(1) > 1000 {
 		return 1
 	}
 	return 0
@@ -187,6 +200,7 @@ func (d *nativeSQLite) reportingLimits() {
 	sqlLimit.Call(d.ptr, 0, 1<<20)
 	sqlLimit.Call(d.ptr, 2, 100)
 	sqlLimit.Call(d.ptr, 4, 8)
-	sqlProgress.Call(d.ptr, 1000, sqlReportProgressCallback, uintptr(unsafe.Pointer(&d.reportingBudget)))
-	runtime.KeepAlive(d)
+	d.reportingBudget.Store(0)
+	sqliteReportingConnections.Store(d.ptr, d)
+	sqlProgress.Call(d.ptr, 1000, sqlReportProgressCallback, d.ptr)
 }

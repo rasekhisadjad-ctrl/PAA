@@ -88,7 +88,7 @@ func (a *App) handleServicePreview(w http.ResponseWriter, r *http.Request, u *Us
 	}
 	a.store.mu.RUnlock()
 	if sourcePath == "" && swaggerPath != "" {
-		snap, err := parseSwaggerFile(swaggerPath)
+		snap, err := parseSwaggerFileMode(swaggerPath, true)
 		if err != nil {
 			jsonError(w, 422, "فایل Swagger فعال قابل پردازش نیست.")
 			return

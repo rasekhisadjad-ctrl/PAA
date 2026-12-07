@@ -63,7 +63,19 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;direction:rtl}th,td
 	b.WriteString(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش تحلیل محصول</title>` + css + `</head><body><main>`)
 	b.WriteString(`<section class="cover"><h1>گزارش جامع تحلیل محصول و سرویس</h1><p>خروجی ساختاریافته دستیار تحلیل محصول</p><div class="meta">نسخه مدل تحلیل: ` + html.EscapeString(pstr(a, "analysisModelVersion")) + `</div></section>`)
 	sum := anyMap(a["analysisSummary"])
-	b.WriteString(`<section><h1>خلاصه تحلیل</h1><p class="muted">این گزارش از داده‌های استخراج‌شده و تحلیل مبتنی بر شواهد تولید شده و سوئگر فنی مؤثر، سناریوها، قواعد، نگاشت‌ها، وابستگی‌ها و مغایرت‌ها را یکپارچه ارائه می‌کند. مرجع ترکیبی شواهد: Swagger + API Doc.</p><div class="summary-grid">`)
+	sources := "Swagger + API Doc"
+	switch pstr(a, "sourceKind") {
+	case "SWAGGER":
+		sources = "Swagger"
+	case "API_DOC":
+		sources = "API Doc"
+	case "BACKEND_CODE":
+		sources = "کد بک‌اند"
+	case "MULTI_SOURCE":
+		sources = "منابع ثبت‌شده برای تحلیل، شامل کد بک‌اند"
+	}
+
+	b.WriteString(`<section><h1>خلاصه تحلیل</h1><p class="muted">این گزارش از داده‌های استخراج‌شده و تحلیل مبتنی بر شواهد تولید شده و سوئگر فنی مؤثر، سناریوها، قواعد، نگاشت‌ها، وابستگی‌ها و مغایرت‌ها را یکپارچه ارائه می‌کند. مرجع شواهد: ` + html.EscapeString(sources) + `.</p><div class="summary-grid">`)
 	metrics := []struct{ k, l string }{{"servicesDetected", "سرویس"}, {"scenariosDetected", "سناریو"}, {"fieldsAnalyzed", "فیلد"}, {"semanticMappings", "نگاشت"}, {"dependencies", "وابستگی"}, {"autoResolvedConflicts", "مغایرت حل‌شده"}}
 	for _, m := range metrics {
 		b.WriteString(fmt.Sprintf(`<div class="metric"><strong>%v</strong><span>%s</span></div>`, sum[m.k], m.l))
@@ -93,8 +105,8 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;direction:rtl}th,td
 			title = fmt.Sprintf("سرویس %d", i+1)
 		}
 		b.WriteString(`<div class="card" id="service-section-` + fmt.Sprint(i+1) + `"><h2>` + html.EscapeString(title) + `</h2><p><span class="badge">` + html.EscapeString(pstr(s, "usageType")) + `</span> <span class="code">` + html.EscapeString(pstr(c, "method")+" "+pstr(c, "endpoint")) + `</span></p>`)
-		b.WriteString(`<h3>پارامترهای ورودی و کنترل‌ها</h3>` + confInputTableHTML(a,s) + `<h3>پارامترهای خروجی</h3>` + serviceEvidenceFields(a, asSlice(s["responseFields"]), s))
-		b.WriteString(`<h3>نمونه درخواست آزمایشی (JSON)</h3><pre class="ltr">` + html.EscapeString(mockJSONString(documentedInputFields(s))) + `</pre><h3>نمونه پاسخ موفق آزمایشی</h3><pre class="ltr">` + html.EscapeString(mockResponseJSON(s, true)) + `</pre><h3>نمونه پاسخ ناموفق آزمایشی</h3><pre class="ltr">` + html.EscapeString(mockResponseJSON(s, false)) + `</pre><p class="muted">تمام مثال‌ها داده مجازی بوده و نمونه اجرای واقعی نیستند.</p></div>`)
+		b.WriteString(`<h3>پارامترهای ورودی و کنترل‌ها</h3>` + confInputTableHTML(a, s) + `<h3>پارامترهای خروجی</h3>` + serviceEvidenceFields(a, asSlice(s["responseFields"]), s))
+		b.WriteString(`<h3>نمونه درخواست آزمایشی (JSON)</h3><pre class="ltr">` + html.EscapeString(mockJSONString(documentedInputFields(s))) + `</pre><h3>نمونه پاسخ موفق آزمایشی</h3><pre class="ltr">` + html.EscapeString(displayResponseSample(s, true)) + `</pre><h3>نمونه پاسخ ناموفق آزمایشی</h3><pre class="ltr">` + html.EscapeString(displayResponseSample(s, false)) + `</pre><p class="muted">تمام مثال‌ها داده مجازی بوده و نمونه اجرای واقعی نیستند.</p></div>`)
 	}
 	b.WriteString(`</section>`)
 
@@ -383,15 +395,15 @@ func buildDOCXXML(a map[string]any) string {
 		b.WriteString(docxP(pstr(s, "businessName", "technicalName"), "Heading2", false, false))
 		b.WriteString(docxP(pstr(c, "method")+" "+pstr(c, "endpoint"), "", false, false))
 		b.WriteString(docxP("پارامترهای ورودی", "Heading2", false, false))
-		b.WriteString(confInputTableDOCX(a,s))
+		b.WriteString(confInputTableDOCX(a, s))
 		b.WriteString(docxP("نمونه درخواست آزمایشی", "Heading2", false, false))
 		b.WriteString(docxJSONBlock(mockJSONString(documentedInputFields(s))))
 		b.WriteString(docxP("پارامترهای خروجی", "Heading2", false, false))
 		b.WriteString(docxEnhancedFieldTable(asSlice(s["responseFields"]), a, s))
 		b.WriteString(docxP("نمونه خروجی موفق آزمایشی", "Heading2", false, false))
-		b.WriteString(docxJSONBlock(mockResponseJSON(s, true)))
+		b.WriteString(docxResponseSample(s, true))
 		b.WriteString(docxP("نمونه خروجی ناموفق آزمایشی", "Heading2", false, false))
-		b.WriteString(docxJSONBlock(mockResponseJSON(s, false)))
+		b.WriteString(docxResponseSample(s, false))
 	}
 	b.WriteString(docxP("سناریوها و قواعد اعتبارسنجی", "Heading1", false, false))
 	for _, v := range asSlice(a["scenarios"]) {
