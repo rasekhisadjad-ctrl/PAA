@@ -743,9 +743,9 @@ func legacyBuildServiceDOCXBody(a map[string]any, s map[string]any) string {
 	b.WriteString(docxP("نمونه درخواست آزمایشی (JSON)", "Heading1", false, false))
 	b.WriteString(docxJSONBlock(mockJSONString(documentedInputFields(s))))
 	b.WriteString(docxP("نمونه پاسخ موفق آزمایشی (JSON)", "Heading1", false, false))
-	b.WriteString(docxJSONBlock(mockResponseJSON(s, true)))
+	b.WriteString(docxResponseSample(s, true))
 	b.WriteString(docxP("نمونه پاسخ ناموفق آزمایشی (JSON)", "Heading1", false, false))
-	b.WriteString(docxJSONBlock(mockResponseJSON(s, false)))
+	b.WriteString(docxResponseSample(s, false))
 	b.WriteString(docxP("توجه: نمونه داده‌ها صرفاً ساختار سوئگر را نشان می‌دهند و نتیجه اجرای واقعی سرویس نیستند.", "", false, false))
 	return b.String()
 }
@@ -853,7 +853,38 @@ func mockJSONString(fields []any) string {
 	b, _ := json.MarshalIndent(v, "", "  ")
 	return string(b)
 }
+
+const responseSampleUnavailable = "ساختار قابل استناد برای تولید این نمونه در منبع تحلیل ثبت نشده است."
+
+func displayResponseSample(s map[string]any, success bool) string {
+	if sample := mockResponseJSON(s, success); sample != "" {
+		return sample
+	}
+	return responseSampleUnavailable
+}
+
+func docxResponseSample(s map[string]any, success bool) string {
+	if sample := mockResponseJSON(s, success); sample != "" {
+		return docxJSONBlock(sample)
+	}
+	return docxP(responseSampleUnavailable, "", false, false)
+}
+
 func mockResponseJSON(s map[string]any, success bool) string {
+	if asBool(s["swaggerOnlyResponse"]) {
+		var confirmed []any
+		if success {
+			for _, raw := range asSlice(s["responseFields"]) {
+				if pstr(anyMap(anyMap(raw)["effectiveContract"]), "dataType") != "" {
+					confirmed = append(confirmed, raw)
+				}
+			}
+		}
+		if len(confirmed) == 0 {
+			return ""
+		}
+		return mockJSONString(confirmed)
+	}
 	v := map[string]any{"isSuccess": success, "rsCode": "CMS_200", "message": "نمونه پاسخ آزمایشی", "errorList": []any{}, "resultData": map[string]any{}}
 	if success {
 		data := map[string]any{}
@@ -1265,7 +1296,7 @@ func legacyServicePageHTMLQuality(a map[string]any, s map[string]any, baseDirs .
 		}
 		b.WriteString(`</div>`)
 	}
-	b.WriteString(`</section><section><h2>۱۰. نمونه درخواست و پاسخ‌های آزمایشی</h2><p class="sample-note">تمام مقادیر زیر مجازی هستند و نباید به‌عنوان نمونه پاسخ واقعی سیستم معرفی شوند.</p><h3>درخواست</h3><pre>` + htmlEscape(mockJSONString(documentedInputFields(s))) + `</pre><h3>پاسخ موفق (فرض ساختار سوئگری)</h3><pre>` + htmlEscape(mockResponseJSON(s, true)) + `</pre><h3>پاسخ ناموفق (فرض ساختار سوئگری)</h3><pre>` + htmlEscape(mockResponseJSON(s, false)) + `</pre></section>`)
+	b.WriteString(`</section><section><h2>۱۰. نمونه درخواست و پاسخ‌های آزمایشی</h2><p class="sample-note">تمام مقادیر زیر مجازی هستند و نباید به‌عنوان نمونه پاسخ واقعی سیستم معرفی شوند.</p><h3>درخواست</h3><pre>` + htmlEscape(mockJSONString(documentedInputFields(s))) + `</pre><h3>پاسخ موفق (فرض ساختار سوئگری)</h3><pre>` + htmlEscape(displayResponseSample(s, true)) + `</pre><h3>پاسخ ناموفق (فرض ساختار سوئگری)</h3><pre>` + htmlEscape(displayResponseSample(s, false)) + `</pre></section>`)
 	b.WriteString(`<footer>مستند تحلیل خودکار بر پایه داده‌های موجود | تطبیق نهایی قواعد و نمونه‌ها پیش از توسعه ضروری است.</footer></main></body></html>`)
 	return resolveServiceNamesHTML(a, b.String())
 }

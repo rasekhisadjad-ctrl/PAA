@@ -21,8 +21,8 @@ function paaBeginWait(message){
  };
 }
 async function request(path,opts={}){
- const {background=false,...fetchOptions}=opts;
- const end=background?()=>{}:paaBeginWait();
+ const {background=false,waitMessage,...fetchOptions}=opts;
+ const end=background?()=>{}:paaBeginWait(waitMessage);
  try{
   const h={...(fetchOptions.headers||{})};
   if(!(fetchOptions.body instanceof FormData))h['Content-Type']='application/json';
@@ -44,7 +44,33 @@ async function request(path,opts={}){
 }
 const get=(p,options={})=>request(p,{signal:AbortSignal.timeout(15000),...options}),post=(p,b,options={})=>request(p,{method:'POST',body:b===undefined?undefined:JSON.stringify(b),...options}),patch=(p,b)=>request(p,{method:'PATCH',body:JSON.stringify(b)}),del=p=>request(p,{method:'DELETE'});
 async function upload(path,file,fields={}){const fd=new FormData();Object.entries(fields).forEach(([k,v])=>fd.append(k,v));fd.append('file',file);return request(path,{method:'POST',body:fd})}
-function toast(msg,type='success'){const id='t'+Date.now();$('#toasts').insertAdjacentHTML('beforeend',`<div id="${id}" class="toast ${type}"><span>${type==='success'?'✓':'!'}</span><span dir="auto">${faDigits(esc(paaT(msg)))}</span><button onclick="document.getElementById('${id}').remove()">×</button></div>`);setTimeout(()=>document.getElementById(id)?.remove(),3600)}
+function paaShowError(message){
+ let dialog=$('#paa-error-dialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');
+  dialog.id='paa-error-dialog';
+  dialog.className='modal paa-error-dialog';
+  dialog.setAttribute('aria-labelledby','paa-error-title');
+  dialog.setAttribute('aria-describedby','paa-error-message');
+  dialog.innerHTML='<header class="modal-head"><h3 id="paa-error-title"></h3><form method="dialog"><button class="icon-btn" type="submit" autofocus>×</button></form></header><p id="paa-error-message"></p>';
+  document.body.append(dialog);
+ }
+ dialog.dir=paaAppearance.english?'ltr':'rtl';
+ dialog.querySelector('h3').textContent=paaLocalized('خطا','Error');
+ dialog.querySelector('button').setAttribute('aria-label',paaLocalized('بستن پیام خطا','Close error message'));
+ dialog.querySelector('p').textContent=faDigits(paaReadableError(message,'خطا در پردازش درخواست. دوباره تلاش کنید.',400));
+ if(!dialog.open)dialog.showModal();
+}
+document.addEventListener('invalid', event=>{
+ event.preventDefault();
+ if($('#paa-error-dialog')?.open)return;
+ const invalid=event.target.validity;
+ const message=invalid?.valueMissing
+  ? paaLocalized('فیلدهای الزامی را تکمیل کنید.','Complete the required fields.')
+  : paaLocalized('مقدار واردشده با قالب مورد انتظار فیلد مطابقت ندارد.','An entered value does not match the expected format.');
+ paaShowError(message);
+},true);
+function toast(msg,type='success'){if(type==='error'){paaShowError(msg);return}const id='t'+Date.now();$('#toasts').insertAdjacentHTML('beforeend',`<div id="${id}" class="toast ${type}"><span>${type==='success'?'✓':'!'}</span><span dir="auto">${faDigits(esc(paaT(msg)))}</span><button onclick="document.getElementById('${id}').remove()">×</button></div>`);setTimeout(()=>document.getElementById(id)?.remove(),3600)}
 function go(path){if(location.pathname+location.search===path&&document.body.classList.contains('paa-route-pending'))return;document.body.classList.add('paa-route-pending');if(path==='/login'||path==='/workspaces'){if(typeof paaSwaggerResetBadge==='function')paaSwaggerResetBadge();document.getElementById('paa-sw-neon-stack')?.remove()}const here=location.pathname+location.search;if(here!==path)history.pushState({paaBack:here},'',path);return render()}window.addEventListener('popstate',render);document.addEventListener('click',e=>{const a=e.target.closest('a[data-nav]');if(a){e.preventDefault();go(a.getAttribute('href'))}})
 function paaBackPage(){
  const previous=history.state?.paaBack;
@@ -99,7 +125,7 @@ function paaAIDisplay(run, detailed=false){
 }
 function labelStatus(s){return paaT(({QUEUED:'در صف',RUNNING:'در حال تحلیل',NEEDS_REVIEW:'نیازمند بررسی',COMPLETED:'تکمیل‌شده',FAILED:'ناموفق',NEEDS_AI:'نیازمند اتصال AI',PARTIAL:'تکمیل با محدودیت',AI_INTERRUPTED:'تحلیل AI ناتمام',SUPERSEDED:'ادامه‌یافته در اجرای دیگر',PAUSED:'متوقف‌شده',CANCELLED:'لغوشده'}[s]||s))}
 function authPage(){return `<div class="auth-page">${paaAppearanceControls()}<div class="auth-visual"><div class="visual-orb one"></div><div class="visual-orb two"></div><div class="auth-copy minimal"><div class="auth-analysis-ambient" aria-hidden="true"><div class="auth-flow-ring"><span>API</span><span>AI</span><span>DOC</span><i class="auth-dotin-mark"></i></div><div class="auth-flow-track"><i></i></div></div><div class="brand big"><div class="brand-mark">✦</div><div><b>${paaT("دستیار تحلیل محصول")}</b><small>Product Analysis Assistant</small></div></div></div></div><div class="auth-form-wrap"><form class="auth-card" id="authForm"><div class="auth-head"><h2 id="authTitle">${paaT("ورود به سامانه")}</h2><p id="authSub">${paaT("برای ادامه وارد فضای کاری شوید.")}</p></div><div id="persianRegistrationNames" class="form-grid hidden"><label>${paaT("نام فارسی")}<input id="firstNameFa" dir="rtl" lang="fa" autocomplete="given-name"></label><label>${paaT("نام خانوادگی فارسی")}<input id="lastNameFa" dir="rtl" lang="fa" autocomplete="family-name"></label></div><label>${paaT("ایمیل")}<input id="email" type="email" dir="ltr" placeholder="name@example.com" required></label><label>${paaT("رمز عبور")}<input id="password" type="password" placeholder="${paaT("حداقل ۸ کاراکتر")}" required></label><div id="authError"></div><button class="btn primary block" id="authSubmit">${paaT("ورود ←")}</button><button type="button" class="link-btn auth-recovery-link" onclick="openLocalRecovery()">${paaT("رمز عبور را فراموش کرده‌ام")}</button><div class="auth-switch"><span id="switchText">${paaT("حساب ندارید؟")}</span> <button type="button" id="switchMode">${paaT("ثبت‌نام")}</button></div></form></div></div>`}
-let authMode='login';function bindAuth(){authMode='login';paaBindAppearanceControls();$('#switchMode').onclick=()=>{authMode=authMode==='login'?'register':'login';$('#persianRegistrationNames').classList.toggle('hidden',authMode==='login');$('#firstNameFa').required=authMode==='register';$('#lastNameFa').required=authMode==='register';$('#authTitle').textContent=authMode==='login'?paaT("ورود به سامانه"):paaT("ایجاد حساب کاربری");$('#authSub').textContent=authMode==='login'?paaT("برای ادامه وارد فضای کاری شوید."):'';$('#authSubmit').textContent=authMode==='login'?paaT("ورود ←"):paaT("ایجاد حساب ←");$('#switchText').textContent=authMode==='login'?paaT("حساب ندارید؟"):paaT("قبلاً حساب ساخته‌اید؟");$('#switchMode').textContent=authMode==='login'?paaT("ثبت‌نام"):paaT("ورود")};$('#authForm').onsubmit=async e=>{e.preventDefault();$('#authError').innerHTML='';clearSession();try{const body=authMode==='login'?{email:$('#email').value,password:$('#password').value,renewRecoveryCode:window.paaRenewRecoveryCode===true}:{email:$('#email').value,first_name_fa:$('#firstNameFa').value.trim(),last_name_fa:$('#lastNameFa').value.trim(),password:$('#password').value};const d=await post('/auth/'+authMode,body);setSession(d.token,d.user);window.paaRenewRecoveryCode=false;if(d.recoveryCode)showRecoveryCode(d.recoveryCode);else go('/workspaces')}catch(err){if(err.status===428&&err.data?.code==='LEGACY_PASSWORD_RESET_REQUIRED'){window._legacyEmail=$('#email').value;$('#authError').innerHTML=`<div class="error-box">${esc(err.message)}<button type="button" class="link-btn" onclick="openLegacyReset()">${paaT("بازنشانی رمز حساب قدیمی")}</button></div>`}else{$('#authError').innerHTML=`<div class="error-box">${esc(err.message)}</div>`}}}}
+let authMode='login';function bindAuth(){authMode='login';paaBindAppearanceControls();$('#switchMode').onclick=()=>{authMode=authMode==='login'?'register':'login';$('#persianRegistrationNames').classList.toggle('hidden',authMode==='login');$('#firstNameFa').required=authMode==='register';$('#lastNameFa').required=authMode==='register';$('#authTitle').textContent=authMode==='login'?paaT("ورود به سامانه"):paaT("ایجاد حساب کاربری");$('#authSub').textContent=authMode==='login'?paaT("برای ادامه وارد فضای کاری شوید."):'';$('#authSubmit').textContent=authMode==='login'?paaT("ورود ←"):paaT("ایجاد حساب ←");$('#switchText').textContent=authMode==='login'?paaT("حساب ندارید؟"):paaT("قبلاً حساب ساخته‌اید؟");$('#switchMode').textContent=authMode==='login'?paaT("ثبت‌نام"):paaT("ورود")};$('#authForm').onsubmit=async e=>{e.preventDefault();$('#authError').innerHTML='';clearSession();try{const body=authMode==='login'?{email:$('#email').value,password:$('#password').value,renewRecoveryCode:window.paaRenewRecoveryCode===true}:{email:$('#email').value,first_name_fa:$('#firstNameFa').value.trim(),last_name_fa:$('#lastNameFa').value.trim(),password:$('#password').value};const d=await post('/auth/'+authMode,body);setSession(d.token,d.user);window.paaRenewRecoveryCode=false;if(d.recoveryCode)showRecoveryCode(d.recoveryCode);else go('/workspaces')}catch(err){if(err.status===428&&err.data?.code==='LEGACY_PASSWORD_RESET_REQUIRED'){window._legacyEmail=$('#email').value;$('#authError').innerHTML=`<div class="error-box">${esc(err.message)}<button type="button" class="link-btn" onclick="openLegacyReset()">${paaT("بازنشانی رمز حساب قدیمی")}</button></div>`}else{paaShowError(err.message)}}}}
 
 function showRecoveryCode(code) {
  modal(paaT("کد بازیابی حساب"),`<p>${paaT("این کد یک‌بارمصرف را در جای امن نگه دارید. اگر رمز را فراموش کنید، با این کد می‌توانید رمز جدید بگذارید.")}</p><label>${paaT("کد بازیابی")}<input id="paaRecoveryIssued" dir="ltr" readonly value="${esc(code)}"></label><div class="modal-actions"><button type="button" id="paaRecoveryCopy" class="btn ghost">${paaT("رونوشت کد")}</button><button id="paaRecoveryContinue" class="btn primary" type="button">${paaT("ادامه به فضای کاری")}</button></div><p id="paaRecoveryCopied" role="status"></p>`);
@@ -236,25 +262,28 @@ function paaBusinessAnalysisHistory(b) {
 async function archiveRun(id){if(!confirm(paaT('تحلیل آرشیو شود؟ اطلاعات و مستندات برای قابلیت ردیابی نگهداری می‌شوند.')))return;try{await del(`/analysis/${id}`);toast(paaT("تحلیل آرشیو شد"));await render()}catch(e){toast(e.message,'error')}}
 async function loadPreAnalysisServices(id){const box=document.getElementById('preAnalysisServices');if(!box)return;try{const d=obj(await get(`/businesses/${id}/service-preview`));window._sourcePreview={...d,businessId:Number(id)};const services=arr(d.services);box.innerHTML=services.length?services.map((s,i)=>`<div class="source-preview-row"><span class="http-method method-${String(s.method).toLowerCase()}">${esc(s.method)}</span><b>${esc(s.title)}</b><bdi dir="ltr">${esc(s.endpoint)}</bdi></div>`).join(''):("<p>" + paaT("سرویس دارای متد و Endpoint قابل استناد شناسایی نشد؛ تحلیل کامل بیزنس همچنان قابل اجراست.") + "</p>");if(typeof applyPersianNumerals==='function')applyPersianNumerals(box)}catch(e){box.textContent='پیش‌استخراج: '+e.message}}
 async function startAnalysis(id){try{const preview=await get(`/businesses/${id}/service-preview`);window._sourcePreview={...preview,businessId:Number(id)};const services=arr(preview.services),sections=arr(preview.sections);if(preview.sourceKind==='SWAGGER'){paaSwaggerScopeModal(id,preview);return}modal(paaT("تعیین دامنه تحلیل"),`<p class="scope-help">${paaT("دامنه تحلیل را انتخاب کنید. سرویس‌ها قبل از مصرف توکن از مستند فعال شناسایی شده‌اند.")}</p><label class="scope-option"><input type="radio" name="analysisScope" ${preview.defaultSection?'':'checked'} value="all" onchange="scopeSelectorToggle()"> ${paaT("تحلیل کل بیزنس / یوزکیس")}</label>${sections.length?`<label class="scope-option"><input type="radio" name="analysisScope" value="section" ${preview.defaultSection?'checked':''} onchange="scopeSelectorToggle()"> ${paaT("تحلیل بخش مستند")}</label><div id="scopeSectionPicker" class="scope-service-picker" ${preview.defaultSection?'':'hidden'}><label>${paaT("بخش مستند")}<select id="analysisSectionKey">${sections.map(x=>`<option value="${esc(x.key)}" ${x.key===preview.defaultSection?'selected':''}>${esc(x.title)} (${x.count})</option>`).join('')}</select></label></div>`:''}<label class="scope-option"><input type="radio" name="analysisScope" value="single" ${services.length?'':'disabled'} onchange="scopeSelectorToggle()"> ${paaT("تحلیل یک سرویس مشخص")}</label><div id="scopeServicePicker" class="scope-service-picker" hidden><label>${paaT("سرویس انتخابی")}<select id="analysisServiceKey">${services.map(s=>`<option value="${esc(s.key)}">${esc(s.title)} (${esc(s.method)})</option>`).join('')}</select></label></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal()">${paaT("انصراف")}</button><button class="btn primary" onclick="confirmStartAnalysis(${id})">${paaT("شروع تحلیل")}</button></div>`,true)}catch(e){toast(e.message,'error')}}
-function paaSwaggerScopeOptions() {
+function paaSwaggerScopeOptions(preview) {
  const group=$('#analysisSectionKey');
  const service=$('#analysisServiceKey');
  if(!group||!service)return;
- const choices=arr(window._sourcePreview?.services).filter(x=>arr(x.sections).includes(group.value));
- service.replaceChildren(new Option(paaT('تمام سرویس‌های بخش'), ''));
+ const choices=arr(preview.services).filter(x=>arr(x.sections).includes(group.value));
+ service.replaceChildren(new Option(choices.length?paaT('تمام سرویس‌های بخش'):paaLocalized('سرویسی در این بخش پیدا نشد','No services found in this section'), ''));
+ service.disabled=!choices.length;
+ $('#paa-swagger-scope-start').disabled=!choices.length;
  for(const choice of choices)service.add(new Option(choice.title+' · '+choice.method+' '+choice.endpoint,choice.key));
 }
 function paaSwaggerScopeModal(id,preview) {
  const sections=arr(preview.sections);
  if(!sections.length){toast(paaT('بخش قابل تحلیل در Swagger وجود ندارد.'),'error');return}
  modal(paaT('تعیین دامنه تحلیل'),`<p>${paaT('یک بخش Swagger را انتخاب کنید و تمام سرویس‌های آن یا یک سرویس را تحلیل کنید.')}</p>
- <label>${paaT('بخش Swagger')}<select id="analysisSectionKey" onchange="paaSwaggerScopeOptions()">${sections.map(group=>`<option value="${esc(group.key)}">${esc(paaT(group.title))} (${group.count})</option>`).join('')}</select></label>
+ <label>${paaT('بخش Swagger')}<select id="analysisSectionKey">${sections.map(group=>`<option value="${esc(group.key)}">${esc(paaT(group.title))} (${group.count})</option>`).join('')}</select></label>
  <label>${paaT('سرویس انتخابی')}<select id="analysisServiceKey"></select></label>
- <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">${paaT("انصراف")}</button><button class="btn primary" onclick="confirmStartAnalysis(${id})">${paaT("شروع تحلیل")}</button></div>`,true);
- paaSwaggerScopeOptions();
+ <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">${paaT("انصراف")}</button><button class="btn primary" id="paa-swagger-scope-start" onclick="confirmStartAnalysis(${id}, true)">${paaT("شروع تحلیل")}</button></div>`,true);
+ $('#analysisSectionKey').addEventListener('change',()=>paaSwaggerScopeOptions(preview));
+ paaSwaggerScopeOptions(preview);
 }
 function scopeSelectorToggle(){const mode=document.querySelector('input[name=analysisScope]:checked')?.value;const x=document.getElementById('scopeServicePicker'),section=document.getElementById('scopeSectionPicker');if(x)x.hidden=mode!=='single';if(section)section.hidden=mode!=='section'}
-async function confirmStartAnalysis(id){const mode=document.querySelector('input[name=analysisScope]:checked')?.value;const selectedServiceKey=window._sourcePreview?.sourceKind==='SWAGGER'?($('#analysisServiceKey')?.value||$('#analysisSectionKey')?.value||''):(document.getElementById(mode==='section'?'analysisSectionKey':'analysisServiceKey')?.value||'');if(mode!=='all'&&!selectedServiceKey){toast(paaT("سرویس را انتخاب کنید"),'error');return}const end=paaBeginWait();try{const r=await post(`/analysis/business/${id}/run`,{...paaSettings(id),selectedServiceKey:mode==='all'?'':selectedServiceKey,fullDocument:mode==='all'});closeModal();if(r.reused){toast(r.requiresRecovery?'تحلیل قبلی نیمه‌تمام است؛ از همین اجرا برای تغییر AI یا تلاش مجدد استفاده کنید.':'تحلیل قبلی هنوز در حال اجراست؛ به همان صفحه منتقل شدید.')}window._analysisAutoStarted=r.id;window._analysisTab='overview';if(typeof paaRememberRun==='function')paaRememberRun(r.id);await go(`/analysis/${r.id}`)}catch(e){toast(e.message,'error')}finally{end()}}
+async function confirmStartAnalysis(id, swagger=false){const mode=document.querySelector('input[name=analysisScope]:checked')?.value;const selectedServiceKey=swagger?($('#analysisServiceKey')?.value||$('#analysisSectionKey')?.value||''):(document.getElementById(mode==='section'?'analysisSectionKey':'analysisServiceKey')?.value||'');if(mode!=='all'&&!selectedServiceKey){toast(paaT("سرویس را انتخاب کنید"),'error');return}const end=paaBeginWait();try{const r=await post(`/analysis/business/${id}/run`,{...paaSettings(id),language:paaAppearance.english?'en':'fa',selectedServiceKey:mode==='all'?'':selectedServiceKey,fullDocument:mode==='all'});closeModal();if(r.reused){toast(r.requiresRecovery?'تحلیل قبلی نیمه‌تمام است؛ از همین اجرا برای تغییر AI یا تلاش مجدد استفاده کنید.':'تحلیل قبلی هنوز در حال اجراست؛ به همان صفحه منتقل شدید.')}window._analysisAutoStarted=r.id;window._analysisTab='overview';if(typeof paaRememberRun==='function')paaRememberRun(r.id);await go(`/analysis/${r.id}`)}catch(e){toast(e.message,'error')}finally{end()}}
 async function settingsPage(){const [connections,config]=await Promise.all([get('/ai/connections'),get('/ai/enterprise/config')]);const cs=arr(connections),enterpriseConfig=obj(config);window._connections=cs;return shell(pageHead('AI Provider',paaT("تنظیمات هوش مصنوعی"),paaT("هر کاربر اتصال AI شخصی خود را برقرار می‌کند؛ Credentialها در خروجی تحلیل یا لاگ نمایش داده نمی‌شوند."))+paaEnterpriseSection(cs,enterpriseConfig)+`<div class="ai-connect-grid"><button class="connect-card chatgpt" onclick="connectChatGPT()"><div class="connect-logo">✦</div><div><b>Continue with ChatGPT</b><span>${paaT("استفاده از پلن واجد شرایط ChatGPT برای تحلیل")}</span></div><span>↗</span></button><button class="connect-card" onclick="openApiKey()"><div class="connect-logo key">⌁</div><div><b>OpenAI API Key</b><span>${paaT("اتصال مستقیم با API Key شخصی")}</span></div><span>↗</span></button></div><section class="ux-provider-catalog" dir="rtl"><div class="ux-provider-catalog-heading"><strong>${paaT("ارائه‌دهندگان دیگر هوش مصنوعی")}</strong><p>${paaT("اتصال با API سازگار با Chat Completions؛ برای تحلیل اسناد، متن استخراج‌شده ارسال می‌شود و پشتیبانی مستقیم از فایل در همه مدل‌ها تضمین نشده است.")}</p></div><div class="ux-provider-grid" data-paa-paginate>${[['DEEPSEEK','DeepSeek','◆'],['GROQ','Groq','⚡'],['OPENROUTER','OpenRouter','◎'],['TOGETHER','Together AI','✦'],['XAI','Grok (xAI)','𝕏'],['GEMINI','Gemini','✧']].map(x=>`<button type="button" class="ux-provider-option" onclick="openCompatibleAI('${x[0]}')"><span class="ux-provider-mark">${x[2]}</span><span>${x[1]}</span><small>${paaT("اتصال API")}</small></button>`).join('')}</div></section><div class="security-note"><span>✓</span><div><b>${paaT("امنیت Credential")}</b><p>${paaT("Token و API Key رمزنگاری می‌شوند و فقط در Backend محلی استفاده می‌شوند. هیچ Secretی وارد Analysis Model یا مستند خروجی نمی‌شود.")}</p></div></div><section class="panel"><div class="panel-head"><div><h2>${paaT("اتصال‌های فعال")}</h2><p>${paaT("مدل هر Run از اتصال پیش‌فرض کاربر انتخاب می‌شود.")}</p></div></div>${cs.filter(c=>c.provider!=='DOTIN_ENTERPRISE').length?`<div data-paa-paginate=".connection-row" class="connection-list">${cs.filter(c=>c.provider!=='DOTIN_ENTERPRISE').map(c=>`<div class="connection-row"><div class="provider-badge ${c.mode==='CHATGPT_OAUTH'?'chat':'api'}">${icon('ai')}</div><div class="connection-main"><div><b>${esc(paaProviderOption(c))}</b>${c.isDefault?("<span class=\"pill\">" + paaT("پیش‌فرض") + "</span>"):''}</div><span>${esc(c.accountEmail||c.mode)} · ${esc(c.status)}</span></div>${paaAvailabilityButtons(c)}<div class="model-select" id="model-${c.id}"><label>${paaT("مدل")}</label>${c.status==='CONNECTED'?`<button class="btn small" onclick="loadModels(${c.id},'${esc(c.model||'')}')">${paaT("↻ دریافت مدل‌ها")}</button>`:`<button class="btn small warning" onclick="reconnectAI(${c.id},'${esc(c.mode)}')">${paaT("↻ اتصال مجدد")}</button>`}</div><button class="icon-btn danger" title="${paaT("حذف اتصال")}" onclick="removeConnection(${c.id})">×</button></div>`).join('')}</div>`:`<div class="empty small">${icon('ai')}<span>${paaT("هنوز هیچ AI Provider متصل نشده است.")}</span></div>`}</section>`,'settings')}
 async function usersPage(){
  if(user()?.role!=='ADMIN')return shell(("<section class=\"panel\"><p>" + paaT("دسترسی مدیریت کاربران فقط برای مدیر سامانه مجاز است.") + "</p></section>"));
@@ -533,7 +562,7 @@ function paaAnalysisOptions(id){
 const paaCodeTabs=['zip','folder','host','github','hint'];
 function paaCodeCard(id,b){
  const t=codeUI,code=b.sources.find(s=>s.isCurrent&&s.sourceType==='BACKEND_CODE'),hint=b.sources.find(s=>s.isCurrent&&s.sourceType==='ANALYSIS_HINT');
- const names=[t('فایل ZIP','ZIP file'),t('پوشهٔ پروژه','Project folder'),t('مسیر و Git میزبان','Host path and Git'), 'GitHub',t('سرنخ تحلیل','Analysis hint')];
+ const names=[t('فایل‌های کد','Source files'),t('پوشهٔ پروژه','Project folder'),t('مسیر و Git میزبان','Host path and Git'), 'GitHub',t('سرنخ تحلیل','Analysis hint')];
  const active=paaCodeTabs.includes(window._paaCodeTab?.[id])?window._paaCodeTab[id]:'zip';
  const button=(key,i)=>`<button type="button" id="paa-tab-${key}" aria-controls="paa-pane-${key}" role="tab" class="btn small" aria-selected="${key===active}" tabindex="${key===active?0:-1}" onclick="paaSelectCodeTab(this,${id})">${names[i]}</button>`;
  const pane=(key,contents)=>`<div class="paa-code-pane" id="paa-pane-${key}" role="tabpanel" aria-labelledby="paa-tab-${key}" ${key===active?'':'hidden'}>${contents}</div>`;
@@ -542,17 +571,22 @@ function paaCodeCard(id,b){
  return `<section class="source-card paa-code-card"><div class="source-card-head"><div class="source-icon purple">${icon('doc')}</div><div class="paa-code-header"><h3>${t('کد بک‌اند','Backend code')}</h3>${paaInlineHelp(t('برای هر بیزنس یک منبع کد فعال است. پس از ورود موفق منبع تازه، نسخهٔ فعال عوض می‌شود. سرنخ جداگانه ذخیره می‌شود و می‌تواند همراه هر روش استفاده شود.','Each business has one active code source. A successful import replaces the active source. Analysis hints are saved separately and can accompany any source.'))}</div></div>
  ${current(code,t('منبع فعال','Active source'))}
  <div role="tablist" aria-label="${t('روش ورود کد و سرنخ','Code and hint input')}" class="paa-code-tabs" onkeydown="paaCodeTabKey(event,${id})">${paaCodeTabs.map(button).join('')}</div>
- ${pane('zip',picker(t('انتخاب فایل ZIP','Choose ZIP archive'),t('فایل فشردهٔ سورس پروژه را انتخاب کنید. اگر پروژه چند ماژول دارد، می‌توانید فقط ماژول مرتبط را فشرده کنید.','Select a ZIP archive of the project, or archive just the relevant module.'),`<input type="file" accept=".zip" onchange="paaImportSelection(this,()=>paaUploadCode(${id},this.files[0]))">`))}
- ${pane('folder',picker(t('انتخاب پوشهٔ پروژه','Choose project folder'),t('پوشه از دستگاهی انتخاب می‌شود که مرورگر در آن باز است. فایل‌های کد خوانده می‌شوند و پوشه‌های ساخت، وابستگی‌ها و تاریخچهٔ Git کنار گذاشته می‌شوند.','Pick a directory from the device running the browser. Source files are read, while build folders, dependencies and Git history are excluded.'),`<input type="file" webkitdirectory multiple onchange="paaImportSelection(this,()=>paaReadFolder(${id},this))">`))}
+ ${pane('zip',picker(t('انتخاب فایل‌های کد','Choose source files'),t('یک یا چند فایل سورس یا بستهٔ فشردهٔ پشتیبانی‌شده را انتخاب کنید. برای ارسال ساختار پوشه‌ها، از تب پوشهٔ پروژه استفاده کنید.','Select source files or a supported archive. Use the Project folder tab to retain folder structure.'),`<input type="file" multiple onchange="paaImportSelection(this,()=>paaUploadCode(${id},this.files))">`))}
+ ${pane('folder',`<p>${t('پوشهٔ اصلی یا ماژول موردنظر را بکشید و اینجا رها کنید. فقط فایل‌های کد برای تحلیل فرستاده می‌شوند.','Drop the project folder or module here. Only source files are sent for analysis.')}</p>
+ <div class="paa-picker paa-folder-drop" ondragover="event.preventDefault()" ondrop="paaDropFolder(event,${id})">
+ <strong>${t('رهاکردن پوشهٔ پروژه','Drop project folder')}</strong>
+ <button type="button" class="btn secondary" onclick="paaPickFolder(this,${id})">${t('انتخاب پوشه','Choose folder')}</button>
+ <input type="file" webkitdirectory multiple hidden onchange="paaReadFolder(${id},this).finally(()=>{this.value=''})">
+ </div>`)}
  ${pane('host',`<p>${t('مخزن محلی یا سازمانی‌ای را انتخاب کنید که مدیر سامانه برای حساب شما ثبت کرده است. این مسیر روی میزبان سامانه خوانده می‌شود.','Choose a local or internal repository registered for your account. Paths are read on the application host.')}</p><button class="btn secondary" onclick="paaRepoForm(${id})">${t('انتخاب مخزن ثبت‌شده','Choose registered repository')}</button>`)}
  ${pane('github',`<form onsubmit="paaImportGitHub(event,${id})">
-  <label>${t('لینک مخزن یا فایل ZIP در GitHub','GitHub repository or ZIP file link')}<input name="name" dir="ltr" required placeholder="owner/repository"></label>
-  <p>${t('برای خواندن ZIP، لینک صفحهٔ همان فایل را در GitHub وارد کنید. شاخه از لینک خوانده می‌شود.','To read a ZIP, paste the link to the ZIP file page on GitHub. The ref comes from the link.')}</p>
+  <label>${t('لینک مخزن، شاخه، پوشه یا فایل کد','Repository, branch, folder or source file URL')}<input name="name" dir="ltr" required placeholder="owner/repository"></label>
+  <p>${t('لینک GitHub را وارد کنید. سامانه شواهد کد را در مسیر انتخابی جست‌وجو می‌کند.','Enter a GitHub URL. The application locates source evidence within the selected path.')}</p>
   <label>${t('شاخه (اختیاری)','Branch (optional)')}<input name="branch" dir="ltr" placeholder="${t('شاخهٔ پیش‌فرض یا شاخهٔ داخل لینک','Default branch or ref from link')}"></label>
   <label>${t('توکن خواندن مخزن خصوصی','Read token for private repository')}<input name="token" type="password" autocomplete="off"></label>
   <div class="paa-hint-buttons"><a class="btn secondary" href="https://github.com/login" target="_blank" rel="noopener noreferrer">${t('ورود به GitHub','Sign in to GitHub')}</a><button type="submit" class="btn primary">${t('خواندن از GitHub','Read from GitHub')}</button>${paaInlineHelp(t('برای شاخه‌ای که در نامش اسلش دارد، نام کامل شاخه را وارد کنید. مخزن عمومی به توکن نیاز ندارد. در مخزن خصوصی از توکن با مجوز خواندن استفاده کنید.','Enter the full branch name if it contains a slash. Public repositories need no token. For private repositories, use a token with read permission.'))}</div>
  </form>`)}
- ${pane('hint',`<p>${t('نام ماژول، کلاس، مسیر سرویس یا قاعده‌ای را که تحلیل باید بررسی کند بنویسید. سرنخ به پیدا کردن شاهد کمک می‌کند و خودش مرجع قرارداد نیست.','Enter a module, class, route, or rule to investigate. The hint guides evidence discovery and does not determine the contract.')}</p>${current(hint,t('سرنخ فعال','Saved hint'))}<form onsubmit="paaSaveHint(event,${id})"><textarea class="paa-hint-text" name="hint" rows="4" maxlength="8000" aria-label="${t('متن سرنخ','Hint text')}"></textarea><div class="paa-hint-buttons"><button class="btn primary" type="submit">${t('ذخیرهٔ متن','Save text')}</button><label class="btn secondary paa-file-label">${t('بارگذاری فایل سرنخ','Upload hint file')}<input type="file" aria-label="${t('بارگذاری فایل سرنخ','Upload hint file')}" onchange="paaImportSelection(this,()=>paaUploadHint(${id},this.files[0]))"></label></div><p>${t('فایل تا ۸ مگابایت، متن تایپی تا ۸٬۰۰۰ نویسه','Files up to 8 MB, typed text up to 8,000 characters')} · DOCX · TXT · MD · PDF · RTF · HTML · JSON · YAML · XML</p></form>`)}
+ ${pane('hint',`<p>${t('نام ماژول، کلاس، مسیر سرویس یا قاعده‌ای را که تحلیل باید بررسی کند بنویسید. سرنخ به پیدا کردن شاهد کمک می‌کند و خودش مرجع قرارداد نیست.','Enter a module, class, route, or rule to investigate. The hint guides evidence discovery and does not determine the contract.')}</p>${current(hint,t('سرنخ فعال','Saved hint'))}<form onsubmit="paaSaveHint(event,${id})"><textarea class="paa-hint-text" name="hint" rows="4" maxlength="8000" aria-label="${t('متن سرنخ','Hint text')}"></textarea><div class="paa-hint-buttons"><button class="btn primary" type="submit">${t('ذخیرهٔ سرنخ','Save hint')}</button><label class="btn secondary paa-file-label">${t('افزودن پیوست‌ها','Add attachments')}<input type="file" aria-label="${t('افزودن پیوست‌ها','Add attachments')}" multiple name="attachments" onchange="paaHintSelection(this)"></label></div><p>${t('تا ۸ پیوست، هرکدام تا ۸ مگابایت و متن تا ۸٬۰۰۰ نویسه','Up to 8 attachments of 8 MB each and 8,000 characters of text')} · DOCX · TXT · MD · PDF · RTF · HTML · JSON · YAML · XML</p><ul class="paa-hint-attachments" aria-live="polite"></ul></form>`)}
  </section>`;
 }
 function paaSelectCodeTab(tab,id){
@@ -572,40 +606,147 @@ async function paaImportSelection(input,action){
  if(!input.files.length)return;
  const card=input.closest('.paa-code-card');
  if(card.inert){input.value='';return}
- card.inert=true;try{await action()}finally{card.inert=false;input.value=''}
+ card.inert=true;try{await action()}catch(e){toast(e.message,'error')}finally{card.inert=false;input.value=''}
 }
 async function paaImportGitHub(event,id){
  event.preventDefault();const form=event.currentTarget,fields=new FormData(form);
  const card=form.closest('.paa-code-card');card.inert=true;
- try{await post('/businesses/'+id+'/code-repository',{github:true,name:fields.get('name').trim(),branch:fields.get('branch').trim(),token:fields.get('token').trim()});await render()}catch(e){toast(e.message,'error')}finally{card.inert=false;form.elements.token.value=''}
+ try{await post('/businesses/'+id+'/code-repository',{github:true,name:fields.get('name').trim(),branch:fields.get('branch').trim(),token:fields.get('token').trim()},paaCodeRequestOptions(codeUI('در حال دریافت و بررسی کد GitHub','Downloading and checking GitHub source')));await render()}catch(e){toast(e.message,'error')}finally{card.inert=false;form.elements.token.value=''}
 }
-async function paaUploadHint(id,file){
- if(!file)return;
- if(file.size>8*1024*1024){toast(codeUI('حجم فایل سرنخ باید حداکثر ۸ مگابایت باشد.','Hint files can be up to 8 MB.'),'error');return}
- try{
-  await upload('/businesses/'+id+'/sources',file,{source_type:'ANALYSIS_HINT',hint_language:codeUI('fa','en')});
-  toast(codeUI('سرنخ تحلیل ذخیره شد.','Analysis hint saved.'));await render();
- }catch(e){toast(e.message,'error')}
+function paaHintSelection(input){
+ const list=input.form.querySelector('.paa-hint-attachments');
+ list.replaceChildren(...Array.from(input.files,file=>{
+  const item=document.createElement('li');item.textContent=file.name;item.dir='auto';return item;
+ }));
 }
 async function paaSaveHint(event,id){
- event.preventDefault();const text=event.currentTarget.elements.hint.value.trim();
- if(!text)return;
- const card=event.currentTarget.closest('.paa-code-card');card.inert=true;
- try{await paaUploadHint(id,new File([text],codeUI('سرنخ تحلیل.txt','Analysis hint.txt'),{type:'text/plain'}))}finally{card.inert=false}
+ event.preventDefault();
+ const form=event.currentTarget,card=form.closest('.paa-code-card');
+ const text=form.elements.hint.value.trim(),files=Array.from(form.elements.attachments.files);
+ if(!text&&!files.length){toast(codeUI('متن سرنخ را بنویسید یا پیوستی انتخاب کنید.','Enter hint text or select an attachment.'),'error');return}
+ if(files.length>8||files.some(file=>file.size>8*1024*1024)){toast(codeUI('حداکثر ۸ پیوست و برای هر پیوست حداکثر ۸ مگابایت مجاز است.','Select up to 8 attachments of 8 MB each.'),'error');return}
+ const data=new FormData();
+ data.append('hint',text);
+ data.append('hint_language',codeUI('fa','en'));
+ for(const file of files)data.append('file',file);
+ card.inert=true;
+ try{
+  await request('/businesses/'+id+'/analysis-hint',{method:'POST',body:data});
+  toast(codeUI('سرنخ تحلیل ذخیره شد.','Analysis hint saved.'));
+  await render();
+ }catch(e){toast(e.message,'error')}finally{card.inert=false}
 }
-async function paaUploadCode(id,file){if(!file)return;try{await upload('/businesses/'+id+'/sources',file,{source_type:'BACKEND_CODE'});await render()}catch(e){toast(e.message,'error')}}
-async function paaRepoForm(id){const t=codeUI;try{const repos=await get('/code/repositories');if(!repos.length){modal(t('دسترسی به مخزن','Repository access'),t('برای دسترسی، پوشهٔ Git یا مخزن مجاز باید برای حساب شما در میزبان سامانه ثبت شود. فایل ZIP نیز قابل بارگذاری است.','Register an accessible Git folder or repository for this account on the application host, or upload a ZIP.'));return}
+async function paaUploadCode(id,files){
+ if(!files.length)return;
+ if(files.length>128||Array.from(files).reduce((total,file)=>total+file.size,0)>512*1024*1024)throw Error(codeUI('تعداد یا حجم فایل‌ها بیش از ظرفیت پردازش است. فقط فایل‌های ماژول مرتبط را انتخاب کنید.','The file count or size exceeds the processing limit. Select the relevant module only.'));
+ const form=new FormData();
+ for(const file of files)form.append('file',file);
+ await paaTransferCode('/businesses/'+id+'/code-files',form);
+ await render();
+}
+async function paaRepoForm(id){const t=codeUI;try{const repos=await get('/code/repositories');if(!repos.length){modal(t('دسترسی به مخزن','Repository access'),t('برای دسترسی، پوشهٔ Git یا مخزن مجاز باید برای حساب شما در میزبان سامانه ثبت شود. می‌توانید فایل‌های کد را هم مستقیماً بارگذاری کنید.','Register an accessible Git folder or repository for this account on the application host, or upload source files directly.'));return}
  modal(t('انتخاب مخزن','Select repository'),`<label>${t('مخزن','Repository')}<select id="paaRepo">${repos.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join('')}</select></label><div id="paaAccess"></div><label>${t('توکن دسترسی اختیاری','Optional access token')} ${paaInlineHelp(t('برای مخزن HTTPS خصوصی، توکن با مجوز خواندن را وارد کنید. فقط در همین درخواست استفاده می‌شود.','For a private HTTPS repository, supply a read token for this request.'))}<input type="password" id="paaRepoToken" autocomplete="off"></label><label>${t('شاخه','Branch')} ${paaInlineHelp(t('خالی بگذارید تا شاخهٔ فعلی خوانده شود.','Leave blank to read the current branch.'))}<input id="paaBranch" dir="ltr"></label><button class="btn primary" id="paaReadRepo">${t('خواندن کد','Read source')}</button>`);
  const select=document.querySelector('#paaRepo');select.onchange=()=>{const r=repos[select.value];const token=document.querySelector('#paaRepoToken');token.value='';token.parentElement.hidden=r.kind!=='https';document.querySelector('#paaAccess').innerHTML=paaInlineHelp(r.kind==='local'?t('شاخه از مخزن ثبت‌شده روی میزبان خوانده می‌شود.','Read a branch from this registered host folder.'):t('دسترسی فقط‌خواندنی مخزن انتخابی لازم است.','Read access to the selected repository is required.'))+(r.login?`<a class="btn" href="${esc(r.login)}" target="_blank" rel="noopener noreferrer">${t('ورود به سرویس Git','Sign in to Git service')}</a>`:'')};select.onchange();
- document.querySelector('#paaReadRepo').onclick=async function(){this.disabled=true;try{await post('/businesses/'+id+'/code-repository',{name:repos[select.value].name,branch:document.querySelector('#paaBranch').value.trim(),token:document.querySelector('#paaRepoToken').value});closeModal();await render()}catch(e){toast(e.message,'error')}finally{this.disabled=false}};
+ document.querySelector('#paaReadRepo').onclick=async function(){this.disabled=true;try{await post('/businesses/'+id+'/code-repository',{name:repos[select.value].name,branch:document.querySelector('#paaBranch').value.trim(),token:document.querySelector('#paaRepoToken').value},paaCodeRequestOptions(t('در حال خواندن و بررسی کد مخزن','Reading and checking repository source')));closeModal();await render()}catch(e){toast(e.message,'error')}finally{this.disabled=false}};
  }catch(e){toast(e.message,'error')}}
-async function paaReadFolder(id,input){
- const files=Array.from(input.files).filter(f=>/\.(java|kt|cs|ts|js|go|py)$/i.test(f.name)&&!/(^|\/)(node_modules|vendor|target|build|bin|obj|dist|\.git)\//i.test(f.webkitRelativePath)&&f.size<=2*1024*1024);
+function paaCodeRequestOptions(waitMessage){
+ return {waitMessage,signal:AbortSignal.timeout(10*60*1000)};
+}
+function paaTransferCode(path,form){
+ const end=paaBeginWait(codeUI('در حال بارگذاری کد','Uploading source'));
+ const label=$('#paa-request-wait-label');
+ const update=text=>{if(label)label.textContent=text};
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST',API+path);
+  xhr.timeout=15*60*1000;
+  if(token())xhr.setRequestHeader('Authorization','Bearer '+token());
+  let percent=-1;
+  xhr.upload.onprogress=event=>{
+   if(!event.lengthComputable)return;
+   const next=Math.floor(event.loaded/event.total*100);
+   if(next!==percent){percent=next;update(codeUI('در حال بارگذاری کد','Uploading source')+' · '+faDigits(next+'%'))}
+  };
+  xhr.upload.onload=()=>update(codeUI('بارگذاری کامل شد. در حال استخراج شواهد کد','Upload complete. Extracting code evidence'));
+  xhr.onload=()=>{
+   let data;
+   try{data=JSON.parse(xhr.responseText)}catch{}
+   if(xhr.status>=200&&xhr.status<300&&data?.ok)resolve();
+   else reject(Error(paaResponseMessage(data,'خطا در پردازش درخواست. دوباره تلاش کنید.',xhr.status)));
+  };
+  xhr.onerror=()=>reject(Error(codeUI('ارتباط هنگام بارگذاری قطع شد. فایل هنوز ثبت نشده است.','The connection was interrupted during upload. The file was not registered.')));
+  xhr.ontimeout=()=>reject(Error(codeUI('مهلت بارگذاری یا پردازش تمام شد. وضعیت منبع فعال را بررسی کنید.','Upload or processing timed out. Check the active source status.')));
+  xhr.send(form);
+ }).finally(end);
+}
+const paaExcludedCodeFolders=/^(?:node_modules|vendor|target|build|bin|obj|dist|\.git|\.idea|\.gradle|\.next|coverage|__pycache__|generated|generated-sources)$/i;
+const paaCodeExtension=/\.(?:java|kt|kts|cs|ts|tsx|js|jsx|mjs|go|py|rb|php|rs|scala|groovy|swift|c|h|cpp|hpp|sql|vue|svelte|fs|vb)$/i;
+async function paaFolderImport(id,card,iterate){
+ if(card.inert)return;
+ card.inert=true;
+ const end=paaBeginWait(codeUI('در حال پیدا کردن فایل‌های کد','Finding source files'));
+ const form=new FormData();
+ let count=0,total=0;
  try{
- if(!files.length||files.length>30000||files.reduce((n,f)=>n+f.size,0)>60*1024*1024)throw Error(codeUI('یک ماژول حاوی کد و کوچک‌تر از ۶۰ مگابایت انتخاب کنید.','Select a source module under 60 MB.'));
- const form=new FormData();for(const f of files){form.append('file',f);form.append('path',f.webkitRelativePath)}
- await request('/businesses/'+id+'/code-folder',{method:'POST',body:form});await render()
- }catch(e){toast(e.message,'error')}finally{input.value=''}
+  await iterate((path,file)=>{
+   if(file.size>2*1024*1024)return;
+   total+=file.size;
+   if(++count>150000||total>512*1024*1024)throw Error(codeUI('حجم فایل‌های کد از ظرفیت پردازش بیشتر است. فقط ماژول مرتبط را انتخاب کنید.','The project exceeds the source-processing limit. Select the relevant module only.'));
+   form.append('file',file,encodeURIComponent(path));
+  });
+  if(!count)throw Error(codeUI('در پوشهٔ انتخابی فایل کد قابل پردازش پیدا نشد.','No supported source files were found in this folder.'));
+  end();
+  await paaTransferCode('/businesses/'+id+'/code-folder',form);
+  await render();
+ }catch(e){toast(e.message,'error')}finally{end();card.inert=false}
+}
+function paaReadFolder(id,input){
+ const files=Array.from(input.files);
+ return paaFolderImport(id,input.closest('.paa-code-card'),async append=>{
+  for(const file of files){
+   const path=file.webkitRelativePath;
+   if(paaCodeExtension.test(file.name)&&!path.split('/').slice(0,-1).some(part=>paaExcludedCodeFolders.test(part)))append(path,file);
+  }
+ });
+}
+async function paaPickFolder(button,id){
+ if(!window.showDirectoryPicker){
+  button.parentElement.querySelector('input').click();
+  return;
+ }
+ try{
+  const root=await window.showDirectoryPicker({mode:'read'});
+  const walk=async (directory,path,append)=>{
+   for await (const entry of directory.values()){
+    const name=path+'/'+entry.name;
+    if(entry.kind==='directory'){
+     if(!paaExcludedCodeFolders.test(entry.name))await walk(entry,name,append);
+    }else if(paaCodeExtension.test(entry.name))append(name,await entry.getFile());
+   }
+  };
+  await paaFolderImport(id,button.closest('.paa-code-card'),append=>walk(root,root.name,append));
+ }catch(e){if(e.name!=='AbortError')toast(codeUI('دسترسی به پوشه برقرار نشد. پوشه را در کادر رها کنید یا فایل‌های کد را انتخاب کنید.','The folder could not be opened. Drop it in the upload area or select source files.'),'error')}
+}
+async function paaDropFolder(event,id){
+ event.preventDefault();
+ const card=event.currentTarget.closest('.paa-code-card');
+ const items=Array.from(event.dataTransfer.items).filter(item=>item.kind==='file');
+ const root=items.length===1?items[0].webkitGetAsEntry?.():null;
+ if(!root?.isDirectory){toast(codeUI('یک پوشهٔ پروژه را در این کادر رها کنید.','Drop one project folder in this area.'),'error');return}
+ const walk=async (entry,path,append)=>{
+  if(entry.isFile){
+   if(paaCodeExtension.test(entry.name))append(path,await new Promise((ok,fail)=>entry.file(ok,fail)));
+   return;
+  }
+  if(paaExcludedCodeFolders.test(entry.name))return;
+  const reader=entry.createReader();
+  for(;;){
+   const entries=await new Promise((ok,fail)=>reader.readEntries(ok,fail));
+   if(!entries.length)return;
+   for(const child of entries)await walk(child,path+'/'+child.name,append);
+  }
+ };
+ await paaFolderImport(id,card,append=>walk(root,root.name,append));
 }
 
 function paaTestExports(run, result) {

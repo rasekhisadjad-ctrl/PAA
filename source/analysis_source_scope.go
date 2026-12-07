@@ -210,3 +210,57 @@ func detectScopedDocumentServices(text string) []Endpoint {
 	}
 	return ops
 }
+
+// The Swagger-only report describes the envelope and the immediate payload.
+// For list responses, also show each direct item field. Deeper model shapes
+// are retained in the pinned Swagger contract.
+func projectSwaggerOnlyResponse(service map[string]any) {
+	fields := asSlice(service["responseFields"])
+	keep := map[string]bool{}
+	for _, raw := range fields {
+		field := anyMap(raw)
+		name := pstr(field, "technicalName")
+		path := name
+		head, tail, hasChild := strings.Cut(name, ".")
+		if hasChild && strings.EqualFold(head, "resultData") {
+			path = tail
+		}
+		parts := strings.Split(path, ".")
+		if len(parts) == 1 || (len(parts) == 2 && strings.HasSuffix(parts[0], "[]")) {
+			keep[name] = true
+		}
+	}
+	projected := make([]any, 0, len(keep))
+	nested := map[string]bool{}
+	for _, raw := range fields {
+		name := pstr(anyMap(raw), "technicalName")
+		if keep[name] {
+			continue
+		}
+		for parent := name; strings.Contains(parent, "."); {
+			parent = parent[:strings.LastIndex(parent, ".")]
+			if key := strings.TrimSuffix(parent, "[]"); keep[key] {
+				nested[key] = true
+				break
+			}
+		}
+	}
+	for _, raw := range fields {
+		field := anyMap(raw)
+		name := pstr(field, "technicalName")
+		if !keep[name] {
+			continue
+		}
+		if nested[name] {
+			copy := make(map[string]any, len(field)+1)
+			for key, value := range field {
+				copy[key] = value
+			}
+			copy["swaggerNestedShape"] = true
+			field = copy
+		}
+		projected = append(projected, field)
+	}
+	service["swaggerOnlyResponse"] = true
+	service["responseFields"] = projected
+}

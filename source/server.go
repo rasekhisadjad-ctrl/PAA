@@ -149,6 +149,9 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /api/teams/{id}/apply-discovery", a.auth(a.handleTeamAPIDocApply))
 	mux.HandleFunc("GET /api/businesses/{id}", a.auth(a.handleBusinessGet))
 	mux.HandleFunc("GET /api/analysis/{id}/test-documents", a.auth(a.handleTestDocuments))
+	mux.HandleFunc("POST /api/businesses/{id}/code-zip", a.auth(a.importCodeZIP))
+	mux.HandleFunc("POST /api/businesses/{id}/code-files", a.auth(a.importCodeZIP))
+	mux.HandleFunc("POST /api/businesses/{id}/analysis-hint", a.auth(a.uploadCombinedHint))
 	mux.HandleFunc("POST /api/businesses/{id}/code-folder", a.auth(a.importFolder))
 	mux.HandleFunc("GET /api/code/repositories", a.auth(a.codeCatalog))
 	mux.HandleFunc("POST /api/businesses/{id}/code-repository", a.auth(a.importRepository))
@@ -817,9 +820,16 @@ func saveMultipartFile(r *http.Request, dir string) (string, string, string, err
 	if err != nil {
 		return "", "", "", err
 	}
-	_, err = io.Copy(out, io.LimitReader(f, 64<<20))
-	_ = out.Close()
-	if err != nil {
+	size, err := io.Copy(out, io.LimitReader(f, 64<<20+1))
+	closeErr := out.Close()
+	if err != nil || closeErr != nil || size > 64<<20 {
+		_ = os.Remove(path)
+		if err == nil {
+			err = closeErr
+		}
+		if err == nil {
+			err = &http.MaxBytesError{Limit: 64 << 20}
+		}
 		return "", "", "", err
 	}
 	sum, err := fileSHA256(path)
@@ -1461,6 +1471,7 @@ func (a *App) handleAnalysisStart(w http.ResponseWriter, r *http.Request, u *Use
 	}
 	var selected struct {
 		Goal               string `json:"goal"`
+		Language           string `json:"language"`
 		Priority           string `json:"priority"`
 		SelectedServiceKey string `json:"selectedServiceKey"`
 		FullDocument       bool   `json:"fullDocument"`
@@ -1490,7 +1501,7 @@ func (a *App) handleAnalysisStart(w http.ResponseWriter, r *http.Request, u *Use
 		}
 	}
 	if src == nil && sw != nil {
-		snap, err := parseSwaggerFile(sw.Path)
+		snap, err := parseSwaggerFileMode(sw.Path, true)
 		if err != nil {
 			a.store.mu.Unlock()
 			jsonError(w, 422, "فایل Swagger فعال قابل پردازش نیست.")
@@ -1583,7 +1594,10 @@ func (a *App) handleAnalysisStart(w http.ResponseWriter, r *http.Request, u *Use
 	if hint := a.store.currentSourceLocked(bid, "ANALYSIS_HINT"); hint != nil {
 		hintID = hint.ID
 	}
-	candidate := AnalysisRun{HintSourceID: hintID, CodeSourceID: codeID, DocumentGoal: selected.Goal, PreferredSource: selected.Priority, SelectedServiceKey: selectedKey, SelectedServiceTitle: selectedTitle,
+	if selected.Language != "en" {
+		selected.Language = "fa"
+	}
+	candidate := AnalysisRun{DocumentLanguage: selected.Language, HintSourceID: hintID, CodeSourceID: codeID, DocumentGoal: selected.Goal, PreferredSource: selected.Priority, SelectedServiceKey: selectedKey, SelectedServiceTitle: selectedTitle,
 		TeamID: b.TeamID, BusinessID: bid, UserID: u.ID, WorkspaceMode: u.WorkspaceMode, SwaggerVersionID: swaggerID, APIDocSourceID: docID}
 	// Retry or provider switch must remain bound to one run and one document
 	// snapshot. A second Start for an unfinished identical scope reuses it.
@@ -1593,7 +1607,7 @@ func (a *App) handleAnalysisStart(w http.ResponseWriter, r *http.Request, u *Use
 		jsonWrite(w, 200, map[string]any{"id": existingID, "status": existingStatus, "reused": true, "requiresRecovery": existingStatus == "AI_INTERRUPTED"})
 		return
 	}
-	run := AnalysisRun{HintSourceID: hintID, CodeSourceID: codeID, DocumentGoal: selected.Goal, PreferredSource: selected.Priority, SelectedServiceKey: selectedKey, SelectedServiceTitle: selectedTitle, WorkspaceMode: u.WorkspaceMode,
+	run := AnalysisRun{DocumentLanguage: selected.Language, HintSourceID: hintID, CodeSourceID: codeID, DocumentGoal: selected.Goal, PreferredSource: selected.Priority, SelectedServiceKey: selectedKey, SelectedServiceTitle: selectedTitle, WorkspaceMode: u.WorkspaceMode,
 		ID: a.store.nextIDLocked(), TeamID: b.TeamID, BusinessID: bid, UserID: u.ID,
 		SwaggerVersionID: swaggerID, APIDocSourceID: docID, Status: "QUEUED", Progress: 0,
 		Stage: "Queued", CreatedAt: nowISO()}

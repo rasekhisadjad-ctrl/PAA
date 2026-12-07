@@ -54,7 +54,7 @@ func (s *Store) historicalRunAIAttributionLocked(r *AnalysisRun) {
 
 func sameRunScope(a, b AnalysisRun) bool {
 	return a.TeamID == b.TeamID && a.BusinessID == b.BusinessID && a.UserID == b.UserID &&
-		a.HintSourceID == b.HintSourceID && a.CodeSourceID == b.CodeSourceID && a.DocumentGoal == b.DocumentGoal && a.PreferredSource == b.PreferredSource && a.APIDocSourceID == b.APIDocSourceID && a.SwaggerVersionID == b.SwaggerVersionID &&
+		a.HintSourceID == b.HintSourceID && a.CodeSourceID == b.CodeSourceID && (a.DocumentLanguage == b.DocumentLanguage || a.DocumentLanguage == "" && b.DocumentLanguage == "fa") && a.DocumentGoal == b.DocumentGoal && a.PreferredSource == b.PreferredSource && a.APIDocSourceID == b.APIDocSourceID && a.SwaggerVersionID == b.SwaggerVersionID &&
 		a.SelectedServiceKey == b.SelectedServiceKey
 }
 

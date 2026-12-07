@@ -281,6 +281,10 @@ func cleanEndpoint(p string) string {
 }
 
 func parseSwaggerFile(path string) (SwaggerSnapshot, error) {
+	return parseSwaggerFileMode(path, false)
+}
+
+func parseSwaggerFileMode(path string, summary bool) (SwaggerSnapshot, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return SwaggerSnapshot{}, err
@@ -296,12 +300,12 @@ func parseSwaggerFile(path string) (SwaggerSnapshot, error) {
 		if err != nil {
 			return SwaggerSnapshot{}, err
 		}
-		return parseSwaggerText(text)
+		return parseSwaggerTextMode(text, summary)
 	}
 	if !utf8.Valid(b) || !looksLikePlainText(b) {
 		return SwaggerSnapshot{}, errors.New("فرمت فایل Swagger قابل خواندن نیست؛ JSON/YAML/PDF/DOCX/TXT قابل قبول است؛ فایل رمزگذاری‌شده پشتیبانی نمی‌شود")
 	}
-	return parseSwaggerText(string(b))
+	return parseSwaggerTextMode(string(b), summary)
 }
 
 func looksLikePlainText(b []byte) bool {
@@ -321,16 +325,20 @@ func looksLikePlainText(b []byte) bool {
 }
 
 func parseSwaggerText(text string) (SwaggerSnapshot, error) {
+	return parseSwaggerTextMode(text, false)
+}
+
+func parseSwaggerTextMode(text string, summary bool) (SwaggerSnapshot, error) {
 	clean := strings.TrimSpace(strings.TrimPrefix(text, "\ufeff"))
 	if strings.HasPrefix(clean, "{") {
-		return parseSwaggerBytes([]byte(clean))
+		return parseSwaggerBytesMode([]byte(clean), summary)
 	}
 	if strings.HasPrefix(clean, "openapi:") || strings.HasPrefix(clean, "swagger:") || strings.Contains(clean, "\npaths:") {
 		return parseSwaggerYAMLText(clean)
 	}
 	// An exported HTML/TXT may contain OpenAPI JSON within a code block.
 	if i := strings.Index(clean, "{\"openapi\""); i >= 0 {
-		if s, err := parseSwaggerBytes([]byte(clean[i:])); err == nil {
+		if s, err := parseSwaggerBytesMode([]byte(clean[i:]), summary); err == nil {
 			return s, nil
 		}
 	}
@@ -346,6 +354,10 @@ func parseSwaggerJSON(path string) (SwaggerSnapshot, error) {
 }
 
 func parseSwaggerBytes(b []byte) (SwaggerSnapshot, error) {
+	return parseSwaggerBytesMode(b, false)
+}
+
+func parseSwaggerBytesMode(b []byte, summary bool) (SwaggerSnapshot, error) {
 	var root map[string]any
 	if err := json.Unmarshal(b, &root); err != nil {
 		return SwaggerSnapshot{}, err
@@ -355,23 +367,28 @@ func parseSwaggerBytes(b []byte) (SwaggerSnapshot, error) {
 		s.OpenAPIVersion = asString(root["swagger"])
 	}
 	paths, _ := root["paths"].(map[string]any)
-	methods := map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true}
+	methods := map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true, "trace": true}
 	for p, v := range paths {
 		pm, _ := v.(map[string]any)
 		for mk, mv := range pm {
 			if !methods[strings.ToLower(mk)] {
 				continue
 			}
-			op, _ := mv.(map[string]any)
+			op, ok := mv.(map[string]any)
+			if !ok {
+				continue
+			}
 			ep := Endpoint{Path: p, Method: strings.ToUpper(mk), OperationID: asString(op["operationId"]), BusinessName: asString(op["summary"]), Description: asString(op["summary"]) + " " + asString(op["description"])}
 			for _, tag := range asSlice(op["tags"]) {
 				if t := asString(tag); t != "" {
 					ep.Tags = append(ep.Tags, t)
 				}
 			}
-			merged := mergeSwaggerPathParameters(pm, op, root)
-			ep.Request = parseOpenAPIRequest(merged, root)
-			ep.Response = parseOpenAPIResponse(op, root)
+			if !summary {
+				merged := mergeSwaggerPathParameters(pm, op, root)
+				ep.Request = parseOpenAPIRequest(merged, root)
+				ep.Response = parseOpenAPIResponse(op, root)
+			}
 			s.Endpoints = append(s.Endpoints, ep)
 		}
 	}
@@ -402,6 +419,10 @@ func parseOpenAPIRequest(op, root map[string]any) []map[string]any {
 			if label := firstScopeValue(swaggerPersianLabel(p), swaggerPersianLabel(schema)); label != "" {
 				field["swaggerPersianName"] = label
 			}
+			captureSwaggerConstraints(field, p)
+			if len(schema) > 0 {
+				captureSwaggerConstraints(field, schema)
+			}
 			sourceSwaggerEnum(field, schema, rawSchema)
 			if len(asSlice(field["enumValues"])) == 0 {
 				sourceSwaggerEnum(field, schema, p)
@@ -417,7 +438,7 @@ func parseOpenAPIRequest(op, root map[string]any) []map[string]any {
 			if len(m) == 0 {
 				continue
 			}
-			schema := derefMap(anyMap(m["schema"]), root)
+			schema := anyMap(m["schema"])
 			out = append(out, flattenSchemaFields(schema, root, "BODY", asBool(rb["required"]))...)
 			break
 		}
@@ -426,38 +447,52 @@ func parseOpenAPIRequest(op, root map[string]any) []map[string]any {
 }
 
 func parseOpenAPIResponse(op, root map[string]any) []map[string]any {
-	resp := anyMap(op["responses"])
-	var picked map[string]any
-	for _, code := range []string{"200", "201", "202", "default"} {
-		if m := anyMap(resp[code]); len(m) > 0 {
-			picked = derefMap(m, root)
-			break
+	responses := anyMap(op["responses"])
+	var successCodes []string
+	for code := range responses {
+		valid := len(code) == 3 && code[0] == '2' && (code[1:] == "XX" || code[1] >= '0' && code[1] <= '9' && code[2] >= '0' && code[2] <= '9')
+		if valid && code != "204" && code != "205" {
+			successCodes = append(successCodes, code)
 		}
 	}
-	if len(picked) == 0 {
-		return nil
-	}
-	content := anyMap(picked["content"])
-	for _, ct := range []string{"application/json", "*/*"} {
-		m := anyMap(content[ct])
-		if len(m) == 0 {
-			continue
-		}
-		schema := derefMap(anyMap(m["schema"]), root)
-		if len(schema) > 0 {
+	sort.Strings(successCodes)
+	for _, code := range successCodes {
+		result := derefMap(anyMap(responses[code]), root)
+		if schema := anyMap(result["schema"]); len(schema) > 0 {
 			return flattenSchemaFields(schema, root, "", false)
 		}
-		// Example data is evidence of names and nesting, but never a typed schema.
-		sample := m["example"]
-		if sample == nil {
-			for _, entry := range anyMap(m["examples"]) {
-				sample = anyMap(entry)["value"]
-				if sample != nil {
-					break
+		content := anyMap(result["content"])
+		media := []string{"application/json"}
+		var specific []string
+		for key := range content {
+			if strings.HasSuffix(key, "+json") {
+				specific = append(specific, key)
+			}
+		}
+		sort.Strings(specific)
+		media = append(append(media, specific...), "*/*")
+		for _, key := range media {
+			item := anyMap(content[key])
+			if schema := anyMap(item["schema"]); len(schema) > 0 {
+				return flattenSchemaFields(schema, root, "", false)
+			}
+			if sample := item["example"]; sample != nil {
+				return flattenResponseExample(sample)
+			}
+			examples := anyMap(item["examples"])
+			keys := make([]string, 0, len(examples))
+			for name := range examples {
+				keys = append(keys, name)
+			}
+			sort.Strings(keys)
+			for _, name := range keys {
+				entry := derefMap(anyMap(examples[name]), root)
+				if sample := entry["value"]; sample != nil {
+					return flattenResponseExample(sample)
 				}
 			}
 		}
-		if sample != nil {
+		if sample := anyMap(result["examples"])["application/json"]; sample != nil {
 			return flattenResponseExample(sample)
 		}
 	}
@@ -537,7 +572,7 @@ func parseSwaggerYAMLText(text string) (SwaggerSnapshot, error) {
 	inPaths := false
 	var current string
 	pathLine := regexp.MustCompile(`^\s{0,4}(/[^:]+):\s*$`)
-	methodLine := regexp.MustCompile(`^\s{2,8}(get|post|put|patch|delete):\s*$`)
+	methodLine := regexp.MustCompile(`^\s{2,8}(get|post|put|patch|delete|head|options|trace):\s*$`)
 	opLine := regexp.MustCompile(`^\s+operationId:\s*["']?([^"'#]+)`)
 	for i, l := range lines {
 		trim := strings.TrimSpace(l)

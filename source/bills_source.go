@@ -296,7 +296,14 @@ func reportFieldExplanation(a, f map[string]any, service ...map[string]any) stri
 		pstr(f, "evidenceSource") != "API_DOC_ONLY" && asBool(dc["requiredKnown"]) && asBool(swaggerRequired) != asBool(dc["required"]) {
 		parts = append(parts, "در مستند "+reportRequiredLabel(asBool(dc["required"]))+" و در Swagger "+reportRequiredLabel(asBool(swaggerRequired))+" است.")
 	}
-	return strings.Join(fieldNoteLines(strings.Join(parts, "\n")), "\n")
+	if asBool(f["swaggerNestedShape"]) {
+		parts = append(parts, "ساختار تودرتوی این فیلد در نسخهٔ مبنای Swagger تعریف شده است.")
+	}
+
+	if technicalReportPersian(a) || pstr(a, "documentLanguage") == "en" {
+		parts = append(parts, swaggerValidationNotes(a, f))
+	}
+	return formalTechnicalNotes(a, strings.Join(fieldNoteLines(strings.Join(parts, "\n")), "\n"))
 }
 
 func reportEnumRoutes(a, s map[string]any) []string {

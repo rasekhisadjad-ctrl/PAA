@@ -167,7 +167,16 @@ func developerServiceMarkdown(a map[string]any, svc map[string]any, _ int, ordin
 		b.WriteString("موردی در شواهد ثبت‌شده گزارش نشده است.\n")
 	}
 	b.WriteString("\n## 8. نمونه Request\n\nنمونهٔ ساختاری با دادهٔ آزمایشی.\n\n```json\n" + mockJSONString(documentedInputFields(svc)) + "\n```\n")
-	b.WriteString("\n## 9. نمونه Response\n\nنمونهٔ ساختاری با دادهٔ آزمایشی.\n\n```json\n" + mockJSONString(asSlice(svc["responseFields"])) + "\n```\n")
+	b.WriteString("\n## 9. نمونه Response\n\n")
+	sample := mockJSONString(asSlice(svc["responseFields"]))
+	if asBool(svc["swaggerOnlyResponse"]) {
+		sample = mockResponseJSON(svc, true)
+	}
+	if sample == "" {
+		b.WriteString(responseSampleUnavailable + "\n")
+	} else {
+		b.WriteString("نمونهٔ ساختاری با دادهٔ آزمایشی.\n\n```json\n" + sample + "\n```\n")
+	}
 	return b.String()
 }
 

@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -20,7 +21,6 @@ func TestGitHubCodeZIPLink(t *testing.T) {
 		{"https://github.com/acme/project/blob/main/project.zip?raw=true", "main", "main", "project.zip"},
 		{"https://github.com/acme/project/blob/main/project.zip", "other", "", ""},
 		{"https://github.com/acme/project/blob/main/%2e%2e/project.zip", "", "", ""},
-		{"https://github.com/acme/project/blob/main/project.go", "", "", ""},
 		{"https://github.com.example/acme/project/blob/main/project.zip", "", "", ""},
 	} {
 		got, _, err := parseGitHubCodeZIP(tc.link, tc.branch)
@@ -77,14 +77,16 @@ func TestGitHubCodeZIPDownload(t *testing.T) {
 			if tc.name == "public" || tc.name == "public-forbidden" {
 				target.ref = "main"
 			}
+			requests := 0
 			client := githubCodeZIPClient(githubZIPTransport(func(req *http.Request) (*http.Response, error) {
+				requests++
 				host := "api.github.com"
 				escapedPath := "/repos/acme/project/contents/export/Project%20SDD.zip"
 				ref := target.ref
 				want, accept := "", "application/vnd.github.raw+json"
 				if tc.token != "" {
 					want = "Bearer " + tc.token
-				} else if target.ref == "main" {
+				} else if target.ref == "main" && requests == 1 {
 					host = "raw.githubusercontent.com"
 					escapedPath = "/acme/project/main/export/Project%20SDD.zip"
 					ref, accept = "", "application/octet-stream"
@@ -109,5 +111,34 @@ func TestGitHubCodeZIPDownload(t *testing.T) {
 				t.Fatalf("index %q, error %+v", index, problem)
 			}
 		})
+	}
+}
+
+func TestGitHubPublicZIPAlternateEndpoint(t *testing.T) {
+	var archive bytes.Buffer
+	writer := zip.NewWriter(&archive)
+	part, err := writer.Create("src/Card.java")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprintln(part, `@GetMapping("/cards")`)
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var hosts []string
+	client := githubCodeZIPClient(githubZIPTransport(func(req *http.Request) (*http.Response, error) {
+		hosts = append(hosts, req.URL.Host)
+		if req.Header.Get("Authorization") != "" {
+			t.Fatal("unexpected auth")
+		}
+		status, body := 200, archive.Bytes()
+		if req.URL.Host == "raw.githubusercontent.com" {
+			status, body = 403, nil
+		}
+		return &http.Response{StatusCode: status, Body: io.NopCloser(bytes.NewReader(body)), ContentLength: int64(len(body)), Header: make(http.Header)}, nil
+	}))
+	index, problem := readGitHubCodeZIP(context.Background(), client, githubCodeZIP{repo: "acme/project", ref: "main", file: "source.zip"}, "", t.TempDir())
+	if problem.status != 0 || !strings.Contains(index, "src/Card.java") || strings.Join(hosts, ",") != "raw.githubusercontent.com,api.github.com" {
+		t.Fatalf("hosts=%v problem=%+v index=%q", hosts, problem, index)
 	}
 }

@@ -526,6 +526,8 @@ func (a *App) runAnalysis(runID int) {
 		"analysisModelVersion": "1.0", "analysisRunId": fmt.Sprintf("RUN-%d", runID), "teamId": fmt.Sprintf("TEAM-%d", run.TeamID), "businessNodeId": fmt.Sprintf("BUS-%d", run.BusinessID),
 		"services": services, "scenarios": []any{}, "uiFields": []any{}, "uiModels": []any{}, "businessRules": []any{}, "fieldMappings": []any{}, "transformations": []any{}, "dependencies": []any{}, "aggregateCandidates": []any{}, "conflicts": conflicts, "traceability": []any{},
 	}
+	base["documentLanguage"] = run.DocumentLanguage
+	base["hasAPIDoc"] = src != nil
 	base["documentGoal"] = run.DocumentGoal
 	base["preferredSource"] = run.PreferredSource
 	base["codeSourceId"] = run.CodeSourceID
@@ -542,6 +544,12 @@ func (a *App) runAnalysis(runID int) {
 		base["sourceKind"] = "API_DOC"
 		base["analysisWarnings"] = []any{"تحلیل تنها بر اساس مستند API انجام شد. تطبیق مستقل با Swagger انجام نشده است."}
 	}
+	if src == nil && sw != nil && codePath == "" {
+		for _, service := range services {
+			projectSwaggerOnlyResponse(service)
+		}
+	}
+
 	base["selectedServiceKey"] = run.SelectedServiceKey
 	// An interrupted run is resumed from its last completed semantic chunks.
 	// Its source version / Swagger / selected service are fixed by AnalysisRun.

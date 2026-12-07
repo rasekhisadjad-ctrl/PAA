@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -95,5 +97,49 @@ func TestSingleSourcePipeline(t *testing.T) {
 		if len(services) != 1 || pstr(anyMap(anyMap(services[0])["effectiveContract"]), "endpoint") != "/v1/cards" {
 			t.Fatalf("%s: unexpected operations %+v", tc.kind, services)
 		}
+	}
+}
+
+func TestSwaggerSummaryAndResponseProjection(t *testing.T) {
+	data := []byte(`{"swagger":"2.0","paths":{"/cards":{"get":{"tags":["Cards"],"responses":{"200":{"schema":{"type":"object","properties":{"resultData":{"type":"object","properties":{"itemsPerPage":{"type":"array","items":{"$ref":"#/definitions/Card"}},"totalCount":{"type":"integer"}}},"isSuccess":{"type":"boolean"}}}}}},"head":{"tags":["Cards"]}}},"definitions":{"Card":{"type":"object","properties":{"cardNumber":{"type":"string"},"nested":{"type":"object","properties":{"internalDetail":{"type":"string"}}}}}}}`)
+	short, err := parseSwaggerBytesMode(data, true)
+	if err != nil || len(short.Endpoints) != 2 || len(short.Endpoints[0].Response) != 0 {
+		t.Fatalf("summary=%v error=%v", short, err)
+	}
+	preview, sections := swaggerScopePreview(short)
+	if len(preview) != 2 || len(sections) != 1 || asInt(sections[0]["count"]) != 2 {
+		t.Fatalf("preview=%v sections=%v", preview, sections)
+	}
+	full, err := parseSwaggerBytes(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	services, _ := reconcileServices(swaggerScopeOperations(full.Endpoints, "GET /cards"), full)
+	service := services[0]
+	if len(asSlice(service["responseFields"])) != 7 {
+		t.Fatalf("fields=%v", service["responseFields"])
+	}
+	projectSwaggerOnlyResponse(service)
+	sample := mockResponseJSON(service, true)
+	if len(asSlice(service["responseFields"])) != 6 || !strings.Contains(sample, "itemsPerPage") || !strings.Contains(sample, "totalCount") || strings.Contains(sample, "internalDetail") || strings.Contains(sample, "rsCode") || mockResponseJSON(service, false) != "" {
+		t.Fatalf("unexpected projected response: %s", sample)
+	}
+}
+
+func TestSwaggerWideNestedResponsePreservesSiblingFields(t *testing.T) {
+	large := map[string]any{}
+	for i := 0; i < maxFlattenedFields+10; i++ {
+		large[fmt.Sprintf("detail%04d", i)] = map[string]any{"type": "string"}
+	}
+	schema := map[string]any{"type": "object", "properties": map[string]any{
+		"first":    map[string]any{"type": "object", "properties": large},
+		"status":   map[string]any{"type": "integer"},
+		"internal": map[string]any{"type": "string", "writeOnly": true},
+	}}
+	service := map[string]any{"responseFields": flattenSchemaFields(schema, nil, "", false)}
+	projectSwaggerOnlyResponse(service)
+	fields := asSlice(service["responseFields"])
+	if len(fields) != 2 || pstr(anyMap(fields[1]), "technicalName") != "status" || !asBool(anyMap(fields[0])["swaggerNestedShape"]) {
+		t.Fatalf("unexpected root shape %v", fields)
 	}
 }

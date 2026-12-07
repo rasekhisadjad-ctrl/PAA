@@ -17,3 +17,11 @@
 html[lang=en] .paa-caption{font-family:inherit}
 html[data-theme=dotin] .brand-mark.paa-brand-mark{background:var(--dotin-medallion) url("/dotin-mark.svg") center/70% no-repeat;color:transparent}
 @media(max-width:620px){.paa-analysis-actions{width:100%;justify-content:flex-end}}
+
+.paa-folder-drop .btn{position:relative;justify-self:center}
+.paa-folder-drop input[hidden]{display:none}
+.paa-error-dialog{position:fixed;inset:0;margin:auto;width:min(34rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);padding:0;box-sizing:border-box;overflow:auto;color:inherit}
+.paa-error-dialog::backdrop{background:rgb(0 0 0 / .58)}
+.paa-error-dialog .modal-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.paa-error-dialog .modal-head h3{margin:0;font:inherit;font-weight:700}
+.paa-error-dialog p{padding:1.15rem 1.4rem;margin:0;text-align:start;font-size:1rem;line-height:1.85;overflow-wrap:anywhere}
