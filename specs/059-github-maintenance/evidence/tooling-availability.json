@@ -1,0 +1,10 @@
+{
+  "platform": "Windows",
+  "python": "3.10.6",
+  "node": "18.12.1",
+  "goBaseline": "not executable: go is not installed",
+  "requestedGo": "1.27.4",
+  "officialDownloads": "metadata available; downloads returned HTTP 404/403",
+  "remoteWrites": "connected GitHub integration returned 403; local Git has no usable credential",
+  "nativeGoTests": "not run"
+}

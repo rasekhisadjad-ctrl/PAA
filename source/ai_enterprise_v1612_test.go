@@ -197,7 +197,7 @@ func TestEnterpriseUIAndHealthServed(t *testing.T) {
 	}
 	health := httptest.NewRecorder()
 	app.routes().ServeHTTP(health, httptest.NewRequest("GET", "/api/health", nil))
-	if health.Code != 200 || !strings.Contains(health.Body.String(), "2.0.53") {
+	if health.Code != 200 || !strings.Contains(health.Body.String(), appVersion) {
 		t.Errorf("health version %d %s", health.Code, health.Body.String())
 	}
 }

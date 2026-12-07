@@ -12,7 +12,10 @@ const scope={document:doc,window:{},sessionStorage:{getItem:k=>session.get(k)||n
  setInterval:()=>1,setTimeout:()=>1,token:()=> 'fake',user:()=>({id:2}),applyPersianNumerals:()=>{},
  get:async path=>path.includes('dashboard/runs')?{runs:active}:{},
  arr:x=>Array.isArray(x)?x:[],obj:x=>x||{},esc:s=>String(s??''),stageFa:s=>String(s||''),labelStatus:s=>s,console};
-vm.createContext(scope);vm.runInContext(js,scope);
+scope.paaAppearance={english:false};
+vm.createContext(scope);
+vm.runInContext(fs.readFileSync(__dirname+'/../source/web/messages.js','utf8'),scope);
+vm.runInContext(js,scope);
 const run=(id,progress=40)=>({id,status:'RUNNING',progress,title:'سرویس '+id,stage:'استخراج',businessId:id,teamId:1,selectedServiceKey:'GET/'+id});
 const view=()=>vm.runInContext('paaFloatingMarkup()',scope);
 (async()=>{
@@ -41,8 +44,8 @@ const view=()=>vm.runInContext('paaFloatingMarkup()',scope);
  active=Array.from({length:55},(_,i)=>run(i+1,60));await vm.runInContext('paaGlobalAnalysisTick()',scope);
  assert.match(view(),/۵۵ تحلیل/,'50+ active included in count');
  vm.runInContext('paaToggleAnalysisHub()',scope);
- assert.equal((view().match(/class="paa-mini-active/g)||[]).length,40,'bounded DOM list');
- assert.match(view(),/مشاهده همه تحلیل‌ها/,'overflow navigation');
+ assert.equal((view().match(/class="paa-mini-active/g)||[]).length,55,'all records supplied to the shared paginator');
+ assert.match(view(),/data-paa-paginate data-paa-page-always/,'shared pagination keeps every record reachable (feature 041)');
  vm.runInContext('paaToggleAnalysisHub()',scope);
  active=[run(1)];await vm.runInContext('paaGlobalAnalysisTick()',scope);
  assert.doesNotMatch(view(),/paa-mini-hub-head/,'shrink reverts to direct cards');

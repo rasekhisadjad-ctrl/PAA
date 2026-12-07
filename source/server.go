@@ -98,7 +98,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc(developmentMCPPath, a.handleDevelopmentMCP)
 	mux.HandleFunc("PUT /api/analysis/{id}/development-share", a.auth(a.handleDevelopmentShare))
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
-		jsonWrite(w, 200, map[string]any{"status": "ok", "app": "Product Analysis Agent", "version": "2.0.53", "runtimeMode": "WINDOWS_SELF_CONTAINED"})
+		jsonWrite(w, 200, map[string]any{"status": "ok", "app": "Product Analysis Agent", "version": appVersion, "runtimeMode": "WINDOWS_SELF_CONTAINED"})
 	})
 	mux.HandleFunc("POST /api/database/legacy-import", a.handleLegacyZIPImport)
 	mux.HandleFunc("POST /api/auth/register", a.handleRegister)

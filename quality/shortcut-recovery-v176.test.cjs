@@ -19,7 +19,10 @@ const scope={
  arr:x=>Array.isArray(x)?x:[],obj:x=>x&&typeof x==='object'?x:{},esc:s=>String(s??''),stageFa:s=>String(s||''),labelStatus:s=>s,
  paaDragContext:null,console
 };
-vm.createContext(scope);vm.runInContext(js,scope);
+scope.paaAppearance={english:false};
+vm.createContext(scope);
+vm.runInContext(fs.readFileSync(__dirname+'/../source/web/messages.js','utf8'),scope);
+vm.runInContext(js,scope);
 (async()=>{
   vm.runInContext('paaRememberRun(42)',scope);
   await vm.runInContext('paaGlobalAnalysisTick()',scope);

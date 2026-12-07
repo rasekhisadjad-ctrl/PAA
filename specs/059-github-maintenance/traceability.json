@@ -40,6 +40,34 @@
         "scripts/test_repository_layout.py::LayoutTests.test_live_document_links_resolve",
         "scripts/test_repository_layout.py::LayoutTests.test_required_runtime_assets_preserved"
       ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/VERSION",
+        "source/version.go",
+        "source/main.go",
+        "source/server.go",
+        "source/go.mod"
+      ],
+      "tests": [
+        "TestApplicationVersionSource",
+        "scripts/test_maintenance.py::MaintenanceTests.test_single_version_rejects_invalid_values"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "scripts/paa.ps1",
+        "scripts/maintenance.py"
+      ],
+      "tests": [
+        "scripts/test_maintenance.py::MaintenanceTests.test_counts_only_real_go_test_events",
+        "scripts/test_maintenance.py::MaintenanceTests.test_failed_or_stale_checks_cannot_authorize_package",
+        "scripts/test_maintenance.py::MaintenanceTests.test_scanner_reports_locations_without_secret_values"
+      ]
     }
   ]
 }

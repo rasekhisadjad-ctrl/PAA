@@ -181,7 +181,7 @@ func sddScopedFiles(run AnalysisRun, reviewOpen int) (map[string][]byte, string,
 	}
 	files[dir+"research.md"] = []byte(research.String())
 	var plan strings.Builder
-	fmt.Fprintf(&plan, "# Implementation Plan: %s\n\n**Branch**: `%s` | **Spec**: `spec.md`\n\n## Summary\n\nEvidence-backed analysis of %d service operations and %d recorded scenarios.\n\n## Generator Technical Context (PAA tooling only; target architecture must be supplied separately)\n\n**Language**: Go 1.23 / HTML / JavaScript  \n**Storage**: SQLite + managed artifacts  \n**Testing**: Go integration + real target build for production integration  \n**Target Platform**: Windows 64-bit local PAA  \n\n## Constitution Check\n\n", feature, feature, len(sddServices(run)), len(scenarios))
+	fmt.Fprintf(&plan, "# Implementation Plan: %s\n\n**Branch**: `%s` | **Spec**: `spec.md`\n\n## Summary\n\nEvidence-backed analysis of %d service operations and %d recorded scenarios.\n\n## Generator Technical Context (PAA tooling only; target architecture must be supplied separately)\n\n**Language**: Go (source/go.mod) / HTML / JavaScript  \n**Storage**: SQLite + managed artifacts  \n**Testing**: Go integration + real target build for production integration  \n**Target Platform**: Windows 64-bit local PAA  \n\n## Constitution Check\n\n", feature, feature, len(sddServices(run)), len(scenarios))
 	if status == "SPEC_READY" {
 		plan.WriteString("- [x] Source-linked specification exists.\n- [x] No known outstanding evidence gaps.\n")
 	} else {

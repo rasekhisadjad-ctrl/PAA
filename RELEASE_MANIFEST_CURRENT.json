@@ -1,47 +1,15 @@
 {
   "product": "Product Analysis Agent",
-  "version": "2.0.53",
-  "upgradedFrom": "2.0.52",
+  "version": "2.0.54",
+  "status": "development-unreleased",
   "architecture": "Windows x64",
-  "edition": "PAA_2.0.53_SDD",
-  "exeSHA256": "4f05978bc7d031df3eaabad37a9ee48af2aa7f66406ef420d8b54166d71cc5d8",
+  "edition": "PAA",
+  "sddFeature": "specs/059-github-maintenance",
   "dataSchemaChanged": false,
   "fullBackupFormat": "PAABACKUP2; PAABACKUP1 restore supported",
-  "runtime": "Add bilingual verification documents, traceability and exports",
   "limitations": [
-    "Windows VDI, live AI connection and Confluence macro verification pending",
-    "Live GitHub access from the application host depends on its network. The public archive was tested with a replay."
+    "Go 1.27.4 build/native Windows/browser acceptance require actual successful runs; legacy test totals do not apply.",
+    "Some Persian font source assets are absent; inspect build.json before distribution."
   ],
-  "sddFeature": "specs/059-github-maintenance",
-  "baselineReleaseTests": {
-    "pass": 274,
-    "skip": 27,
-    "fail": 0
-  },
-  "developmentMCPHandoff": {
-    "version": "1.2.0",
-    "path": "/api/integrations/development/mcp",
-    "nativeWindowsVDI": "pending",
-    "searchTool": "paa_search_analyses",
-    "personalSharing": true,
-    "integrationTests": [
-      "TestDevelopmentMCPHandoff",
-      "TestDevelopmentMCPPersonalShare",
-      "TestDevelopmentMCPMultiFormat"
-    ],
-    "documentTool": "paa_get_analysis_document",
-    "formats": [
-      "md",
-      "html",
-      "docx",
-      "pdf",
-      "zip"
-    ]
-  },
-  "tests": {
-    "pass": 311,
-    "skip": 28,
-    "fail": 0
-  },
-  "sqliteSnapshotEncoding": "Plain JSON or gzip. v2.0.37 reads both. For rollback use a pre-upgrade backup."
+  "previousRelease": "2.0.53"
 }
