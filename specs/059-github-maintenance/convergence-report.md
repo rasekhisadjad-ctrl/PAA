@@ -9,7 +9,7 @@ operations use existing Git credentials without printing them.
 
 ## Executed evidence
 
-- Local Windows: 33 Python tests passed before the latest release extensions;
+- Local Windows: 38 Python tests passed with the release extensions;
   four standalone JavaScript test files and all five quality scripts passed.
   The expanded repository suite runs in the required repository workflow.
 - [CI 47811265875](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47811265875):
@@ -47,3 +47,20 @@ Remaining full-migration gates: Windows test/vet repair, browser rerun, a new
 clean-source native build/package, old tracked EXE removal after replacement,
 and live provider/VDI/private-document checks. Missing Persian font sources and
 organization/asset rights review remain disclosed limitations.
+
+## Completed delivery on 2026-12-07
+
+PRs 4 and 9 were reviewed and merged by the delegated agent after successful
+required repository checks. All 46 skills, shared tasks, timing preferences and
+download-first README are on main. Main now requires the repository gate and
+PRs, prohibits force pushes/deletion and requires zero additional reviewers;
+automatic PR merging is disabled.
+
+[Delivery run 47815781920](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47815781920)
+successfully scanned history, packaged the pinned binary and uploaded all three
+assets, comparing GitHub's SHA-256 digests before public publication.
+[Release v2.0.53](https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.53)
+is public, not a draft. The ZIP is 5,418,177 bytes, SHA-256
+`ccff687f2bd3c303f3c0f76996d13d6d9b52242f37e8bb22b5d5c7da6d0d487a`.
+See `evidence/delivery-receipt.json` for exact revision, assets and check links.
+This delivery does not close the new-build/native acceptance gates above.

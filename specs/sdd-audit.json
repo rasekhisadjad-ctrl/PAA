@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed trusted GitHub-hosted upload fallback for unchanged baseline binary after local uploads host returned 403; preserve exact version and verify server asset digests",
-  "reviewedAt": "2026-12-07T11:59:37.707315+00:00",
+  "reason": "Recorded reviewed completed main merges, verified main protection and successful public existing-binary delivery while leaving new-build native acceptance explicitly incomplete",
+  "reviewedAt": "2026-12-07T12:02:41.403487+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -598,11 +598,11 @@
     "specs/058-analysis-verification/spec.md": "990f11cc9f278526d0cf15f9f38ee5dc225517b55953c9f1c64fa8f0c520af5c",
     "specs/058-analysis-verification/tasks.md": "ce7c04822351af4a0d214987731c4557dd6d4a7e09b5b284556d00edb0fadaba",
     "specs/058-analysis-verification/traceability.json": "b0d32a3011309e45c8a39c2f43caecd462fba92a735d4731f3efa8f0fbf7ce65",
-    "specs/059-github-maintenance/checklists/requirements.md": "a0b71f4807e3c9bcb635acbd5ac62a76bb20bb73257137e52e6f77240b79ebfa",
+    "specs/059-github-maintenance/checklists/requirements.md": "602dd9b824aec606e79a2ad00e7b5135d08164b282b2b0db8137a72e1c2f512a",
     "specs/059-github-maintenance/contracts/contract.md": "1597da7287f06ea8a1e773bfe4d68a90dd91d59cf94e1a3e31a5461e84a75506",
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
     "specs/059-github-maintenance/spec.md": "57e35b699a74ee93dfebad9dd27823fd280de252e6ac2b9937860eb1cc1b3646",
-    "specs/059-github-maintenance/tasks.md": "6d94d127bb13fba72f464d68017a9389012e1406e8bb43ed4c51910f3225d27a",
+    "specs/059-github-maintenance/tasks.md": "07c004a2fac18b9d8e9de720593aef12c055ba2e838c8673adc52a2f3943f255",
     "specs/059-github-maintenance/traceability.json": "ba77172eb0f14b3aa373697d88786d7756b6cf580980c3a405380ab1c7b68651"
   }
 }
