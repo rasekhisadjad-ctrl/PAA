@@ -100,3 +100,9 @@
   با هش تأییدشده منتشر شد؛ آزمون تازهٔ Windows و ساخت 2.0.54 انجام نشد.
 - ۲۰۲۶/۱۲/۰۷: محافظت main و کنترل مخزن فعال شدند؛ آزمون‌های طولانی به درخواست
   سجاد موکول شدند. شاهد: [رسید تحویل](specs/059-github-maintenance/evidence/delivery-receipt.json).
+
+## PAA-010 ? GitHub profile (2026-12-07)
+
+- Request: improve Sajad's public GitHub profile with PAA as the featured project. Priority: importance 2, urgency 2, weight 6, category D; no deadline specified.
+- Status: English introduction with Persian summary, product analyst title and 19 years in banking environments published at https://github.com/rasekhisadjad-ctrl/rasekhisadjad-ctrl. Contact links omitted at Sajad's request.
+- Next: verify public rendering and incorporate Sajad's feedback. Existing deferred PAA work remains unchanged.
