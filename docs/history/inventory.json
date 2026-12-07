@@ -527,6 +527,11 @@
       "original": "docs/SDD_DEVELOPMENT_GUIDE_FA.md",
       "current": "docs/history/manuals/SDD_DEVELOPMENT_GUIDE_FA.md",
       "sha256": "a5f2583fb9b5c48bd429340100775b59e581143325a21b09bd61ba9c4abfe569"
+    },
+    {
+      "original": "RELEASE_MANIFEST_CURRENT.json@bdeb3c3",
+      "current": "docs/history/releases/RELEASE_MANIFEST_2.0.53.json",
+      "sha256": "34dc15003018df496f0543c5f2c2d0a66b15da56dec3c49426435db5df64a07f"
     }
   ]
 }

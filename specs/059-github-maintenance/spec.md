@@ -17,6 +17,8 @@ official CLI was executed. Requirements are extended before each delivery phase.
 - **FR-001** The reviewed inventory shall hash allowlisted text using LF-normalized bytes and binary files using unchanged bytes. Content changes must still fail validation. Historical evidence and pinned upstream checksums retain their original meaning.
 - **FR-002** The trace validator and its negative tests shall run with UTF-8 on Windows and Linux, resolve the configured active feature safely, and support real Python unittest references in addition to existing Go test references. A negative test shall establish that the unmodified gate passes before testing a mutation.
 - **FR-003** Repository cleanup shall preserve historical document contents and required Spec Kit/runtime assets, retain one canonical copy of identical reports, exclude local data/secrets/build output, and provide a Persian entry guide for an analyst. The owner-approved policy is one active product with historical Legacy only.
+- **FR-004** A single version file shall drive application health/startup and release tooling. Builds shall require the pinned supported Go toolchain; unavailable toolchains and missing visual assets shall be disclosed rather than replaced with old executables.
+- **FR-005** One PowerShell entry point shall run checks and build Windows x64 into ignored output. Checks record actual pass/fail/skip counts, revision, dirty state and logs, return failure when any required tool/check fails, and never invoke AI or customer services.
 
 ## Acceptance scenarios
 

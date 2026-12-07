@@ -26,7 +26,7 @@ func main() {
 		if response.StatusCode == 200 {
 			// Do not open a stale or unrelated backend when upgrading.
 			var health map[string]any
-			if json.NewDecoder(response.Body).Decode(&health) == nil && health["app"] == "Product Analysis Agent" && health["version"] == "2.0.53" {
+			if json.NewDecoder(response.Body).Decode(&health) == nil && health["app"] == "Product Analysis Agent" && health["version"] == appVersion {
 				openBrowser("http://127.0.0.1:8765")
 				return
 			}
@@ -111,7 +111,7 @@ func main() {
 	if bind := strings.TrimSpace(os.Getenv("PAA_BIND")); bind != "" {
 		addr = bind
 	}
-	log.Printf("Product Analysis Agent 2.0.53 SDD starting at http://%s", addr)
+	log.Printf("Product Analysis Agent %s starting at http://%s", appVersion, addr)
 	if !background {
 		go func() {
 			for i := 0; i < 30; i++ {
