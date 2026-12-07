@@ -11,3 +11,4 @@
 # Historical evidence and pinned source are byte-level records.
 specs/**/evidence/** -text
 docs/reference/spec-kit-upstream/** -text
+docs/history/** -text

@@ -1,0 +1,33 @@
+# Installation data and credentials (keep synthetic test fixtures tracked).
+/data/
+/runtime/
+/source/data/
+/.env*
+!/.env.example
+/*.db
+/*.db-shm
+/*.db-wal
+/*.sqlite
+/*.pem
+/*.key
+
+# Build/test output; release downloads belong in GitHub Releases.
+/dist/
+/.artifacts/
+/ProductAnalysisAgent.exe
+/source/*.exe
+/source/productanalysisagent
+/node_modules/
+__pycache__/
+*.pyc
+/coverage.out
+/test-results/
+/playwright-report/
+/.codex-log/
+
+# Local editor and temporary files.
+/.idea/
+/.vscode/
+*.tmp
+*.swp
+*~
