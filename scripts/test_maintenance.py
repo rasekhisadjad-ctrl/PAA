@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from maintenance import read_version, go_test_counts, require_checks, public_findings
+from maintenance import read_version, go_test_counts, node_test_counts, require_checks, public_findings
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -33,6 +33,10 @@ class MaintenanceTests(unittest.TestCase):
                        {'checks':[{'name':'go','returncode':1}]}]:
             with self.assertRaises(ValueError):
                 require_checks(dict(good,**change),'a'*40)
+
+    def test_node_counts_use_tap_summary_not_nested_results(self):
+        output = '    # pass 2\n    # fail 0\n# pass 19\n# fail 1\n# skipped 3\n'
+        self.assertEqual(node_test_counts(output),{'pass':19,'fail':1,'skip':3})
 
     def test_scanner_reports_locations_without_secret_values(self):
         secret = 'ghp_' + 'A'*36

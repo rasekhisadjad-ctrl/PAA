@@ -52,6 +52,11 @@ def go_test_counts(output):
     return counts
 
 
+def node_test_counts(output):
+    return {key:int((re.search(r'^# '+label+r' (\d+)$',output,re.MULTILINE) or [None,0])[1])
+            for key,label in [('pass','pass'),('fail','fail'),('skip','skipped')]}
+
+
 def require_checks(report, revision):
     required = {'sdd','python','toolchain','go','vet','javascript','public-scan'}
     if (report.get('revision') != revision or report.get('dirty') is not False
@@ -146,8 +151,7 @@ def run_logged(name, command, report, cwd=ROOT, env=None):
         errors = sum(int(m[1]) for m in re.finditer(r'(?:failures|errors)=(\d+)',output))
         entry['tests'] = {'pass':max(0,total-skips-errors),'fail':errors,'skip':skips}
     elif name == 'javascript':
-        entry['tests'] = {key:int((re.search(r'# '+label+r' (\d+)',output) or [None,0])[1])
-                          for key,label in [('pass','pass'),('fail','fail'),('skip','skipped')]}
+        entry['tests'] = node_test_counts(output)
     report['checks'].append(entry)
     print(name+': '+('PASS' if code == 0 else 'FAIL')+' ('+entry['log']+')',flush=True)
     return code
@@ -166,7 +170,7 @@ def check(browser=False, race=False):
         run_logged('go',['go','test','-json','-count=1','./...'],report,cwd=ROOT/'source')
         run_logged('vet',['go','vet','./...'],report,cwd=ROOT/'source')
         tests = sorted(str(p.relative_to(ROOT/'source')) for p in (ROOT/'source/tests').glob('*.test.cjs'))
-        run_logged('javascript',['node','--test',*tests],report,cwd=ROOT/'source')
+        run_logged('javascript',['node','--test','--test-reporter=tap',*tests],report,cwd=ROOT/'source')
         for p in sorted((ROOT/'quality').glob('*.test.cjs')):
             run_logged('quality-'+p.stem,['node',str(p)],report,cwd=ROOT/'source')
         public = scan(history=False)

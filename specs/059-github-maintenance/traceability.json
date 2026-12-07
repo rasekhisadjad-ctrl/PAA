@@ -65,6 +65,7 @@
       ],
       "tests": [
         "scripts/test_maintenance.py::MaintenanceTests.test_counts_only_real_go_test_events",
+        "scripts/test_maintenance.py::MaintenanceTests.test_node_counts_use_tap_summary_not_nested_results",
         "scripts/test_maintenance.py::MaintenanceTests.test_failed_or_stale_checks_cannot_authorize_package",
         "scripts/test_maintenance.py::MaintenanceTests.test_scanner_reports_locations_without_secret_values"
       ]

@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed real Chromium failure: English header controls overflowed 33 pixels at 390px; wrap compact header and hide collapsed brand labels, preserving API and SQLite behavior",
-  "reviewedAt": "2026-12-07T11:41:34.682926+00:00",
+  "reason": "Reviewed deterministic TAP reporter and tested summary parsing so Node 24 actual pass fail skip counts are recorded instead of zeros",
+  "reviewedAt": "2026-12-07T11:43:59.621871+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -26,11 +26,11 @@
     "scripts/audit_hashes.py": "2d15a4702464cee76da2e2aa26f71fb46e744d7d33cf25327adf693b196883a2",
     "scripts/draft_release.py": "3e679c9f4f2dc8d63cba49730a37a143708afa36c6200336ee7c23c45af803bb",
     "scripts/github_maintenance.py": "6a9bc5c00484bca520f8ecff9f1bc8e9c6123b0710f3df162e6db1c92cac2772",
-    "scripts/maintenance.py": "5aa940ce53fb1cf2a620ffe0a00e836d7136904c3fa04e157f8952dae0644a1c",
+    "scripts/maintenance.py": "5cca1a598963dbe7f0ca0f161cb1d858449bf87f7e988a8ed3568f137ab82fe8",
     "scripts/paa.ps1": "ff8b57106ff5dacc7162cc702f2e05ac58b94f96c754d4d8e0bacde7fd1e7515",
     "scripts/test_audit_hashes.py": "6da88a1bcd413443c0d72d48def82e77de80dc6f2741536349f97f52d8480b9e",
     "scripts/test_draft_release.py": "543a4622c5d3b5ff521856538f6e41a3bfb13d212834938c7c10027290a4fe5b",
-    "scripts/test_maintenance.py": "fe41928eaa3501dacc87ec0b252ea0d9440babc96d57b49005026816fdda69a6",
+    "scripts/test_maintenance.py": "bd88e78596eb1440daac666ecf63fd72e11a53f8fe820ebb7558bd3cb9b8195b",
     "scripts/test_package.py": "d3efa9425e8207acae5637b7f3aa597547320906e73d1d06aea9d01e8da087f9",
     "scripts/test_project_skills.py": "9690c0c44c2e34924b5e7c24f9516b72ab1f1618dc9f2c3a1156013712e56182",
     "scripts/test_repository_layout.py": "9f107c1a8941f84363aaed77f25e3cd0ef1bc5aa6e027166d40c9a803a24e06b",
@@ -599,6 +599,6 @@
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
     "specs/059-github-maintenance/spec.md": "ff130cc5ae42e5c1836d326557fb3e8f6a8f43d045e1f9f8a606c6c1294d5e93",
     "specs/059-github-maintenance/tasks.md": "24947fef9e38c795e8012942a127350fe6c8439759a7bcac9d99da55c1d27564",
-    "specs/059-github-maintenance/traceability.json": "0510bd20c9658aaea14d607dfa0dba1f0fd679307b9beee344821b7a2c70268f"
+    "specs/059-github-maintenance/traceability.json": "aa2533e305576b85086ec45ba109d0293f5b80f3fb2069b8b0f77f2f0e4eea98"
   }
 }
