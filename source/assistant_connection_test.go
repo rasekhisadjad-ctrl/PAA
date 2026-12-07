@@ -29,8 +29,12 @@ func TestMain(m *testing.M) {
 	// Windows cannot start the Python fixture directly from its shebang.
 	if script := os.Getenv("PAA_TEST_CODEX_FIXTURE"); script != "" &&
 		len(os.Args) > 1 && os.Args[1] == "app-server" {
-		cmd := exec.Command("python", script)
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+		cmd := exec.Command("python", "-X", "utf8", script)
+		// Copy through the wrapper so Python does not retain either endpoint of
+		// the app's protocol pipes when a reconnect terminates this process.
+		cmd.Stdin = bufio.NewReader(os.Stdin)
+		cmd.Stdout = io.MultiWriter(os.Stdout)
+		cmd.Stderr = os.Stderr
 		if err := cmd.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

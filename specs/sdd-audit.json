@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review release validation fixes and record Sajad's formal 2.0.54 delivery request",
-  "reviewedAt": "2026-12-07T22:06:34.121123+00:00",
+  "reason": "Review Windows fixture pipe ownership during reconnect",
+  "reviewedAt": "2026-12-07T22:11:18.695073+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -58,7 +58,7 @@
     "source/assistant_analysis_evidence.go": "6994eaf79707cea861989b5e7946c1b9a46f530446be8e50cde98b2c5656c7cb",
     "source/assistant_attachment.go": "47cda566c8e4889d2f0b27f929940effd84ec92e0eed271b87cf6c19eec95427",
     "source/assistant_chat.go": "63b34bc9b5e295b537c51c67647b0d3c00e0fa9311f46d86713a708660e896fc",
-    "source/assistant_connection_test.go": "7fa1c4d2a0b5a2bcc467e3394f75a64072f5459c1a963f318f6cbb5a764a4bf2",
+    "source/assistant_connection_test.go": "d42023884052e3dfd6c5eaa122e0a46a91df56106c75ac4f3e6690f7848d31ab",
     "source/assistant_facts.go": "a96583fd75c33b8f4989c2cac9018c7ae0327b70741ab1c0c3e3a855a8516c94",
     "source/assistant_http.go": "65137becd78a1a837f9c5d9fae435779091c840e62be7bca3c0bbb61718fdf58",
     "source/assistant_mcp.go": "0365d8a18368cda152154ceeb39d51c2c3af7fee5f972849e2907c10dde7803c",
