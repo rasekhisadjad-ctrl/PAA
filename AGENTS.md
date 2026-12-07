@@ -50,6 +50,12 @@ read `docs/DEVELOPMENT.md`; for the owner's workflow, read
 `docs/ANALYST_GUIDE_FA.md`. Use relevant installed skills without requiring them
 for ordinary builds. Keep data backups separate from Git history.
 
+Keep `docs/COLLABORATION_FA.md` current when Sajad changes collaboration preferences
+or when relevant Codex capabilities change; verify product claims against current
+official OpenAI documentation and date the review. Before releases, verify package
+contents exclude collaboration, agent and workboard files. The repository is public:
+do not put credentials, private customer data or confidential documents in it.
+
 ## Portable skills
 The approved Matt Pocock and Ponytail snapshots are in `.agents/skills/` with
 supporting files, attribution and checksums in `.agents/skills-inventory.json`.
