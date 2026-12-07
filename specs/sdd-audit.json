@@ -1,21 +1,25 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed phase 1: newline-only CMD proof, shared text-LF hashes and Windows-native validator; 15 Python regressions passed; no historical evidence modified",
-  "reviewedAt": "2026-12-07T10:49:50.632028+00:00",
+  "reason": "Reviewed phase 2: historical documents moved without content changes with SHA256 inventory, duplicate reports consolidated, analyst guides and one-product policy inspected",
+  "reviewedAt": "2026-12-07T10:55:19.012049+00:00",
   "filesSha256": {
-    ".gitattributes": "93ae6882bde7f09590aec21ba250f49aa9b59691c099542fae013ea8232994b6",
+    ".gitattributes": "99c8be2b36d6955c634714ad3a3fc227e1c7779a1cf52b640423051a80e5d048",
     ".github/workflows/sdd-quality.yml": "0f8147a9076ac068ce3667cbde00497ec218a751639deabc16ea884fe1db4a19",
+    ".gitignore": "a5ac23276656058b0af41bccf982ffd1d32afd11789ee1b5b6fe68430102c705",
     ".specify/feature.json": "f87c4d2fa8f580f596d7c6465e1071968b05e2c72cf0414e7fb2a4d6cb270ec7",
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
     ".specify/scripts/bash/check-prerequisites.sh": "1a982d3a609422ae558d3e7925450c42930141b14c85ed956871e832e562bfa1",
-    "AGENTS.md": "aea3661c53456449a9135419835e5ed3610c8ba904350d5964c8c453e62a2ba1",
+    "AGENTS.md": "fea43745ef340b2f0e2ebd20d5702d3cc4d092e7a9b0b1e19ce818416bb59c1c",
     "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "4f843532579a3de600d5e8c02cb0ce4a6cc94c46615430f9521e43fe496e0bb6",
     "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "754e934f13e93307468976ac53bf08832cc8ee54ea6c056f4fcccaf94bb8a1a9",
+    "README.md": "2499cddbf20a897a22435d85719c92c043846a44bb73f9e46b54e09ce3c442af",
     "RESET_LOCAL_DATA.cmd": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
+    "docs/history/inventory.json": "243e875cdb361333ac1ab0939c48ac9d76158fd42de0567f75ab4efaa5826fa9",
     "scripts/audit_hashes.py": "2d15a4702464cee76da2e2aa26f71fb46e744d7d33cf25327adf693b196883a2",
     "scripts/test_audit_hashes.py": "6da88a1bcd413443c0d72d48def82e77de80dc6f2741536349f97f52d8480b9e",
+    "scripts/test_repository_layout.py": "9f107c1a8941f84363aaed77f25e3cd0ef1bc5aa6e027166d40c9a803a24e06b",
     "scripts/test_validate_sdd.py": "72a2a5256a9a669bd88ff3c494bf92def0b5ec8484fb69be11807fc3e7b92f5c",
     "scripts/validate_sdd.py": "ec2e3c5918024412b073bfb7220fcbc920833370a9fea8dfcba3794584c75cce",
     "source/admin_password_reset_test.go": "de673ea2b11d7e8cdfac8a27176c3713e025739d9a74387f61782da077f6e477",
@@ -573,8 +577,8 @@
     "specs/059-github-maintenance/checklists/requirements.md": "4fcd60f38251b755315d5a4f3a29224a020443f72c467782267abb59f5bf9eca",
     "specs/059-github-maintenance/contracts/contract.md": "dc147dc31a79fcd8824bb730aee0064087c01740d7e3f40c895d576218baf019",
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
-    "specs/059-github-maintenance/spec.md": "aac0d8f395702953260a5ac95fe15ada236ec979bfd0c92e85cb0dd6f0b9c2df",
-    "specs/059-github-maintenance/tasks.md": "0bb14fa4ea048559680e9d681fa01c8f4792d9334c45751583f6165a9e28b003",
-    "specs/059-github-maintenance/traceability.json": "e4bef16e4d7650d199702953fdfebd39142c8297197019b37405fc49ee4e43a8"
+    "specs/059-github-maintenance/spec.md": "7f40b9bcfe220d321f5fc3608608a148d81d851febe0986328aa447041dbe417",
+    "specs/059-github-maintenance/tasks.md": "5217abacbb63a0cdce907e215967a4e7c0e97f1ae96e366f59fa72b5def8b107",
+    "specs/059-github-maintenance/traceability.json": "943e5457f7e561b8579a89d60446362ef38e9cec3ef9839b2a2f0695b420c2f3"
   }
 }

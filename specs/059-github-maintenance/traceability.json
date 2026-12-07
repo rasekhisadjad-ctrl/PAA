@@ -1,6 +1,45 @@
 {
   "requirements": [
-    {"requirement":"FR-001","task":"T001","code":["scripts/audit_hashes.py",".gitattributes"],"tests":["scripts/test_audit_hashes.py::HashTests.test_cmd_lf_crlf_equivalent","scripts/test_audit_hashes.py::HashTests.test_binary_bytes_are_not_normalized","scripts/test_audit_hashes.py::HashTests.test_real_text_change_detected"]},
-    {"requirement":"FR-002","task":"T002","code":["scripts/validate_sdd.py","scripts/test_validate_sdd.py"],"tests":["scripts/test_validate_sdd.py::GateTests.test_baseline","scripts/test_validate_sdd.py::GateTests.test_code_drift_requires_review"]}
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "scripts/audit_hashes.py",
+        ".gitattributes"
+      ],
+      "tests": [
+        "scripts/test_audit_hashes.py::HashTests.test_cmd_lf_crlf_equivalent",
+        "scripts/test_audit_hashes.py::HashTests.test_binary_bytes_are_not_normalized",
+        "scripts/test_audit_hashes.py::HashTests.test_real_text_change_detected"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "scripts/validate_sdd.py",
+        "scripts/test_validate_sdd.py"
+      ],
+      "tests": [
+        "scripts/test_validate_sdd.py::GateTests.test_baseline",
+        "scripts/test_validate_sdd.py::GateTests.test_code_drift_requires_review"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        ".gitignore",
+        "AGENTS.md",
+        "README.md",
+        "docs/history/inventory.json"
+      ],
+      "tests": [
+        "scripts/test_repository_layout.py::LayoutTests.test_historical_documents_preserved",
+        "scripts/test_repository_layout.py::LayoutTests.test_local_files_ignored_but_fixtures_kept",
+        "scripts/test_repository_layout.py::LayoutTests.test_live_document_links_resolve",
+        "scripts/test_repository_layout.py::LayoutTests.test_required_runtime_assets_preserved"
+      ]
+    }
   ]
 }
