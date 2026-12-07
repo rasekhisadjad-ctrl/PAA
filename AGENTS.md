@@ -7,7 +7,14 @@ Reconcile relevant spec tasks and GitHub items; preserve deferred and uncertain
 work, record new requests before switching, and never close work without evidence.
 Check whether the clone is current without overwriting local changes; disclose
 local-only or stale state. Update/push the board with authorized work so another
-device can continue. Detailed acceptance remains in specs, not duplicate lists.
+device can continue. Before the final response for any completed work, record its
+actual status and evidence in `WORKBOARD.md`, preserve deferred work, commit and
+push it, and complete the delegated PR and merge after required checks pass. Read
+`WORKBOARD.md` from GitHub's current `main` and verify it contains that status;
+a pushed branch or an open PR is not this verification. If blocked or if work is
+unfinished, record the handoff and explicitly report the blocker, exact GitHub
+location and next step; do not claim the board is on `main`. Detailed acceptance
+remains in specs, not duplicate lists.
 At task start, meaningful progress updates and completion, show Sajad a compact
 checklist distinguishing done, in progress and next; keep the time estimate current.
 
