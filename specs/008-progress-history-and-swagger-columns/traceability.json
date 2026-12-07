@@ -1,0 +1,29 @@
+{
+  "mode": "retrospective adoption audit",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/studio_next.js",
+        "source/analysis.go"
+      ],
+      "tests": [
+        "TestV173CheckpointProgress"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/swagger_monitor_v178.go"
+      ],
+      "tests": [
+        "TestSwaggerSignatureKeepsExactTypeAndRequirementOnOwnLine",
+        "TestSwaggerExportsUseReadableColumns"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    }
+  ]
+}

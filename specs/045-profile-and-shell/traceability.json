@@ -1,0 +1,39 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/profile_shell.css"
+      ],
+      "tests": [
+        "TestProfileShellAssets"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/app.js",
+        "source/web/profile_shell.css",
+        "source/web/profile_photo.js",
+        "source/web/index.html"
+      ],
+      "tests": [
+        "TestProfileShellAssets"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/profile_photo.go",
+        "source/server.go",
+        "source/web/profile_photo.js"
+      ],
+      "tests": [
+        "TestProfilePhotoLifecycle"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "archive": "PAA_Windows_SpecKit_1.10.15_Legacy_1.9.15.zip",
+  "zipCRC": "PASS",
+  "duplicateEntries": false,
+  "windowsMachine": "AMD64 (PE 0x8664)",
+  "normalIdenticalMembers": 243,
+  "specKitExecutableSHA256": "17da5a2e8b4635ff2f1905231eb9502218e7a7045fabc650b797aa34691951b6",
+  "normalExecutableSHA256": "693ea2ca81a2c29a11d2d227baddc9eb2002843d6eaf5000bb3adfab2d4dcc2c",
+  "localScope": "CONVERGED",
+  "externalAcceptance": "PENDING; see report",
+  "credentialsOrRuntimeDataBundled": false
+}

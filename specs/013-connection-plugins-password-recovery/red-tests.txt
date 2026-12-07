@@ -1,0 +1,14 @@
+# productanalysisagent [productanalysisagent.test]
+./assistant_connection_test.go:57:10: a.installAssistantRuntimeFrom undefined (type *App has no field or method installAssistantRuntimeFrom)
+./assistant_connection_test.go:60:10: a.installAssistantRuntimeFrom undefined (type *App has no field or method installAssistantRuntimeFrom)
+./assistant_connection_test.go:63:11: state.Total undefined (type assistantInstallState has no field or method Total)
+./assistant_connection_test.go:63:43: state.Phase undefined (type assistantInstallState has no field or method Phase)
+./assistant_connection_test.go:68:31: undefined: assistantPluginCard
+./password_reset_test.go:16:4: a.resetMailSend undefined (type *App has no field or method resetMailSend)
+./password_reset_test.go:16:43: undefined: mailSettings
+./password_reset_test.go:17:7: undefined: mailSettings
+./password_reset_test.go:18:10: a.saveMailSettings undefined (type *App has no field or method saveMailSettings)
+./password_reset_test.go:20:13: a.resetMailSend undefined (type *App has no field or method resetMailSend)
+./password_reset_test.go:20:13: too many errors
+FAIL	productanalysisagent [build failed]
+FAIL

@@ -1,0 +1,5 @@
+PRODUCT ANALYSIS AGENT - v1.10.14 - WINDOWS x64
+
+راهنمای اجرا و راه‌اندازی دستیار در UPGRADE_AND_RELEASE_FA.md
+فهرست تسک‌ها در IMPLEMENTATION_TASKS_FA.md
+گزارش آزمون در ASSISTANT_QA_FA.md

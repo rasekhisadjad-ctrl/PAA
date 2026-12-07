@@ -1,0 +1,7 @@
+# Post-implementation review
+
+Root cause: client GET versus registered POST confirmed by browser/server request capture; corrected client uses asPOST. Installed runtime reused on reopening. Installer total/phase and SHA-before-publication tested over actual HTTP archive transport. Gallery uses native runtime catalog, not manually named MCP records. Provider login happens in runtime-supplied HTTPS page and actual app/MCP access confirms completion; completion notifications outside active conversation are handled. New tool revisions restart only the next thread, with bounded existing conversation context; PAA history remains intact. Configuration mutations reserve user slots against racing turns.
+
+Reset flow sends SMTP outside Store lock; hashes and budgets are server-side, one-use and expiry checked before changing password. Password hashing happens outside Store lock, commit uses existing save and revokes sessions, including per-user runtime. Sender secret encrypted; PAA_SMTP_/PASSWORD environment excluded from Codex subprocess. No destructive SQL schema change. Missing sender and delivery failure cannot return successful reset/code.
+
+UI tests use actual PAA routes, verified archive extraction, a controlled Codex subprocess/provider page and real SMTP wire sink. Native Windows execution and external account permissions are not inferred. Closed panel stops download/auth polling; reopening refreshes visible workflow. No startup/login polling added. Windows binary is cross-compiled, not natively executed here.

@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-19",
+  "toolchain": "go version go1.27.4 linux/amd64",
+  "host": "Linux x86_64",
+  "checks": {
+    "specKitRegression": {
+      "passed": 195,
+      "failed": 0,
+      "skipped": [
+        "TestV198OzoneSourcePDF13",
+        "TestAssistantRealRuntimeHandshake",
+        "TestConfluenceSourceDOCXSample",
+        "TestFullPipelineOnActualSourceWithMockAI",
+        "TestUserSwaggerPDF",
+        "TestEndToEndSampleAnalysisAndExports",
+        "TestSwaggerPDFSample",
+        "TestDocxSample",
+        "TestStandaloneHTMLEmbedsSourceScreenshot",
+        "TestQualityVisualQA",
+        "TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline",
+        "Test169SourcePreviewAndSelectedEndpoint",
+        "TestUserProvidedSourceSignatures",
+        "Test165OriginalFacilityManagementDocument",
+        "Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount",
+        "TestDSV2OptionalVisualFixture",
+        "TestSwaggerImportRealCMSFixture",
+        "TestSwaggerImportWrongFileExtensionsAndSameContent",
+        "TestSwaggerMonitorRealCMSContractIfAvailable",
+        "TestQualitySourceTablesAndExports",
+        "TestV1512GenerateDocumentVisualFixture",
+        "TestV1611RealSourceImageOwnership",
+        "TestV1611VisualPreviewFixture"
+      ],
+      "packageResult": "pass",
+      "log": "full-tests.jsonl",
+      "elapsedSeconds": 15.731
+    },
+    "specKitRace": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": [],
+      "packageResult": "pass",
+      "log": "race-tests.jsonl",
+      "elapsedSeconds": 9.558
+    },
+    "normalRegression": {
+      "passed": 181,
+      "failed": 0,
+      "skipped": [
+        "TestV198OzoneSourcePDF13",
+        "TestAssistantRealRuntimeHandshake",
+        "TestConfluenceSourceDOCXSample",
+        "TestFullPipelineOnActualSourceWithMockAI",
+        "TestUserSwaggerPDF",
+        "TestEndToEndSampleAnalysisAndExports",
+        "TestSwaggerPDFSample",
+        "TestDocxSample",
+        "TestStandaloneHTMLEmbedsSourceScreenshot",
+        "TestQualityVisualQA",
+        "TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline",
+        "Test169SourcePreviewAndSelectedEndpoint",
+        "TestUserProvidedSourceSignatures",
+        "Test165OriginalFacilityManagementDocument",
+        "Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount",
+        "TestDSV2OptionalVisualFixture",
+        "TestSwaggerImportRealCMSFixture",
+        "TestSwaggerImportWrongFileExtensionsAndSameContent",
+        "TestSwaggerMonitorRealCMSContractIfAvailable",
+        "TestQualitySourceTablesAndExports",
+        "TestV1512GenerateDocumentVisualFixture",
+        "TestV1611RealSourceImageOwnership",
+        "TestV1611VisualPreviewFixture"
+      ],
+      "packageResult": "pass",
+      "log": "normal-tests.jsonl",
+      "elapsedSeconds": 14.977
+    },
+    "semanticValidator": "PASS; 12 feature requirement/task/code/test graphs, 25 assistant routes, pinned references, constitution/embedded parity",
+    "negativeGateTests": "PASS; 6 mutations rejected",
+    "goVet": "PASS",
+    "windowsBuild": "PASS; cross-compilation only",
+    "jsonSchemas": "PASS; component schemas and manifest checked as Draft 2020-12",
+    "normalIntegrity": {
+      "comparedMembers": 243,
+      "changedMembers": [],
+      "extraFiles": [],
+      "exeSHA256": "693ea2ca81a2c29a11d2d227baddc9eb2002843d6eaf5000bb3adfab2d4dcc2c",
+      "unchanged": true
+    },
+    "realCodexHandshake": {
+      "result": "initialize/account-read PASS with isolated empty profile",
+      "thread": "NOT_VERIFIED: host sandbox networking restriction",
+      "inference": "NOT_EXECUTED",
+      "log": "real-runtime-handshake.jsonl"
+    }
+  },
+  "notVerified": [
+    "Native Windows launch/credential store/sandbox",
+    "Real ChatGPT authentication and inference",
+    "Live external GitHub/Figma OAuth/account actions",
+    "Target BRDP/BFF TypeScript/lint/build/security/human acceptance",
+    "Missing optional real source/visual fixtures listed individually in regression skips"
+  ],
+  "performanceScope": "No new SDD startup/login/dashboard timers. Existing explicit generation/edit/export triggers only; disk/render outside Store lock, final optimistic fingerprint check under short Store lock. Fixture parallel unrelated requests pass; no universal zero-latency claim."
+}

@@ -1,0 +1,47 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_sandbox.go",
+        "source/assistant_process_windows.go",
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestV201SandboxFailure",
+        "TestV201SandboxSetupProtocol"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestV201Composer"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/assistant_plugins.go"
+      ],
+      "tests": [
+        "TestV201PluginFallback"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/assistant.css"
+      ],
+      "tests": [
+        "TestV201Composer"
+      ]
+    }
+  ]
+}

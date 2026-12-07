@@ -1,0 +1,4 @@
+# Research
+Evidence: user screenshots; actual source GET/POST mismatch, progress lacked total/phases; manual MCP form did not satisfy gallery. Local official Codex app-server schema generated from installed runtime documents plugin/list/install/read, appsNeedingAuth and app/list isAccessible, MCP OAuth login/completed. Primary OpenAI plugin docs reviewed; availability depends on account, deployment/runtime version. Pin schema evidence in contracts/runtime-schema; protocol adapter rejects unsupported calls instead of simulated state. Mail delivery requires SMTP service; user email is recipient, not sender credentials. No native Windows environment or live external test account is available here.
+
+Primary product reference: https://developers.openai.com/plugins/build/plugins . Exact adapter field shapes are from the generated local runtime schemas, whose generator version is recorded separately. Live Windows/provider account acceptance is not inferred.

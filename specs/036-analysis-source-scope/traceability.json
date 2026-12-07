@@ -1,0 +1,51 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/analysis_source_scope.go",
+        "source/service_selection_v169.go",
+        "source/server.go",
+        "source/analysis.go"
+      ],
+      "tests": [
+        "TestSwaggerOnlyScopes",
+        "TestSingleSourcePipeline"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/confluence_v161.go",
+        "source/export_identity.go"
+      ],
+      "tests": [
+        "TestSourceContractLabelAndTiming"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/processing_time.go",
+        "source/web/processing-time.js"
+      ],
+      "tests": [
+        "TestSourceContractLabelAndTiming"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/localization_errors.go",
+        "source/web/messages.js"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    }
+  ]
+}

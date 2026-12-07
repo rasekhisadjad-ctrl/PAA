@@ -1,0 +1,35 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/sqlite_persistence.go"
+      ],
+      "tests": [
+        "TestSQLiteStateEncodings"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/server.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestBusinessCreatePersistenceFailure"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/profile_shell.css"
+      ],
+      "tests": [
+        "TestRadioControlStyles"
+      ]
+    }
+  ]
+}

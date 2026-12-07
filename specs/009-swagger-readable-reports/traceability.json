@@ -1,0 +1,17 @@
+{
+  "mode": "retrospective adoption audit",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/table_ux_v191.css"
+      ],
+      "tests": [
+        "TestSwaggerExportsUseReadableColumns",
+        "TestSwaggerSignatureKeepsExactTypeAndRequirementOnOwnLine"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    }
+  ]
+}

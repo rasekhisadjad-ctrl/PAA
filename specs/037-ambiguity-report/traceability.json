@@ -1,0 +1,40 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/ambiguity_report.go",
+        "source/server.go",
+        "source/export_identity.go",
+        "source/ux_quality.go"
+      ],
+      "tests": [
+        "TestAmbiguityReportDownloadScope"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/ambiguity_report.go",
+        "source/analysis.go"
+      ],
+      "tests": [
+        "TestAmbiguityReportEvidence"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/messages.js",
+        "source/export.go",
+        "source/markdown_v160.go"
+      ],
+      "tests": [
+        "TestV160MarkdownExports"
+      ]
+    }
+  ]
+}

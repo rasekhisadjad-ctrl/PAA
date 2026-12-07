@@ -1,0 +1,1 @@
+- Check exactly ten visible records, boundaries, filtering, independent tabs, live rows and the excluded analysis output.

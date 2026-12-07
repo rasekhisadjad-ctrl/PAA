@@ -1,0 +1,4 @@
+- [x] T001 Correct the logical dock margin and status layout (FR-001).
+- [x] T002 Normalize saved and live stages and audit related labels (FR-002).
+- [x] T003 Bind downloads to the active theme and remove the theme chooser (FR-003).
+- [x] T004 Validate, save, display and remove multiple UI evidence files (FR-004).

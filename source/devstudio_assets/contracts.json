@@ -1,0 +1,154 @@
+{
+  "scope": "source-snapshot-2026-10-03",
+  "source": "5-ashianeh-5zip.zip",
+  "packages": {
+    "ui": {
+      "name": "@brdp/ui",
+      "version": "0.0.0",
+      "exports": {
+        "./steps": "./src/steps/steps.tsx",
+        "./tabs": "./src/tabs/tabs.tsx",
+        "./content": "./src/content/content.tsx",
+        "./card": "./src/card/card.tsx",
+        "./form": "./src/form/form.tsx",
+        "./user-profile": "./src/components/header/user-profile.tsx",
+        "./themed-layout": "./src/themed-layout/themed-layout.tsx",
+        "./sidebar": "./src/components/sidebar/sidebar.tsx",
+        "./main-layout": "./src/components/main-layout/main-layout.tsx",
+        "./footer": "./src/components/footer/footer.tsx",
+        "./header": "./src/components/header/header.tsx",
+        "./typography": "./src/typography/typography.tsx",
+        "./container": "./src/container.tsx",
+        "./generative-table": "./src/generative-table.tsx",
+        "./pagination": "./src/table/pagination.tsx",
+        "./button": "./src/button/button.tsx",
+        "./code": "./src/code.tsx",
+        "./tag": "./src/tag/tag.tsx",
+        "./tree": "./src/tree/tree.tsx",
+        "./icons": "./src/assets/icons/index",
+        "./list": "./src/list/list.tsx",
+        "./antd": "./src/antd.ts",
+        ".": "./src/index.tsx"
+      },
+      "symbols": [
+        {
+          "name": "FormGenerator",
+          "evidence": "src/index.tsx"
+        },
+        {
+          "name": "GenerativeTable",
+          "evidence": "src/generative-table.tsx"
+        },
+        {
+          "name": "useControlledForm",
+          "evidence": "src/form/controlled-form.tsx"
+        },
+        {
+          "name": "useGet",
+          "evidence": "src/form/form-field.tsx"
+        },
+        {
+          "name": "usePost",
+          "evidence": "src/async/api-failure.ts"
+        },
+        {
+          "name": "usePut",
+          "evidence": "src/async/api-failure.ts"
+        },
+        {
+          "name": "useDelete",
+          "evidence": "src/async/api-failure.ts"
+        },
+        {
+          "name": "Content",
+          "evidence": "src/index.tsx"
+        },
+        {
+          "name": "ErrorAlert",
+          "evidence": "src/index.tsx"
+        },
+        {
+          "name": "Async",
+          "evidence": "src/index.tsx"
+        },
+        {
+          "name": "useTablePagination",
+          "evidence": "src/table/pagination.tsx"
+        }
+      ],
+      "sourceFiles": 590,
+      "packageJSONHash": "f7247ec8976546c6821e46f552d1aa8b89fc3125654e690a964207b03c4b5c44"
+    },
+    "engine": {
+      "name": "@brdp/engine",
+      "version": "1.0.0",
+      "exports": {
+        ".": "./src/index.ts"
+      },
+      "symbols": [
+        {
+          "name": "FormGenerator",
+          "evidence": "src/business-hooks/use-withdraw-condition-gateway.tsx"
+        },
+        {
+          "name": "GenerativeTable",
+          "evidence": "src/business-hooks/use-withdraw-condition-gateway.tsx"
+        },
+        {
+          "name": "useControlledForm",
+          "evidence": "src/business-elements/currency-search-field/currency-form-modal.tsx"
+        },
+        {
+          "name": "useGet",
+          "evidence": "src/hooks/useFavoriteMenuData.ts"
+        },
+        {
+          "name": "useGetMutation",
+          "evidence": "src/services/useHttp.ts"
+        },
+        {
+          "name": "usePost",
+          "evidence": "src/hooks/usePostRecentApp.ts"
+        },
+        {
+          "name": "usePut",
+          "evidence": "src/services/useHttp.ts"
+        },
+        {
+          "name": "useDelete",
+          "evidence": "src/services/useHttp.ts"
+        },
+        {
+          "name": "Content",
+          "evidence": "src/services/useHttp.ts"
+        },
+        {
+          "name": "ErrorAlert",
+          "evidence": "src/business-hooks/use-withdraw-condition-gateway.tsx"
+        },
+        {
+          "name": "useTablePagination",
+          "evidence": "src/business-hooks/use-withdraw-condition-gateway.tsx"
+        }
+      ],
+      "sourceFiles": 67,
+      "packageJSONHash": "8b631b6349b3c6c34daf3a1c911634f416b78f35ba59bc75d48895c7bf439718"
+    },
+    "utils": {
+      "name": "@brdp/utils",
+      "version": "1.0.0",
+      "exports": {},
+      "symbols": [
+        {
+          "name": "Content",
+          "evidence": "src/print/index.tsx"
+        }
+      ],
+      "sourceFiles": 34,
+      "packageJSONHash": "d862be1d64d8f06ae3407f911069642034971de8eaeb6c0073c8f2c59a8907cb"
+    }
+  },
+  "warnings": [
+    "منابع فقط بخشی از مونوریپو هستند؛ صحت Build کامل نیازمند دسترسی به Workspace و نصب وابستگی‌هاست."
+  ]
+}

@@ -1,0 +1,13 @@
+/* PAA typography contract: one Persian UI family on every visible surface. */
+:root {--app-fa-font:"Vazirmatn",Tahoma,Arial,sans-serif;}
+html[lang="fa"],html[lang="fa"] body,
+html[lang="fa"] :is(#app,#app *,#overlay,#overlay *,#toasts,#toasts *,
+ .paa-gateway,.paa-gateway *,#paa-sw-neon-stack,#paa-sw-neon-stack *,
+ #paa-floating-analysis,#paa-floating-analysis *,
+ button,input,select,textarea,label,option,h1,h2,h3,h4,h5,h6)
+:not(code):not(pre):not(kbd):not(.json-pre):not(.ds-path):not(.http-method):not(.technical):not([data-monospace]) {
+ font-family:var(--app-fa-font)!important;
+}
+html[lang="fa"] :is(code,pre,kbd,.json-pre,.ds-path,.http-method,.technical,[data-monospace]) {
+ font-family:Consolas,"Courier New",monospace!important;
+}

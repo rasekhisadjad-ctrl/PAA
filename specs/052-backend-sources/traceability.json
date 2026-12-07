@@ -1,0 +1,26 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/backend_index.go",
+        "source/code_repositories.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestBackendEvidenceSelection"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/ai_availability.go"
+      ],
+      "tests": [
+        "TestProviderAvailabilityIsolation"
+      ]
+    }
+  ]
+}

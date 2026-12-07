@@ -1,0 +1,37 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/verification.js",
+        "source/web/quality_exports.css"
+      ],
+      "tests": [
+        "TestVerificationDocuments"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/verification.go",
+        "source/quality_exports.go"
+      ],
+      "tests": [
+        "TestVerificationDocuments"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/verification_formats.go",
+        "source/quality_exports.go"
+      ],
+      "tests": [
+        "TestVerificationFormats"
+      ]
+    }
+  ]
+}

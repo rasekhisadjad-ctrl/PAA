@@ -1,0 +1,114 @@
+[
+  {
+    "name": "speckit-regression",
+    "exitCode": 0,
+    "elapsedSeconds": 17.673,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-count=1",
+      "-json",
+      "./..."
+    ],
+    "log": "speckit-regression.jsonl"
+  },
+  {
+    "name": "normal-regression",
+    "exitCode": 0,
+    "elapsedSeconds": 19.32,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-count=1",
+      "-json",
+      "./..."
+    ],
+    "log": "normal-regression.jsonl"
+  },
+  {
+    "name": "speckit-race",
+    "exitCode": 0,
+    "elapsedSeconds": 18.587,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-run",
+      "TestAssistant|TestPasswordReset|TestAuthPresentation|TestSDD",
+      "-json",
+      "./..."
+    ],
+    "log": "speckit-race.jsonl"
+  },
+  {
+    "name": "speckit-vet",
+    "exitCode": 0,
+    "elapsedSeconds": 0.568,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "vet",
+      "./..."
+    ],
+    "log": "speckit-vet.txt"
+  },
+  {
+    "name": "speckit-windows-build",
+    "exitCode": 0,
+    "elapsedSeconds": 2.622,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "build",
+      "-buildvcs=false",
+      "-trimpath",
+      "-ldflags=-s -w -H=windowsgui",
+      "-o",
+      "../ProductAnalysisAgent.exe",
+      "."
+    ],
+    "log": "speckit-windows-build.txt"
+  },
+  {
+    "name": "normal-race",
+    "exitCode": 0,
+    "elapsedSeconds": 10.016,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-run",
+      "TestAssistant|TestPasswordReset|TestAuthPresentation|TestSDD",
+      "-json",
+      "./..."
+    ],
+    "log": "normal-race.jsonl"
+  },
+  {
+    "name": "normal-vet",
+    "exitCode": 0,
+    "elapsedSeconds": 0.479,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "vet",
+      "./..."
+    ],
+    "log": "normal-vet.txt"
+  },
+  {
+    "name": "normal-windows-build",
+    "exitCode": 0,
+    "elapsedSeconds": 2.627,
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "build",
+      "-buildvcs=false",
+      "-trimpath",
+      "-ldflags=-s -w -H=windowsgui",
+      "-o",
+      "../ProductAnalysisAgent.exe",
+      "."
+    ],
+    "log": "normal-windows-build.txt"
+  }
+]

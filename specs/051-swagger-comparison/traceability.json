@@ -1,0 +1,49 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/swagger_compare.go",
+        "source/web/swagger_compare.js"
+      ],
+      "tests": [
+        "TestSwaggerCompareMixed"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/analysis_noise.go",
+        "source/field_notes.go"
+      ],
+      "tests": [
+        "TestSwaggerCompareReleaseDocuments"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/document_scope_quality.go",
+        "source/image_attribution.go"
+      ],
+      "tests": [
+        "TestSwaggerCompareReleaseDocuments"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/swagger_compare.js",
+        "source/web/swagger_compare.css",
+        "source/swagger_compare.go"
+      ],
+      "tests": [
+        "TestSwaggerCompareMixed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "mode": "retrospective adoption audit",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/studio_next.go",
+        "source/sdd_runtime_v110.go"
+      ],
+      "tests": [
+        "TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/sdd_runtime_v110.go"
+      ],
+      "tests": [
+        "TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported",
+        "TestSDDDevStudioJobDeliversPackage"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/studio_next.go",
+        "source/sdd_runtime_v110.go"
+      ],
+      "tests": [
+        "TestSDDDevStudioJobDeliversPackage"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    }
+  ]
+}

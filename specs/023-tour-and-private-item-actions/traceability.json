@@ -1,0 +1,27 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/assistant.js",
+        "source/tests/assistant-provider-chat.test.cjs"
+      ],
+      "tests": [
+        "TestAssistantProviderUI"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/assistant.js",
+        "source/assistant_http.go",
+        "source/assistant_private.go"
+      ],
+      "tests": [
+        "TestAssistantPrivateItemDelete"
+      ]
+    }
+  ]
+}

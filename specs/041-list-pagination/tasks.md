@@ -1,0 +1,2 @@
+- [x] T001 Split active and prior Swagger versions (FR-001).
+- [x] T002 Implement and test shared pagination (FR-002).

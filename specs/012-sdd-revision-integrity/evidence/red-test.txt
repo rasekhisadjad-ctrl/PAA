@@ -1,0 +1,4 @@
+2026-11-19 pre-implementation regression build
+Command: go test -run 'TestSDDChat|TestSDDBundle' ./...
+Result: FAIL (build): sddReadBundle not implemented, new exact-integrity regression contract unsatisfied.
+Original invocation from repository parent failed module discovery; re-run in source/ produced the relevant RED above.

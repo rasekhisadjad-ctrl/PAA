@@ -1,0 +1,34 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/document_scope_quality.go"
+      ],
+      "tests": [
+        "TestPublishedRequestScope"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/markdown_v160.go"
+      ],
+      "tests": [
+        "TestCardAccountDocumentFixture"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/export_identity.go"
+      ],
+      "tests": [
+        "TestLargeDocumentationArchive"
+      ]
+    }
+  ]
+}

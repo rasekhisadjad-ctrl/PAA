@@ -1,0 +1,2 @@
+# Convergence
+Browser fixtures checked English development rows, Teams counts, Swagger navigation labels, database catalog, business buttons and dates, and original message direction. The assistant tour checked target highlighting and pointer geometry through Settings, Delete, Resize, Close and Select AI, plus Persian highlighting and cleanup. The provider transport fixture verifies English locale instructions. Native Windows VDI and live model responses were outside this verification.

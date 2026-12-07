@@ -1,0 +1,51 @@
+{
+  "feature": "012-sdd-revision-integrity",
+  "mode": "agent-driven workflow following pinned official reference; no assertion of CLI slash-command execution",
+  "events": [
+    {
+      "stage": "constitution",
+      "outcome": "read; no amendment required",
+      "artifact": ".specify/memory/constitution.md"
+    },
+    {
+      "stage": "specify",
+      "outcome": "requirements established before corrective production edits",
+      "artifact": "spec.md"
+    },
+    {
+      "stage": "clarify",
+      "outcome": "resolved from user instructions; no unanswered blocking question",
+      "artifact": "spec.md#clarifications"
+    },
+    {
+      "stage": "plan",
+      "outcome": "design and constitution check documented",
+      "artifact": "plan.md"
+    },
+    {
+      "stage": "checklist",
+      "outcome": "requirements quality evaluated before implementation",
+      "artifact": "checklists/requirements.md"
+    },
+    {
+      "stage": "tasks",
+      "outcome": "ordered tasks created, unchecked",
+      "artifact": "tasks.md"
+    },
+    {
+      "stage": "analyze",
+      "outcome": "baseline defects assigned tasks; no unmapped FR",
+      "artifact": "analysis-report.md"
+    },
+    {
+      "stage": "implement",
+      "outcome": "T003 regression RED recorded, corrective code written, final test/race/vet/build pass",
+      "artifact": "evidence/check-commands.json"
+    },
+    {
+      "stage": "converge",
+      "outcome": "defined local scope implemented; external gates explicit, packaging verification follows",
+      "artifact": "convergence-report.md"
+    }
+  ]
+}

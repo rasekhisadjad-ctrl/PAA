@@ -1,0 +1,2 @@
+- Test both release variants.
+- Check narrow and wide assistant panels, both text directions, and original historic messages.

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "PAA_1.10.16_SDD": "57736b24242e9cd1b0236ed5e5449eb5084fb56befeb5fe643cabef1aad97642",
+    "PAA_1.9.16": "246afbc0e5f07890517d32fc0b0e1cee0f632db6da988cb03a410b247275acf7"
+  },
+  "peArchitecture": "AMD64 / 0x8664",
+  "zipCRC": "PASS",
+  "credentialFilesExcluded": true,
+  "runtimeDownloadBundled": false,
+  "mainDatabaseSchemaChanged": false,
+  "scope": "Windows cross-build; native execution/live provider mail/OAuth unverified"
+}

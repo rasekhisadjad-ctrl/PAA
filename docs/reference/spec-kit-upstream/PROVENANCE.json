@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/github/spec-kit",
+  "commit": "617e9a0a59df6c4c18401fb796ea1dd1fac0c6e2",
+  "retrieved": "2026-11-19",
+  "usage": "Unmodified upstream reference; PAA runtime uses explicitly named deterministic adapters, not automatic CLI execution.",
+  "sha256": {
+    "REVISION": "ef6dc876bc736ebffb9497f9d0af3b0698d35d652522153f8cf983c159fbe5fb",
+    "templates/spec-template.md": "3945437fc35cd30a5b2bf7beea680337c3516826d3efa5a6b92c4a7eca1ba28e",
+    "templates/plan-template.md": "dfba43da2b2a207ff8c177a0fba03af074fd45e261696b4b64172041fad2e992",
+    "templates/tasks-template.md": "1e448e9153462e8c5b5a55231a54c756d870a82950d4dd9425a2bf5b7008a0d9",
+    "docs/reference/agentic-sdd.md": "a4f5949ec5890ebd6f822204c69f7e7ec0e5ab9ee958fcb4768af36b32ff59a3",
+    "templates/commands/checklist.md": "1192784f378fb977b408b72ca1bfb8fc55e129519f3f44bc5d0a7e152c480654",
+    "templates/commands/implement.md": "feab334232940cfd4ecbcdae41cf63ccb7d581a60380230837385f296f7b49bd",
+    "templates/commands/clarify.md": "5260d798c5671deb9ac7e59d6ffdb69b30c26fb28878d3cc25e30fb71cacc734",
+    "templates/commands/specify.md": "e3e7595ef13e1f05fd8dd72f794f1f46fe6074beb6abb0602c6ab036312c5a02",
+    "templates/commands/plan.md": "206a0386d20b3eed4c087a4d9de247a3e7b2b59348bf3c801fc74f63ca2726a5",
+    "templates/commands/converge.md": "4fb017b2869ad02d58aafe272a90077187ce4231f08effee6f340b0f3a07fc16",
+    "templates/commands/analyze.md": "bfd5a822d517f53d155e037535475bf94a6c6a7eeef801503b010832674ca686",
+    "templates/commands/tasks.md": "01220df769d94449a70842dba91a16d824520b9f7bf483f597dd1a378b036866"
+  }
+}

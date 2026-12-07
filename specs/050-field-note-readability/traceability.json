@@ -1,0 +1,31 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/field_notes.go",
+        "source/analysis.go",
+        "source/ux_quality.go",
+        "source/bills_source.go"
+      ],
+      "tests": [
+        "TestPersianFieldNotes",
+        "TestFieldNotesStayWithTheirService"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/confluence_v161.go",
+        "source/markdown_v160.go",
+        "source/export.go",
+        "source/review_documentation.go"
+      ],
+      "tests": [
+        "TestFieldNotesAcrossDocumentFormats"
+      ]
+    }
+  ]
+}

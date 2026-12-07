@@ -1,0 +1,19 @@
+.paa-code-header,.paa-analysis-actions,.paa-source-current,.paa-choice-row,.paa-field-label{display:flex;align-items:center;gap:.65rem}
+.paa-code-header h3{margin:0}.paa-analysis-actions{flex-shrink:0;align-self:start;flex-wrap:wrap}
+.paa-code-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:1rem 0 .85rem;border-bottom:1px solid var(--line);padding-bottom:.55rem}
+.paa-code-tabs [aria-selected=true]{border-color:var(--accent);color:var(--accent);background:var(--surface-2,transparent)}
+.paa-code-pane{display:grid;gap:.75rem;min-width:0}.paa-code-pane[hidden]{display:none}
+.paa-code-pane p{margin:0;color:var(--muted);font-size:.875rem}
+.paa-code-pane form,.paa-analysis-fields{display:grid;gap:1rem}
+.paa-code-pane input:not([type=file]),.paa-code-pane textarea,.paa-choice-row select{width:100%;min-width:0}
+.paa-code-pane label{display:grid;gap:.3rem}.paa-code-pane .btn{justify-self:start}
+.paa-source-current{justify-content:space-between;margin-top:.85rem;padding:.65rem .85rem;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere;font-size:.875rem}
+.paa-picker{position:relative;display:grid;justify-items:center;gap:.4rem;padding:1.2rem;border:1px dashed var(--line);border-radius:.8rem;cursor:pointer;text-align:center}
+.paa-picker:focus-within,.paa-picker:hover{border-color:var(--accent)}.paa-picker input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;padding:0}
+.paa-hint-buttons{display:flex;gap:.5rem;flex-wrap:wrap}.paa-file-label{display:inline-flex!important;position:relative}
+.paa-file-label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.paa-analysis-fields label{display:grid;gap:.35rem}.paa-analysis-fields .btn{justify-self:end}
+.paa-caption{position:fixed;z-index:2147483640;padding:.6rem .8rem;max-width:min(23rem,calc(100vw - 20px));width:max-content;border:1px solid var(--line);border-radius:.65rem;background:var(--dotin-11-20-39,#112039);color:inherit;box-shadow:0 6px 24px #0005;font:400 .83rem/1.65 var(--app-fa-font,inherit);pointer-events:none}
+html[lang=en] .paa-caption{font-family:inherit}
+html[data-theme=dotin] .brand-mark.paa-brand-mark{background:var(--dotin-medallion) url("/dotin-mark.svg") center/70% no-repeat;color:transparent}
+@media(max-width:620px){.paa-analysis-actions{width:100%;justify-content:flex-end}}

@@ -1,0 +1,16 @@
+{
+  "tests": {
+    "PAA_2.0.0_SDD": {
+      "pass": 212,
+      "skip": 24,
+      "fail": 0
+    },
+    "PAA_2.0.0_Normal": {
+      "pass": 198,
+      "skip": 24,
+      "fail": 0
+    }
+  },
+  "browser": "Desktop and mobile Chromium with actual PAA HTTP and fixture app-server",
+  "windows": "Cross-compiled AMD64"
+}

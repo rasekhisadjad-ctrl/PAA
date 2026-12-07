@@ -1,0 +1,6 @@
+- [x] T001 Implement and test completed-run discovery (FR-001).
+- [x] T002 Implement and test manifest and revision-checked read (FR-002).
+- [x] T003 Implement and test integration credential and team scope (FR-003).
+- [x] T004 Implement optional search filters and metadata-only status searches (FR-004).
+- [x] T005 Add owner-controlled personal handoff and regression coverage (FR-005).
+- [x] T006 Deliver revision-checked multi-format documents and document the client integration (FR-006).

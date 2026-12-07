@@ -1,0 +1,23 @@
+Login/register cleanup verified in actual browser
+Email OTP reset exercised through browser, real PAA HTTP and SMTP sink
+INSTALL STATE {"bytes":0,"phase":"","ready":false,"running":false,"total":0}
+INSTALL STATE {"bytes":0,"phase":"","ready":false,"running":false,"total":0}
+INSTALL STATE {"bytes":25,"phase":"downloading","ready":false,"running":true,"total":890}
+Graphical in-panel download progress observed before verified extraction
+Closing panel stopped download polling; reopening resumed existing download
+INSTALL STATE {"bytes":200,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":200,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":300,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":400,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":500,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":600,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":700,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":800,"phase":"downloading","ready":false,"running":true,"total":890}
+INSTALL STATE {"bytes":890,"phase":"ready","ready":true,"running":false,"total":890}
+Install completion proceeded automatically to POST connect
+INSTALL STATE {"bytes":890,"phase":"ready","ready":true,"running":false,"total":890}
+Reopening connection reused installed runtime without another download
+Native catalog selection and verified OAuth-state completion, with no inline provider credentials
+Installed filter and mobile horizontal containment verified
+Failed account-switch completion cannot be mistaken for an existing connected account
+No browser JavaScript exceptions

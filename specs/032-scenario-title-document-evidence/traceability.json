@@ -1,0 +1,45 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/scenario_titles.go",
+        "source/analysis.go",
+        "source/server.go",
+        "source/markdown_v160.go"
+      ],
+      "tests": [
+        "TestScenarioTitleSourceEvidence",
+        "TestStoredScenarioTitleView"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/bills_source.go",
+        "source/confluence_v161.go",
+        "source/ux_quality.go",
+        "source/markdown_v160.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestReportPrefersDocumentedRequiredFlag",
+        "TestBillsStructuredScope"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/enum_report.go",
+        "source/confluence_v161.go",
+        "source/export.go"
+      ],
+      "tests": [
+        "TestEnumReportMergesNameAndField"
+      ]
+    }
+  ]
+}

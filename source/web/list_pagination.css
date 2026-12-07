@@ -1,0 +1,16 @@
+[data-paa-page-hidden], .paa-list-pagination[hidden] { display:none !important; }
+.paa-list-pagination {
+ display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+ gap:.5rem; padding-block:.75rem .25rem; font-size:.86rem;
+}
+.paa-list-pagination > span { padding-inline:.25rem; color:var(--muted); }
+.paa-list-pagination > button:disabled { opacity:.45; cursor:default; }
+.paa-swagger-version-history { margin-block-start:.75rem; }
+.paa-swagger-version-history > summary {
+ cursor:pointer; padding:.65rem .8rem; border:1px solid var(--line);
+ border-radius:.65rem; color:var(--text);
+}
+.paa-swagger-version-history[open] > summary { margin-block-end:.5rem; }
+.paa-mini-scroll .paa-list-pagination { justify-content:start; }
+
+.paa-workspace-team-picker > [data-paa-paginate] { display:grid; gap:.5rem; }

@@ -1,0 +1,241 @@
+{
+  "date": "2026-11-19",
+  "checks": {
+    "speckit-regression": {
+      "passed": 206,
+      "failed": 0,
+      "skipped": [
+        "TestV198OzoneSourcePDF13",
+        "TestAssistantBrowserHTTPFlow",
+        "TestAssistantRealRuntimeHandshake",
+        "TestConfluenceSourceDOCXSample",
+        "TestFullPipelineOnActualSourceWithMockAI",
+        "TestUserSwaggerPDF",
+        "TestEndToEndSampleAnalysisAndExports",
+        "TestSwaggerPDFSample",
+        "TestDocxSample",
+        "TestStandaloneHTMLEmbedsSourceScreenshot",
+        "TestQualityVisualQA",
+        "TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline",
+        "Test169SourcePreviewAndSelectedEndpoint",
+        "TestUserProvidedSourceSignatures",
+        "Test165OriginalFacilityManagementDocument",
+        "Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount",
+        "TestDSV2OptionalVisualFixture",
+        "TestSwaggerImportRealCMSFixture",
+        "TestSwaggerImportWrongFileExtensionsAndSameContent",
+        "TestSwaggerMonitorRealCMSContractIfAvailable",
+        "TestQualitySourceTablesAndExports",
+        "TestV1512GenerateDocumentVisualFixture",
+        "TestV1611RealSourceImageOwnership",
+        "TestV1611VisualPreviewFixture"
+      ],
+      "packageResult": "pass",
+      "elapsedSeconds": 16.8
+    },
+    "normal-regression": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": [
+        "TestV198OzoneSourcePDF13",
+        "TestAssistantBrowserHTTPFlow",
+        "TestAssistantRealRuntimeHandshake",
+        "TestConfluenceSourceDOCXSample",
+        "TestFullPipelineOnActualSourceWithMockAI",
+        "TestUserSwaggerPDF",
+        "TestEndToEndSampleAnalysisAndExports",
+        "TestSwaggerPDFSample",
+        "TestDocxSample",
+        "TestStandaloneHTMLEmbedsSourceScreenshot",
+        "TestQualityVisualQA",
+        "TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline",
+        "Test169SourcePreviewAndSelectedEndpoint",
+        "TestUserProvidedSourceSignatures",
+        "Test165OriginalFacilityManagementDocument",
+        "Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount",
+        "TestDSV2OptionalVisualFixture",
+        "TestSwaggerImportRealCMSFixture",
+        "TestSwaggerImportWrongFileExtensionsAndSameContent",
+        "TestSwaggerMonitorRealCMSContractIfAvailable",
+        "TestQualitySourceTablesAndExports",
+        "TestV1512GenerateDocumentVisualFixture",
+        "TestV1611RealSourceImageOwnership",
+        "TestV1611VisualPreviewFixture"
+      ],
+      "packageResult": "pass",
+      "elapsedSeconds": 14.671
+    },
+    "speckit-race": {
+      "passed": 31,
+      "failed": 0,
+      "skipped": [
+        "TestAssistantBrowserHTTPFlow",
+        "TestAssistantRealRuntimeHandshake"
+      ],
+      "packageResult": "pass",
+      "elapsedSeconds": 10.505
+    },
+    "normal-race": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": [
+        "TestAssistantBrowserHTTPFlow",
+        "TestAssistantRealRuntimeHandshake"
+      ],
+      "packageResult": "pass",
+      "elapsedSeconds": 2.664
+    }
+  },
+  "browser": {
+    "result": "PASS",
+    "steps": [
+      "Login/register cleanup verified in actual browser",
+      "Email OTP reset exercised through browser, real PAA HTTP and SMTP sink",
+      "Graphical in-panel download progress observed before verified extraction",
+      "Closing panel stopped download polling; reopening resumed existing download",
+      "Install completion proceeded automatically to POST connect",
+      "Reopening connection reused installed runtime without another download",
+      "Native catalog selection and verified OAuth-state completion, with no inline provider credentials",
+      "Installed filter and mobile horizontal containment verified",
+      "Failed account-switch completion cannot be mistaken for an existing connected account",
+      "No browser JavaScript exceptions"
+    ],
+    "scope": "Actual PAA HTTP and SMTP wire sink, controlled Codex protocol subprocess and provider page. Not native Windows or real external OAuth.",
+    "browserErrors": []
+  },
+  "notVerified": [
+    "Native Windows execution/keyring/sandbox",
+    "Real customer ChatGPT and plugin OAuth accounts",
+    "Real organization/personal SMTP credentials and network delivery",
+    "Optional real source/visual fixtures listed individually in regression skips"
+  ],
+  "commands": [
+    {
+      "name": "speckit-regression",
+      "exitCode": 0,
+      "elapsedSeconds": 17.673,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "test",
+        "-count=1",
+        "-json",
+        "./..."
+      ],
+      "log": "speckit-regression.jsonl"
+    },
+    {
+      "name": "normal-regression",
+      "exitCode": 0,
+      "elapsedSeconds": 19.32,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "test",
+        "-count=1",
+        "-json",
+        "./..."
+      ],
+      "log": "normal-regression.jsonl"
+    },
+    {
+      "name": "speckit-race",
+      "exitCode": 0,
+      "elapsedSeconds": 18.587,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "-run",
+        "TestAssistant|TestPasswordReset|TestAuthPresentation|TestSDD",
+        "-json",
+        "./..."
+      ],
+      "log": "speckit-race.jsonl"
+    },
+    {
+      "name": "speckit-vet",
+      "exitCode": 0,
+      "elapsedSeconds": 0.568,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "vet",
+        "./..."
+      ],
+      "log": "speckit-vet.txt"
+    },
+    {
+      "name": "speckit-windows-build",
+      "exitCode": 0,
+      "elapsedSeconds": 2.622,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "build",
+        "-buildvcs=false",
+        "-trimpath",
+        "-ldflags=-s -w -H=windowsgui",
+        "-o",
+        "../ProductAnalysisAgent.exe",
+        "."
+      ],
+      "log": "speckit-windows-build.txt"
+    },
+    {
+      "name": "normal-race",
+      "exitCode": 0,
+      "elapsedSeconds": 10.016,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "-run",
+        "TestAssistant|TestPasswordReset|TestAuthPresentation|TestSDD",
+        "-json",
+        "./..."
+      ],
+      "log": "normal-race.jsonl"
+    },
+    {
+      "name": "normal-vet",
+      "exitCode": 0,
+      "elapsedSeconds": 0.479,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "vet",
+        "./..."
+      ],
+      "log": "normal-vet.txt"
+    },
+    {
+      "name": "normal-windows-build",
+      "exitCode": 0,
+      "elapsedSeconds": 2.627,
+      "command": [
+        "/tmp/paa-go/go/bin/go",
+        "build",
+        "-buildvcs=false",
+        "-trimpath",
+        "-ldflags=-s -w -H=windowsgui",
+        "-o",
+        "../ProductAnalysisAgent.exe",
+        "."
+      ],
+      "log": "normal-windows-build.txt"
+    }
+  ],
+  "performance": "No new startup/login polling. Installer/auth status polling only while its panel is open and pending; close/reopen behavior tested. SMTP is outside the Store lock; bounded OTP maps. Plugin configuration and active turns reserve mutually exclusive per-user slots.",
+  "sharedFilesMatch": {
+    "assistant_plugins.go": true,
+    "password_reset.go": true,
+    "assistant_setup.go": true,
+    "assistant_runtime.go": true,
+    "assistant_store.go": true,
+    "assistant_http.go": true,
+    "assistant_connection_test.go": true,
+    "password_reset_test.go": true,
+    "web/assistant.js": true,
+    "web/assistant.css": true
+  },
+  "sddNegativeTests": "PASS: 6",
+  "finalWindowsBuild": "PASS after final UI authentication-state correction; source embedded in both EXEs"
+}

@@ -1,0 +1,1 @@
+GET /api/swagger-monitor/reports?teamId=&sourceId=&kind=availability|changes&from=&to= accepts RFC3339 timestamps. It returns source-level summaries within workspace access. Incomplete comparisons and unresolved inactive-source durations are explicit.

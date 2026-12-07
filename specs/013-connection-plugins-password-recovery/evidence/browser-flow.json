@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "steps": [
+    "Login/register cleanup verified in actual browser",
+    "Email OTP reset exercised through browser, real PAA HTTP and SMTP sink",
+    "Graphical in-panel download progress observed before verified extraction",
+    "Closing panel stopped download polling; reopening resumed existing download",
+    "Install completion proceeded automatically to POST connect",
+    "Reopening connection reused installed runtime without another download",
+    "Native catalog selection and verified OAuth-state completion, with no inline provider credentials",
+    "Installed filter and mobile horizontal containment verified",
+    "Failed account-switch completion cannot be mistaken for an existing connected account",
+    "No browser JavaScript exceptions"
+  ],
+  "scope": "Actual PAA HTTP and SMTP wire sink, controlled Codex protocol subprocess and provider page. Not native Windows or real external OAuth.",
+  "browserErrors": []
+}

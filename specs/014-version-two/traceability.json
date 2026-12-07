@@ -1,0 +1,44 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_attachment.go"
+      ],
+      "tests": [
+        "TestV2AttachmentInput"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/database_backup_stream.go"
+      ],
+      "tests": [
+        "TestV2BackupLargeRoundTrip"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/workspace_security_v190.go"
+      ],
+      "tests": [
+        "TestV2TeamScope"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/assistant.css"
+      ],
+      "tests": [
+        "TestV2Composer"
+      ]
+    }
+  ]
+}

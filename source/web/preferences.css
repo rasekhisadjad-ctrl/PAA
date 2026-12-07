@@ -1,0 +1,75 @@
+.appearance-controls{position:absolute;inset-block-start:24px;inset-inline-start:24px;z-index:5;display:flex;flex-wrap:wrap;gap:8px}
+.appearance-switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--text);background:var(--panel2);font-size:13px;font-weight:650}
+.appearance-switch:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.appearance-track{position:relative;width:34px;height:19px;border-radius:999px;background:var(--line);border:1px solid var(--muted);flex:none}
+.appearance-track::after{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.appearance-switch[aria-checked="true"] .appearance-track{background:var(--primary);border-color:var(--primary2)}
+.appearance-switch[aria-checked="true"] .appearance-track::after{inset-inline-start:auto;inset-inline-end:2px}
+.appearance-flag{width:21px;height:15px;display:block;background-size:100% 100%;border-radius:2px}
+.flag-ir{background-image:url(/flag-ir.svg)}
+.flag-uk{background-image:url(/flag-uk.svg)}
+.auth-page{position:relative}
+:root[dir="ltr"] .sidebar{left:0;right:auto;border-left:0;border-right:1px solid var(--line)}
+:root[dir="ltr"] .main{margin-right:0;margin-left:274px}
+:root[dir="ltr"] .auth-copy.minimal .brand.big{transform-origin:left center}
+@media(max-width:1180px){:root[dir="ltr"] .main{margin-left:230px}}
+@media(max-width:820px){:root[dir="ltr"] .main{margin-left:0}.appearance-controls{inset-block-start:12px;inset-inline-start:12px}.auth-form-wrap{padding-block-start:76px}}
+
+@font-face{font-family:"PAA Noto Sans";src:url("/paa-latin-regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"PAA Noto Sans";src:url("/paa-latin-bold.woff") format("woff");font-weight:700 900;font-display:swap}
+:root:lang(en){--app-latin-font:"PAA Noto Sans","Segoe UI","PAA Vazirmatn",Arial,sans-serif;--app-fa-font:var(--app-latin-font);font-family:var(--app-latin-font)}
+:root:lang(en) body,:root:lang(en) #app{font-family:var(--app-latin-font)!important}
+:root:lang(en) :is(button,input,select,textarea,label,th,td,h1,h2,h3,h4,summary,.as-msg,.sidebar,.topbar):not(:lang(fa)){font-family:var(--app-latin-font)!important}
+:root:lang(en) #app :lang(fa){font-family:"PAA Vazirmatn"!important}
+:root:lang(en) :is(.modal,.paa-db-page,.paa-gateway,.as-window,.paa-sw-card){text-align:start}
+.auth-dotin-mark{display:none}
+
+:root[data-theme="dotin"]{
+  --dotin-mark-green:#055934;
+  --dotin-mark-orange:#fa8e21;
+  --dotin-hero:#102c23;
+  --dotin-medallion:#f1f5ef;
+}
+:root[data-theme="dotin"] .auth-visual{background:var(--dotin-hero)}
+:root[data-theme="dotin"] .auth-form-wrap{background:linear-gradient(155deg,#132e25,#0a1c16)}
+:root[data-theme="dotin"] .auth-visual .visual-orb,
+:root[data-theme="dotin"] .auth-flow-track,
+:root[data-theme="dotin"] .auth-flow-ring span,
+:root[data-theme="dotin"] .auth-flow-ring::after{display:none}
+:root[data-theme="dotin"] .auth-flow-ring{
+  width:clamp(145px,18vw,236px);height:auto;aspect-ratio:1;isolation:isolate;
+  border:0;background:var(--dotin-medallion);box-shadow:0 0 44px #055934a6;
+  animation:none;overflow:hidden;
+}
+:root[data-theme="dotin"] .auth-flow-ring::before{
+  content:"";position:absolute;inset:-16%;z-index:-1;
+  background:conic-gradient(var(--dotin-mark-green) 0 51%,var(--dotin-mark-orange) 64%,var(--dotin-mark-green) 78% 100%);
+  animation:dotin-perimeter 5s linear infinite;
+}
+:root[data-theme="dotin"] .auth-dotin-mark{
+  display:block;position:absolute;inset:3px;border-radius:50%;
+  background:var(--dotin-medallion) url("/dotin-mark.svg") center / 67% no-repeat;
+}
+@keyframes dotin-perimeter{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){:root[data-theme="dotin"] .auth-flow-ring::before{animation:none}}
+@media(max-width:820px){
+  :root[data-theme="dotin"] .auth-visual{display:grid;padding:86px 16px 12px;min-width:0}
+  :root[data-theme="dotin"] .auth-copy.minimal .brand.big{transform:none}
+  :root[data-theme="dotin"] .auth-form-wrap{min-height:0;padding:20px 16px 44px}
+  :root[data-theme="dotin"] .auth-flow-ring{width:145px}
+}
+:root:lang(en) :is(.ai17-options,.ux-help,.paa-ai-provenance,.ent-section,.paa-sw-detail){text-align:start;direction:inherit}
+:root:lang(en) :is(.as-message-body,.as-msg-text){text-align:start;unicode-bidi:plaintext}
+
+.paa-processing-clock{display:inline-flex;align-items:center;justify-content:center;padding:.16rem .52rem;border:1px solid var(--cyan);border-radius:.65rem;color:var(--text);background:var(--panel2);font-variant-numeric:tabular-nums;letter-spacing:.08em;white-space:nowrap;box-shadow:0 0 .75rem color-mix(in srgb,var(--cyan) 26%,transparent)}
+
+/* Match the interface locale. User and API content keeps its own bidi direction. */
+:root:lang(en) :is(.paa-assistant,.dev-page,.dev-editor,.paa-db-page,.paa-workspace-entry,.paa-gateway) {
+ direction:ltr;
+}
+:root:lang(en) :is(.paa-assistant,.as-welcome button,.as-provider-label,.dev-page,.dev-page label,.paa-db-page,.ent-section,.ent-editor,.analysis-notices,.paa-recovery-panel) {
+ text-align:start;
+}
+:root[dir="ltr"] .paa-assistant-launch { left:auto; right:22px; }
+:root[dir="ltr"] .paa-assistant:not(.full) { left:auto; right:14px; }
+@media(max-width:820px) { :root[dir="ltr"] .paa-assistant-launch { right:14px; } }

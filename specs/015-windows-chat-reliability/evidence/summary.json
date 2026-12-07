@@ -1,0 +1,16 @@
+{
+  "tests": {
+    "SDD": {
+      "pass": 216,
+      "skip": 24,
+      "fail": 0
+    },
+    "Normal": {
+      "pass": 202,
+      "skip": 24,
+      "fail": 0
+    }
+  },
+  "browser": "Chromium with PAA HTTP server and fixture app-server",
+  "windows": "Cross-compiled AMD64"
+}

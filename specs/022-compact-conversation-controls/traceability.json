@@ -1,0 +1,38 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/assistant.js",
+        "source/web/assistant.css"
+      ],
+      "tests": [
+        "TestAssistantProviderUI"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/assistant.js",
+        "source/web/assistant.css",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestAssistantProviderUI"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd",
+        "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd"
+      ],
+      "tests": [
+        "TestMonitorScriptsUseTaskScheduler"
+      ]
+    }
+  ]
+}

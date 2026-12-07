@@ -1,0 +1,2 @@
+- Preserve both install variants and prior data.
+- Exercise scope denial, date bounds, duplicate events and English labels.

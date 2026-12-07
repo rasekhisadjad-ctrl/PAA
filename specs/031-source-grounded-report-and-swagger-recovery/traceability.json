@@ -1,0 +1,34 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/bills_source.go"
+      ],
+      "tests": [
+        "TestBillsStructuredScope"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/bills_source.go"
+      ],
+      "tests": [
+        "TestBillsStructuredScope"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/swagger_monitor_v178.go"
+      ],
+      "tests": [
+        "TestSwaggerOutagePersistsOnceUntilRecovery"
+      ]
+    }
+  ]
+}

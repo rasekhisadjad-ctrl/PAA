@@ -1,0 +1,3 @@
+- Scope, duplicate and stale revision checks.
+- Exercise contract and provider-independent workflow.
+- Verify both install variants.

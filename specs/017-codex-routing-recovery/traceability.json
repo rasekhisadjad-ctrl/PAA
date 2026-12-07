@@ -1,0 +1,26 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_http.go",
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestCodexRoutingReconnect"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_runtime.go",
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestCodexRoutingReconnect"
+      ]
+    }
+  ]
+}

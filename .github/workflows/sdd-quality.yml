@@ -1,0 +1,27 @@
+name: PAA SDD source checks
+on:
+  push:
+  pull_request:
+jobs:
+  go-and-sdd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: Validate SDD trace, contracts, active feature and constitution
+        run: |
+          python3 scripts/validate_sdd.py
+          python3 scripts/test_validate_sdd.py
+      - name: Go regression and vet
+        working-directory: source
+        run: |
+          go test -count=1 ./...
+          go vet ./...
+      - name: Race detection on SDD publication and conversational edits
+        working-directory: source
+        run: go test -race -count=1 -run 'TestSDD|TestAssistantEdit|TestAssistantPersisted' ./...
+      - name: Windows x64 cross compile
+        working-directory: source
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -o PAA-SDD-verify.exe .

@@ -1,0 +1,90 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T002",
+      "code": [
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestAssistantConnectionMethodContract"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T003",
+      "code": [
+        "source/assistant_setup.go"
+      ],
+      "tests": [
+        "TestAssistantInstallerVerifiedAndRetryable"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T004",
+      "code": [
+        "source/assistant_plugins.go"
+      ],
+      "tests": [
+        "TestAssistantPluginCatalogAndAuthentication"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/assistant_plugins.go"
+      ],
+      "tests": [
+        "TestAssistantPluginCatalogAndAuthentication",
+        "TestAssistantPluginChangesRefreshThread",
+        "TestAssistantPluginConfigurationExcludesConcurrentTurns",
+        "TestAssistantOAuthCompletionOutsideConversation"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestAuthPresentationAndRecoveryEndpoints"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/password_reset.go"
+      ],
+      "tests": [
+        "TestPasswordResetCodeLifecycle",
+        "TestPasswordResetAttemptBudgetAndMailFailure"
+      ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T006",
+      "code": [
+        "source/password_reset.go"
+      ],
+      "tests": [
+        "TestPasswordResetSMTPAndConfiguration",
+        "TestPasswordResetSMTPWireDelivery"
+      ]
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T007",
+      "code": [
+        "source/assistant_connection_test.go"
+      ],
+      "tests": [
+        "TestAuthPresentationAndRecoveryEndpoints",
+        "TestAssistantBrowserHTTPFlow"
+      ]
+    }
+  ]
+}

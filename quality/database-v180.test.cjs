@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const dir=__dirname+'/../source/';
+const ui=fs.readFileSync(dir+'web/database_ui_v180.js','utf8');
+const app=fs.readFileSync(dir+'web/app.js','utf8');
+const css=fs.readFileSync(dir+'web/database_ui_v180.css','utf8');
+const src=fs.readFileSync(dir+'database_console_v180.go','utf8');
+for(const endpoint of ['/database/query','/database/status','/database/backups','/database/legacy-import'])assert.ok((ui+app).includes(endpoint),endpoint);
+for(const route of ['/database','/database/backups','/workspaces'])assert.ok(app.includes(route),route);
+for(const key of ['paaWorkspaceSelector','paaExecuteSQL','paaBackupNow','paaRestoreUpload','paaOpenLegacyImport'])assert.ok(ui.includes(key),key);
+assert.ok(src.includes('sqliteOpen(":memory:")'),'isolated SQL report database');
+assert.ok(src.includes('hasTeamAccessLocked'),'team access check');
+assert.ok(src.includes('st.readonly()'),'native SQLite readonly check');
+assert.ok(css.includes('prefers-reduced-motion'),'accessibility: reduced motion');
+assert.ok(!app.includes('const DEBUG_DATABASE_TOKEN'));
+console.log('PASS: 18 SQLite/Workspace/Backup UI checks');

@@ -1,0 +1,11 @@
+test_code_drift_requires_review (__main__.GateTests.test_code_drift_requires_review) ... ok
+test_constitution_drift (__main__.GateTests.test_constitution_drift) ... ok
+test_missing_test (__main__.GateTests.test_missing_test) ... ok
+test_route_contract_drift (__main__.GateTests.test_route_contract_drift) ... ok
+test_unmapped_requirement (__main__.GateTests.test_unmapped_requirement) ... ok
+test_wrong_active_feature (__main__.GateTests.test_wrong_active_feature) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.534s
+
+OK

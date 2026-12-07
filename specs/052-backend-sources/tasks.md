@@ -1,0 +1,2 @@
+- [x] T001 FR-001 Connect source imports and selected analysis settings.
+- [x] T002 FR-002 Persist per-user availability and filter provider selection.

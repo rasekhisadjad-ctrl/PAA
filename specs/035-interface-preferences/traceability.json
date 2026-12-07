@@ -1,0 +1,61 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/index.html",
+        "source/web/preferences.js"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/dotin-theme.css",
+        "source/web/preferences.css"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/messages.js",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/preferences.css",
+        "source/web/dotin-mark.svg",
+        "source/web/paa-latin-regular.woff"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/web/messages.js",
+        "source/web/app.js",
+        "source/web/swagger_monitor.js"
+      ],
+      "tests": [
+        "TestInterfacePreferenceAssets"
+      ]
+    }
+  ]
+}

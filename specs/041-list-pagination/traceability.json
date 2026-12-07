@@ -1,0 +1,32 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestApplicationListPaging"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/list_pagination.js",
+        "source/web/table_ux_v191.js",
+        "source/web/swagger_monitor.js",
+        "source/server.go",
+        "source/web/list_pagination.css",
+        "source/web/swagger_notification_reports.js",
+        "source/web/analysis_experience.js",
+        "source/analysis_insights.go",
+        "source/swagger_monitor_v178.go"
+      ],
+      "tests": [
+        "TestApplicationListPaging"
+      ]
+    }
+  ]
+}

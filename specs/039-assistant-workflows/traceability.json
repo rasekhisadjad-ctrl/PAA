@@ -1,0 +1,40 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_workflow.go",
+        "source/assistant_chat.go"
+      ],
+      "tests": [
+        "TestAssistantWorkflowRoundTrip"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_workflow_edits.go",
+        "source/canonical_services_v198.go",
+        "source/assistant_tools.go"
+      ],
+      "tests": [
+        "TestAssistantWorkflowAnalysisEdit"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/assistant_workflow_actions.go",
+        "source/assistant_http.go",
+        "source/assistant_store.go",
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestAssistantWorkflowActions"
+      ]
+    }
+  ]
+}

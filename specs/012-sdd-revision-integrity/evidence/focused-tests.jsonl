@@ -1,0 +1,68 @@
+{"Time":"2026-11-19T08:27:18.733460752+01:00","Action":"start","Package":"productanalysisagent"}
+{"Time":"2026-11-19T08:27:18.742715524+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts"}
+{"Time":"2026-11-19T08:27:18.742773522+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Output":"=== RUN   TestAssistantEditConflictAndArtifacts\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.752375796+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Output":"--- PASS: TestAssistantEditConflictAndArtifacts (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.752566515+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Elapsed":0.01}
+{"Time":"2026-11-19T08:27:18.75270566+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP"}
+{"Time":"2026-11-19T08:27:18.752709006+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Output":"=== RUN   TestAssistantPersistedProposalHTTP\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.760724368+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Output":"--- PASS: TestAssistantPersistedProposalHTTP (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.760748923+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Elapsed":0.01}
+{"Time":"2026-11-19T08:27:18.761361698+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision"}
+{"Time":"2026-11-19T08:27:18.761365946+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Output":"=== RUN   TestSDDChatPublishesMatchingRevision\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.774829227+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Output":"--- PASS: TestSDDChatPublishesMatchingRevision (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.774848928+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Elapsed":0.01}
+{"Time":"2026-11-19T08:27:18.774854748+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview"}
+{"Time":"2026-11-19T08:27:18.774857527+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Output":"=== RUN   TestSDDRefreshesCurrentDirectoryAndReview\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.782188385+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Output":"--- PASS: TestSDDRefreshesCurrentDirectoryAndReview (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.782197561+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Elapsed":0.01}
+{"Time":"2026-11-19T08:27:18.78220378+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity"}
+{"Time":"2026-11-19T08:27:18.782206948+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Output":"=== RUN   TestSDDBundleExactIntegrity\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.869858943+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Output":"--- PASS: TestSDDBundleExactIntegrity (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:18.869879101+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Elapsed":0.09}
+{"Time":"2026-11-19T08:27:18.869883355+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit"}
+{"Time":"2026-11-19T08:27:18.86988554+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Output":"=== RUN   TestSDDStudioRefreshAfterEdit\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.172788963+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Output":"--- PASS: TestSDDStudioRefreshAfterEdit (0.31s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.172819002+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Elapsed":0.31}
+{"Time":"2026-11-19T08:27:19.172826204+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious"}
+{"Time":"2026-11-19T08:27:19.172828944+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Output":"=== RUN   TestSDDAtomicFailurePreservesPrevious\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.26422198+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Output":"--- PASS: TestSDDAtomicFailurePreservesPrevious (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.264250709+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Elapsed":0.09}
+{"Time":"2026-11-19T08:27:19.26425667+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady"}
+{"Time":"2026-11-19T08:27:19.264259224+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Output":"=== RUN   TestSDDMissingAcceptanceNeverReady\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.349797201+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Output":"--- PASS: TestSDDMissingAcceptanceNeverReady (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.349821611+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Elapsed":0.09}
+{"Time":"2026-11-19T08:27:19.349826161+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated"}
+{"Time":"2026-11-19T08:27:19.349830071+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Output":"=== RUN   TestSDDPublicContractsRejectUnauthenticated\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.367838868+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Output":"--- PASS: TestSDDPublicContractsRejectUnauthenticated (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.367858583+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Elapsed":0.02}
+{"Time":"2026-11-19T08:27:19.367866571+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision"}
+{"Time":"2026-11-19T08:27:19.367868805+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Output":"=== RUN   TestSDDClonePreservesContractNumberPrecision\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.367948176+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Output":"--- PASS: TestSDDClonePreservesContractNumberPrecision (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.367951067+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Elapsed":0}
+{"Time":"2026-11-19T08:27:19.367954214+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased"}
+{"Time":"2026-11-19T08:27:19.367956495+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Output":"=== RUN   TestSDDFeatureIsEvidenceBased\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.461712523+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Output":"--- PASS: TestSDDFeatureIsEvidenceBased (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.461743691+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Elapsed":0.09}
+{"Time":"2026-11-19T08:27:19.461749292+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported"}
+{"Time":"2026-11-19T08:27:19.461758718+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Output":"=== RUN   TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.57620921+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Output":"--- PASS: TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported (0.11s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.576234023+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Elapsed":0.11}
+{"Time":"2026-11-19T08:27:19.576241846+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady"}
+{"Time":"2026-11-19T08:27:19.576244041+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Output":"=== RUN   TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.740708956+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Output":"--- PASS: TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady (0.16s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.740820962+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Elapsed":0.16}
+{"Time":"2026-11-19T08:27:19.74083243+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints"}
+{"Time":"2026-11-19T08:27:19.740835553+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Output":"=== RUN   TestSDDArchiveAtomicAndProtectedEndpoints\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.753378732+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Output":"--- PASS: TestSDDArchiveAtomicAndProtectedEndpoints (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.753395803+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Elapsed":0.01}
+{"Time":"2026-11-19T08:27:19.753417343+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage"}
+{"Time":"2026-11-19T08:27:19.753420612+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Output":"=== RUN   TestSDDDevStudioJobDeliversPackage\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.882608516+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Output":"--- PASS: TestSDDDevStudioJobDeliversPackage (0.13s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.882634298+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Elapsed":0.13}
+{"Time":"2026-11-19T08:27:19.882703153+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles"}
+{"Time":"2026-11-19T08:27:19.882706425+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Output":"=== RUN   TestSDDRejectsTraversalAndInvalidFiles\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.882905254+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Output":"--- PASS: TestSDDRejectsTraversalAndInvalidFiles (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.882909698+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Elapsed":0}
+{"Time":"2026-11-19T08:27:19.88352295+01:00","Action":"output","Package":"productanalysisagent","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:27:19.885622018+01:00","Action":"output","Package":"productanalysisagent","Output":"ok  \tproductanalysisagent\t1.152s\n"}
+{"Time":"2026-11-19T08:27:19.885647982+01:00","Action":"pass","Package":"productanalysisagent","Elapsed":1.152}

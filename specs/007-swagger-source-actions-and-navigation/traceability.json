@@ -1,0 +1,30 @@
+{
+  "mode": "retrospective adoption audit",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/swagger_monitor_v178.go"
+      ],
+      "tests": [
+        "TestSwaggerSourceRemovalPreservesHistory",
+        "TestSwaggerTimeoutMessage"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/swagger_monitor.js",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestV197TransportTimeoutAndSwaggerAutoStillPresent",
+        "TestV198PickerUsesServiceTitlesOnly"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    }
+  ]
+}

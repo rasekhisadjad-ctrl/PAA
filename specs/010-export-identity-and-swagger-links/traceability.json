@@ -1,0 +1,28 @@
+{
+  "mode": "retrospective adoption audit",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/export_identity.go"
+      ],
+      "tests": [
+        "TestExportIdentityEmbedsFontAndLinks",
+        "TestExportWordHasValidFontAndLinkRelationships"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/analysis_experience.js"
+      ],
+      "tests": [
+        "TestV173EmbeddedFontAndRecoveryUI"
+      ],
+      "evidenceScope": "Go fixture/source inspection. UI-only statements require additional browser evidence; no native/live acceptance inferred."
+    }
+  ]
+}

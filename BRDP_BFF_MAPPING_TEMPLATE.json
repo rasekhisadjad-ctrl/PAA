@@ -1,0 +1,26 @@
+{
+  "businessId": 123,
+  "parentFolder": "basic-info",
+  "folder": "support-deposit-profile",
+  "services": {
+    "REPLACE_WITH_SEARCH_SERVICE_ID": {
+      "method": "GET",
+      "endpoint": "/api/ccms/supportDepositProfile",
+      "serviceExpression": "Services.SupportDepositProfile.SEARCH",
+      "resultItemsPath": "resultData.items",
+      "resultCountPath": "resultData.totalCount",
+      "pageNumberParam": "pageNumber",
+      "pageSizeParam": "pageSize",
+      "rowKey": "id",
+      "requestFields": [
+        { "name": "code", "label": "کد", "type": "number", "required": false },
+        { "name": "desc", "label": "شرح", "type": "string", "required": false }
+      ],
+      "fields": [
+        { "name": "id", "label": "شناسه", "type": "number", "required": true },
+        { "name": "code", "label": "کد", "type": "number", "required": true },
+        { "name": "desc", "label": "شرح", "type": "string", "required": false }
+      ]
+    }
+  }
+}

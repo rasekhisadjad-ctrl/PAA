@@ -1,0 +1,3 @@
+- [x] The endpoint exposes three read-only tools and uses explicit team scope.
+- [x] Personal, archived, incomplete, and unauthorized runs are excluded.
+- [x] Files use renderer-known names and are returned directly over MCP.

@@ -1,0 +1,56 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/assistant.css"
+      ],
+      "tests": [
+        "TestAssistantDockAndStagePresentation"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/analysis_experience.js",
+        "source/web/analysis_floating.js",
+        "source/web/app.js",
+        "source/web/studio_next.js"
+      ],
+      "tests": [
+        "TestAssistantDockAndStagePresentation"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/export_identity.js",
+        "source/devstudio.go",
+        "source/web/database_ui_v180.js",
+        "source/web/studio_next.js",
+        "source/web/ux_quality.js",
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestAutomaticExportTheme",
+        "TestWorkspaceBackupExportUI"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/ui_evidence_upload.go",
+        "source/server.go",
+        "source/store.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestBusinessImageBatch"
+      ]
+    }
+  ]
+}

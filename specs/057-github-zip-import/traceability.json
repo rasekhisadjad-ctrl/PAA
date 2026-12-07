@@ -1,0 +1,27 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/github_code_zip.go",
+        "source/web/app.js"
+      ],
+      "tests": [
+        "TestGitHubCodeZIPLink"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/github_code_zip.go",
+        "source/code_repositories.go",
+        "source/web/messages.js"
+      ],
+      "tests": [
+        "TestGitHubCodeZIPDownload"
+      ]
+    }
+  ]
+}

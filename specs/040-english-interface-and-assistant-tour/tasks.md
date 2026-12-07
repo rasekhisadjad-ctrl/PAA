@@ -1,0 +1,3 @@
+- [x] T001 UI labels and dates (FR-001)
+- [x] T002 Tour geometry and browser verification (FR-002)
+- [x] T003 Chat reply locale and message direction (FR-003)

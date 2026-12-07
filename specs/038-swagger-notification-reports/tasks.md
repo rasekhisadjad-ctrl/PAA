@@ -1,0 +1,3 @@
+- [x] T001 Wire tabs (FR-001).
+- [x] T002 Aggregate authorized history (FR-002).
+- [x] T003 Correct English localization (FR-003).

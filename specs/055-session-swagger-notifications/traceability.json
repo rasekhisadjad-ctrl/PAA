@@ -1,0 +1,29 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/auth.go",
+        "source/swagger_notification_session.go",
+        "source/swagger_monitor_v178.go",
+        "source/swagger_bell.go"
+      ],
+      "tests": [
+        "TestSwaggerNotificationScopeAcrossLogin"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/swagger_notification_session.go",
+        "source/web/swagger_monitor.js",
+        "source/web/quality_exports.css"
+      ],
+      "tests": [
+        "TestSwaggerNotificationScopeAcrossLogin"
+      ]
+    }
+  ]
+}

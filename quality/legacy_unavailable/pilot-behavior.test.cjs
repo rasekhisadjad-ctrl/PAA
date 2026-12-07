@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const s=require('./dist/features/support-deposit-profile/search-state.js');
+const service=require('./dist/features/support-deposit-profile/services.js');
+test('search includes zero and false while omitting undefined',()=>{const p=new URLSearchParams(s.serializeSearch({code:0,desc:undefined,active:false},1,10));assert.equal(p.get('code'),'0');assert.equal(p.get('active'),'false');assert.equal(p.has('desc'),false)});
+test('persian and symbol query parameters are safely encoded',()=>{const p=new URLSearchParams(s.serializeSearch({desc:'تست & ? #'},2,25));assert.equal(p.get('desc'),'تست & ? #');assert.equal(p.get('pageNumber'),'2')});
+test('identical search criteria may refetch using revision in key',()=>{const one=s.createQueryKey({desc:'abc'},1,10,1),two=s.createQueryKey({desc:'abc'},1,10,2);assert.notDeepEqual(one,two)});
+test('page change produces a different cache key',()=>{const x=s.createQueryKey({code:4},1,10,1),y=s.createQueryKey({code:4},2,10,1);assert.notDeepEqual(x,y)});
+test('reset clears criteria and disables fetch state',()=>{const key=s.createQueryKey(null,1,10,0);assert.equal(key[3],'not-submitted')});
+test('search request URL matches known CCMS route',()=>{const url=service.getSearchURL({code:7},1,10);assert.match(url,/^\/api\/ccms\/supportDepositProfile\?/);assert.equal(new URLSearchParams(url.split('?')[1]).get('code'),'7')});
+test('normalization copies source values without mutation',()=>{const input={desc:'x'},out=s.normalizeSearch(input);assert.deepEqual(out,input);assert.notEqual(out,input)});

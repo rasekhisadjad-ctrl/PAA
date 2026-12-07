@@ -1,0 +1,10 @@
+@font-face{font-family:"PAA Vazirmatn";src:url("/fonts/Vazirmatn-VariableFont_wght.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:block}
+:root{--app-fa-font:"PAA Vazirmatn"}
+html[lang] body :is(code,pre,kbd,.dev-editor-main textarea,.technical,[data-monospace]),html[lang] body *,html[lang] body,html[lang],html,body,body *,code,pre,kbd,input,select,textarea,button{font-family:var(--app-fa-font)!important}
+.paa-export-dialog{width:min(440px,calc(100% - 24px));box-sizing:border-box;padding:20px;background:var(--dotin-12-1f-38,#121f38);color:var(--dotin-ea-f3-ff,#eaf3ff);border:1px solid var(--dotin-60-db-e4,#60dbe4);border-radius:14px;box-shadow:0 0 24px var(--dotin-35dcfa45,#35dcfa45),0 0 45px var(--dotin-8668ff38,#8668ff38)}
+.paa-export-dialog::backdrop{background:var(--dotin-03091caa,#03091caa)}
+.paa-export-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.paa-export-heading h2{margin:0;font-size:1.1rem}
+.paa-export-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.paa-export-format-note{font-size:.82rem;color:var(--dotin-bd-cd-e7,#bdcde7);line-height:1.7}
+.paa-swagger-endpoint{color:inherit;text-decoration:underline;text-underline-offset:3px}

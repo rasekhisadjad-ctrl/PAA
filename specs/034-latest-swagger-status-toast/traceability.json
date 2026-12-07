@@ -1,0 +1,15 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/swagger_monitor.js",
+        "source/swagger_availability_test.go"
+      ],
+      "tests": [
+        "TestSwaggerOutagePersistsOnceUntilRecovery"
+      ]
+    }
+  ]
+}

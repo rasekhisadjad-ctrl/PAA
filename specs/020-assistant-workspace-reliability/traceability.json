@@ -1,0 +1,44 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_facts.go",
+        "source/assistant_tools.go"
+      ],
+      "tests": [
+        "TestAssistantWorkspaceFacts"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_private.go",
+        "source/assistant_store.go",
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestAssistantArchiveAndPrivate"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/assistant.js",
+        "source/web/assistant.css",
+        "source/assistant_chat.go",
+        "source/server.go",
+        "source/tests/assistant-provider-chat.test.cjs",
+        "STOP_PRODUCT_ANALYSIS_AGENT.cmd",
+        "RUN_DIAGNOSTICS.cmd",
+        "RESET_LOCAL_DATA.cmd"
+      ],
+      "tests": [
+        "TestAssistantProviderUI"
+      ]
+    }
+  ]
+}

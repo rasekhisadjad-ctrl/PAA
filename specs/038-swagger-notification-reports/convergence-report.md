@@ -1,0 +1,2 @@
+# Convergence
+Both Windows x64 variants cross-compiled. Go tests exercise workspace scope, separate notification limits, date boundaries, duplicate outage events, archived sources, overlapping downtime and incomplete comparisons. Browser fixtures cover both notification surfaces, each report dialog, keyboard tab switching and the reported English screens. Native Windows VDI and live Swagger connections were outside this verification.

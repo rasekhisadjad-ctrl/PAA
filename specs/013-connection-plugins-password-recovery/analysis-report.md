@@ -1,0 +1,2 @@
+# Pre-implementation analysis
+Critical GET/POST mismatch verified in current source. Installer metadata has no total or stage; runtime is downloaded successfully before incorrect GET. Plugin form and local password-reset behavior differ from explicit user requirements. FR-001–008 map to tasks and planned tests. No unresolved choice blocks code except real SMTP configuration, which is exposed to administrator rather than invented. No main data schema change planned. External identity is a provider/runtime responsibility; typed runtime metadata prevents manufactured success.

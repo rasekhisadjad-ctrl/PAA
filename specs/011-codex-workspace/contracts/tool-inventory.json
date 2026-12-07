@@ -1,0 +1,90 @@
+{
+  "source": "source/assistant_contracts.go",
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/teams"
+    },
+    {
+      "method": "GET",
+      "path": "/api/teams/{teamId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/businesses/{businessId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analysis/{runId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/runs"
+    },
+    {
+      "method": "POST",
+      "path": "/api/analysis/business/{businessId}/run"
+    },
+    {
+      "method": "POST",
+      "path": "/api/analysis/{runId}/review/{reviewId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/analysis/{runId}/retry-ai"
+    },
+    {
+      "method": "GET",
+      "path": "/api/swagger-monitor"
+    },
+    {
+      "method": "GET",
+      "path": "/api/swagger-monitor/events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/swagger-monitor/events/{eventId}/changes?limit=100"
+    },
+    {
+      "method": "POST",
+      "path": "/api/teams/{teamId}/swagger-monitor/{sourceId}/check"
+    },
+    {
+      "method": "GET",
+      "path": "/api/studio/v2/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/studio/v2/jobs/{jobId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/studio/v2/jobs/{jobId}/files?path={relativePath}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/studio/v2/jobs/{jobId}/files"
+    },
+    {
+      "method": "POST",
+      "path": "/api/studio/v2/jobs"
+    },
+    {
+      "method": "POST",
+      "path": "/api/studio/v2/jobs/{jobId}/proceed"
+    },
+    {
+      "method": "POST",
+      "path": "/api/studio/v2/jobs/{jobId}/retry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/studio/v2/jobs/{jobId}/cancel"
+    }
+  ],
+  "specialTools": [
+    "paa_sql",
+    "paa_propose_edit"
+  ],
+  "authorization": "existing authenticated route handler and workspace checks; no arbitrary path forwarding"
+}

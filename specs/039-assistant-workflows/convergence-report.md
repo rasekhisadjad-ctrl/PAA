@@ -1,0 +1,2 @@
+# Convergence
+The fixture-backed provider flow and proposal apply flow exercised service discovery, alias clarification, field insertion, removing fields, recording service edits, stale revisions, unauthorized cross-team actions, and repeated confirmations. Browser fixtures cover proposal details, confirmation and cancellation cards plus the existing language and Swagger tab workflows. Windows binaries were built for both variants. Live model behavior and Windows VDI deployment were outside this verification.

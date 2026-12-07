@@ -1,0 +1,73 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/development_mcp.go",
+        "source/server.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPHandoff"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/development_mcp.go",
+        "source/server.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPHandoff"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/development_mcp.go",
+        "source/server.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPHandoff"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/development_mcp.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPHandoff"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/development_mcp.go",
+        "source/server.go",
+        "source/types.go",
+        "source/web/app.js",
+        "source/database_scoped_backup_v190.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPPersonalShare"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/development_mcp.go",
+        "source/development_mcp_documents.go",
+        "source/export.go"
+      ],
+      "tests": [
+        "TestDevelopmentMCPMultiFormat"
+      ]
+    }
+  ]
+}

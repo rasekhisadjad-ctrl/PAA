@@ -1,0 +1,1 @@
+Read existing persisted history without migration. Left and right bounds are inclusive at start and exclusive at end. Count new outages; sum observed overlap and include still-observed open outages through the report cutoff.

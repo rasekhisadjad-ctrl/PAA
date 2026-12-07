@@ -1,0 +1,17 @@
+---
+name: speckit.analyze
+description: PAA repository adapter for Spec Kit analyze
+---
+# Spec Kit — analyze
+
+Goal: Check consistency of spec, plan, contracts and tasks without falsely certifying readiness.
+
+1. Read `.specify/memory/constitution.md` and current `.specify/feature.json`.
+2. Read the feature under `specs/<feature>/` and preserve traceability and approval status.
+3. Follow the **official** Spec Kit analyze method when the official CLI/agent is installed; this checked-in file is a PAA project adapter rather than vendored upstream skill code.
+4. Never change actual customer data or place secrets in generated artifacts.
+5. Keep `source/sdd_assets/constitution.md` synchronized with the root constitution and run validation/tests.
+
+Official reference: https://github.com/github/spec-kit
+
+Pinned workflow: `docs/reference/spec-kit-upstream/templates/commands/analyze.md`. Read that workflow before applying this adapter. Active feature is selected dynamically, never hardcoded to 001. Preserve reviewer-owned checklist state; report unexecuted external acceptance explicitly.

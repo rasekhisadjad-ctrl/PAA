@@ -1,0 +1,138 @@
+{"Time":"2026-11-19T15:10:44.320261667+01:00","Action":"start","Package":"productanalysisagent"}
+{"Time":"2026-11-19T15:10:44.337065396+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantConnectionMethodContract"}
+{"Time":"2026-11-19T15:10:44.337139748+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantConnectionMethodContract","Output":"=== RUN   TestAssistantConnectionMethodContract\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.362295754+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantConnectionMethodContract","Output":"--- PASS: TestAssistantConnectionMethodContract (0.03s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.362343186+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantConnectionMethodContract","Elapsed":0.03}
+{"Time":"2026-11-19T15:10:44.362356546+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantInstallerVerifiedAndRetryable"}
+{"Time":"2026-11-19T15:10:44.362358639+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantInstallerVerifiedAndRetryable","Output":"=== RUN   TestAssistantInstallerVerifiedAndRetryable\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.371670727+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantInstallerVerifiedAndRetryable","Output":"--- PASS: TestAssistantInstallerVerifiedAndRetryable (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.371718018+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantInstallerVerifiedAndRetryable","Elapsed":0.01}
+{"Time":"2026-11-19T15:10:44.371773682+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantPluginCatalogAndAuthentication"}
+{"Time":"2026-11-19T15:10:44.371776456+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginCatalogAndAuthentication","Output":"=== RUN   TestAssistantPluginCatalogAndAuthentication\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.411918909+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginCatalogAndAuthentication","Output":"--- PASS: TestAssistantPluginCatalogAndAuthentication (0.04s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.41196585+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantPluginCatalogAndAuthentication","Elapsed":0.04}
+{"Time":"2026-11-19T15:10:44.412107814+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAuthPresentationAndRecoveryEndpoints"}
+{"Time":"2026-11-19T15:10:44.41211842+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAuthPresentationAndRecoveryEndpoints","Output":"=== RUN   TestAuthPresentationAndRecoveryEndpoints\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.419130012+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAuthPresentationAndRecoveryEndpoints","Output":"--- PASS: TestAuthPresentationAndRecoveryEndpoints (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.419151815+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAuthPresentationAndRecoveryEndpoints","Elapsed":0.01}
+{"Time":"2026-11-19T15:10:44.419189582+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantBrowserHTTPFlow"}
+{"Time":"2026-11-19T15:10:44.419192596+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantBrowserHTTPFlow","Output":"=== RUN   TestAssistantBrowserHTTPFlow\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.419255261+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantBrowserHTTPFlow","Output":"    assistant_connection_test.go:205: browser driver opt-in\n"}
+{"Time":"2026-11-19T15:10:44.419259317+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantBrowserHTTPFlow","Output":"--- SKIP: TestAssistantBrowserHTTPFlow (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.419276883+01:00","Action":"skip","Package":"productanalysisagent","Test":"TestAssistantBrowserHTTPFlow","Elapsed":0}
+{"Time":"2026-11-19T15:10:44.419298656+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantPluginChangesRefreshThread"}
+{"Time":"2026-11-19T15:10:44.419300499+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginChangesRefreshThread","Output":"=== RUN   TestAssistantPluginChangesRefreshThread\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.421477648+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginChangesRefreshThread","Output":"--- PASS: TestAssistantPluginChangesRefreshThread (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.421489657+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantPluginChangesRefreshThread","Elapsed":0}
+{"Time":"2026-11-19T15:10:44.421495265+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantPluginConfigurationExcludesConcurrentTurns"}
+{"Time":"2026-11-19T15:10:44.421496918+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginConfigurationExcludesConcurrentTurns","Output":"=== RUN   TestAssistantPluginConfigurationExcludesConcurrentTurns\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.44691601+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPluginConfigurationExcludesConcurrentTurns","Output":"--- PASS: TestAssistantPluginConfigurationExcludesConcurrentTurns (0.03s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.446966386+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantPluginConfigurationExcludesConcurrentTurns","Elapsed":0.03}
+{"Time":"2026-11-19T15:10:44.446980087+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantOAuthCompletionOutsideConversation"}
+{"Time":"2026-11-19T15:10:44.446983922+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantOAuthCompletionOutsideConversation","Output":"=== RUN   TestAssistantOAuthCompletionOutsideConversation\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.447085756+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantOAuthCompletionOutsideConversation","Output":"--- PASS: TestAssistantOAuthCompletionOutsideConversation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.447094599+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantOAuthCompletionOutsideConversation","Elapsed":0}
+{"Time":"2026-11-19T15:10:44.447116122+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantIsolationPersistenceAndQueryBudget"}
+{"Time":"2026-11-19T15:10:44.447120007+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantIsolationPersistenceAndQueryBudget","Output":"=== RUN   TestAssistantIsolationPersistenceAndQueryBudget\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.454783743+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantIsolationPersistenceAndQueryBudget","Output":"--- PASS: TestAssistantIsolationPersistenceAndQueryBudget (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.454806757+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantIsolationPersistenceAndQueryBudget","Elapsed":0.01}
+{"Time":"2026-11-19T15:10:44.454813027+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts"}
+{"Time":"2026-11-19T15:10:44.45481528+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Output":"=== RUN   TestAssistantEditConflictAndArtifacts\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.477541116+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Output":"--- PASS: TestAssistantEditConflictAndArtifacts (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.477581126+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantEditConflictAndArtifacts","Elapsed":0.02}
+{"Time":"2026-11-19T15:10:44.477591872+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantUnrelatedRequests"}
+{"Time":"2026-11-19T15:10:44.477704371+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantUnrelatedRequests","Output":"=== RUN   TestAssistantUnrelatedRequests\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.498947814+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantUnrelatedRequests","Output":"--- PASS: TestAssistantUnrelatedRequests (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.498995505+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantUnrelatedRequests","Elapsed":0.02}
+{"Time":"2026-11-19T15:10:44.499036818+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake"}
+{"Time":"2026-11-19T15:10:44.49905828+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"=== RUN   TestAssistantRealRuntimeHandshake\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.499101655+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"    assistant_test.go:157: set PAA_TEST_CODEX for real runtime checks\n"}
+{"Time":"2026-11-19T15:10:44.499118661+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"--- SKIP: TestAssistantRealRuntimeHandshake (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.499139192+01:00","Action":"skip","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Elapsed":0}
+{"Time":"2026-11-19T15:10:44.499147434+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantTurnToolsPersistenceAndIdempotency"}
+{"Time":"2026-11-19T15:10:44.499150489+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantTurnToolsPersistenceAndIdempotency","Output":"=== RUN   TestAssistantTurnToolsPersistenceAndIdempotency\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.541574098+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantTurnToolsPersistenceAndIdempotency","Output":"--- PASS: TestAssistantTurnToolsPersistenceAndIdempotency (0.04s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.541892507+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantTurnToolsPersistenceAndIdempotency","Elapsed":0.04}
+{"Time":"2026-11-19T15:10:44.541911095+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantSQLExecutionBudgetAndBackup"}
+{"Time":"2026-11-19T15:10:44.541915642+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantSQLExecutionBudgetAndBackup","Output":"=== RUN   TestAssistantSQLExecutionBudgetAndBackup\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.56887842+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantSQLExecutionBudgetAndBackup","Output":"--- PASS: TestAssistantSQLExecutionBudgetAndBackup (0.03s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.568919753+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantSQLExecutionBudgetAndBackup","Elapsed":0.03}
+{"Time":"2026-11-19T15:10:44.568929557+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP"}
+{"Time":"2026-11-19T15:10:44.568932171+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Output":"=== RUN   TestAssistantPersistedProposalHTTP\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.591647922+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Output":"--- PASS: TestAssistantPersistedProposalHTTP (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:44.591711357+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantPersistedProposalHTTP","Elapsed":0.02}
+{"Time":"2026-11-19T15:10:44.597890105+01:00","Action":"run","Package":"productanalysisagent","Test":"TestPasswordResetCodeLifecycle"}
+{"Time":"2026-11-19T15:10:44.597928352+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetCodeLifecycle","Output":"=== RUN   TestPasswordResetCodeLifecycle\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.884960631+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetCodeLifecycle","Output":"--- PASS: TestPasswordResetCodeLifecycle (1.29s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.885006039+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestPasswordResetCodeLifecycle","Elapsed":1.29}
+{"Time":"2026-11-19T15:10:45.885016164+01:00","Action":"run","Package":"productanalysisagent","Test":"TestPasswordResetSMTPAndConfiguration"}
+{"Time":"2026-11-19T15:10:45.885019159+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetSMTPAndConfiguration","Output":"=== RUN   TestPasswordResetSMTPAndConfiguration\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.896303689+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetSMTPAndConfiguration","Output":"--- PASS: TestPasswordResetSMTPAndConfiguration (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.896337139+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestPasswordResetSMTPAndConfiguration","Elapsed":0.01}
+{"Time":"2026-11-19T15:10:45.896416238+01:00","Action":"run","Package":"productanalysisagent","Test":"TestPasswordResetSMTPWireDelivery"}
+{"Time":"2026-11-19T15:10:45.896421066+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetSMTPWireDelivery","Output":"=== RUN   TestPasswordResetSMTPWireDelivery\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.897024044+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetSMTPWireDelivery","Output":"--- PASS: TestPasswordResetSMTPWireDelivery (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:45.897033428+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestPasswordResetSMTPWireDelivery","Elapsed":0}
+{"Time":"2026-11-19T15:10:45.897128141+01:00","Action":"run","Package":"productanalysisagent","Test":"TestPasswordResetAttemptBudgetAndMailFailure"}
+{"Time":"2026-11-19T15:10:45.897130524+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetAttemptBudgetAndMailFailure","Output":"=== RUN   TestPasswordResetAttemptBudgetAndMailFailure\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.0739375+01:00","Action":"output","Package":"productanalysisagent","Test":"TestPasswordResetAttemptBudgetAndMailFailure","Output":"--- PASS: TestPasswordResetAttemptBudgetAndMailFailure (0.17s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.074303751+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestPasswordResetAttemptBudgetAndMailFailure","Elapsed":0.17}
+{"Time":"2026-11-19T15:10:46.081154071+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision"}
+{"Time":"2026-11-19T15:10:46.0814655+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Output":"=== RUN   TestSDDChatPublishesMatchingRevision\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.130926331+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Output":"--- PASS: TestSDDChatPublishesMatchingRevision (0.05s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.13101916+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDChatPublishesMatchingRevision","Elapsed":0.05}
+{"Time":"2026-11-19T15:10:46.131288416+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview"}
+{"Time":"2026-11-19T15:10:46.131296368+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Output":"=== RUN   TestSDDRefreshesCurrentDirectoryAndReview\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.20380625+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Output":"--- PASS: TestSDDRefreshesCurrentDirectoryAndReview (0.07s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.203860191+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDRefreshesCurrentDirectoryAndReview","Elapsed":0.07}
+{"Time":"2026-11-19T15:10:46.204159011+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity"}
+{"Time":"2026-11-19T15:10:46.204164419+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Output":"=== RUN   TestSDDBundleExactIntegrity\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.814352387+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Output":"--- PASS: TestSDDBundleExactIntegrity (0.61s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:46.814398797+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDBundleExactIntegrity","Elapsed":0.61}
+{"Time":"2026-11-19T15:10:46.814443675+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit"}
+{"Time":"2026-11-19T15:10:46.81444718+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Output":"=== RUN   TestSDDStudioRefreshAfterEdit\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:49.255494753+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Output":"--- PASS: TestSDDStudioRefreshAfterEdit (2.44s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:49.255642376+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDStudioRefreshAfterEdit","Elapsed":2.44}
+{"Time":"2026-11-19T15:10:49.255648795+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious"}
+{"Time":"2026-11-19T15:10:49.25565203+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Output":"=== RUN   TestSDDAtomicFailurePreservesPrevious\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:49.906160282+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Output":"--- PASS: TestSDDAtomicFailurePreservesPrevious (0.65s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:49.906225591+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDAtomicFailurePreservesPrevious","Elapsed":0.65}
+{"Time":"2026-11-19T15:10:49.906330479+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady"}
+{"Time":"2026-11-19T15:10:49.906334435+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Output":"=== RUN   TestSDDMissingAcceptanceNeverReady\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.716203636+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Output":"--- PASS: TestSDDMissingAcceptanceNeverReady (0.81s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.716548466+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDMissingAcceptanceNeverReady","Elapsed":0.81}
+{"Time":"2026-11-19T15:10:50.716555847+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated"}
+{"Time":"2026-11-19T15:10:50.71655809+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Output":"=== RUN   TestSDDPublicContractsRejectUnauthenticated\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.793143092+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Output":"--- PASS: TestSDDPublicContractsRejectUnauthenticated (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.793193698+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDPublicContractsRejectUnauthenticated","Elapsed":0.08}
+{"Time":"2026-11-19T15:10:50.793239948+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision"}
+{"Time":"2026-11-19T15:10:50.793253228+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Output":"=== RUN   TestSDDClonePreservesContractNumberPrecision\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.793620891+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Output":"--- PASS: TestSDDClonePreservesContractNumberPrecision (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:50.793625018+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDClonePreservesContractNumberPrecision","Elapsed":0}
+{"Time":"2026-11-19T15:10:50.793790457+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased"}
+{"Time":"2026-11-19T15:10:50.793794613+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Output":"=== RUN   TestSDDFeatureIsEvidenceBased\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:51.438285516+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Output":"--- PASS: TestSDDFeatureIsEvidenceBased (0.64s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:51.438339617+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDFeatureIsEvidenceBased","Elapsed":0.64}
+{"Time":"2026-11-19T15:10:51.438349292+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported"}
+{"Time":"2026-11-19T15:10:51.438352196+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Output":"=== RUN   TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:52.105406083+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Output":"--- PASS: TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported (0.67s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:52.105459483+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDReviewBlocksConvergenceAndLegacyDataIsNotExported","Elapsed":0.67}
+{"Time":"2026-11-19T15:10:52.105670581+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady"}
+{"Time":"2026-11-19T15:10:52.105673576+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Output":"=== RUN   TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:52.947227966+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Output":"--- PASS: TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady (0.84s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:52.947590232+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady","Elapsed":0.84}
+{"Time":"2026-11-19T15:10:52.947603812+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints"}
+{"Time":"2026-11-19T15:10:52.947606517+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Output":"=== RUN   TestSDDArchiveAtomicAndProtectedEndpoints\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.043960314+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Output":"--- PASS: TestSDDArchiveAtomicAndProtectedEndpoints (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.044016328+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDArchiveAtomicAndProtectedEndpoints","Elapsed":0.1}
+{"Time":"2026-11-19T15:10:53.044025532+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage"}
+{"Time":"2026-11-19T15:10:53.044040374+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Output":"=== RUN   TestSDDDevStudioJobDeliversPackage\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.798051355+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Output":"--- PASS: TestSDDDevStudioJobDeliversPackage (0.75s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.798101461+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDDevStudioJobDeliversPackage","Elapsed":0.75}
+{"Time":"2026-11-19T15:10:53.798189514+01:00","Action":"run","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles"}
+{"Time":"2026-11-19T15:10:53.79819355+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Output":"=== RUN   TestSDDRejectsTraversalAndInvalidFiles\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.798635005+01:00","Action":"output","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Output":"--- PASS: TestSDDRejectsTraversalAndInvalidFiles (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:53.798645581+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestSDDRejectsTraversalAndInvalidFiles","Elapsed":0}
+{"Time":"2026-11-19T15:10:53.807508257+01:00","Action":"output","Package":"productanalysisagent","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-11-19T15:10:54.824022881+01:00","Action":"output","Package":"productanalysisagent","Output":"ok  \tproductanalysisagent\t10.502s\n"}
+{"Time":"2026-11-19T15:10:54.825710152+01:00","Action":"pass","Package":"productanalysisagent","Elapsed":10.505}

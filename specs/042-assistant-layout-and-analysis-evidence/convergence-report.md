@@ -1,0 +1,1 @@
+Chromium exercised RTL and LTR assistant docking, stable status badges, mixed legacy stage labels, both automatic export themes, and multiple selected images in both editions. Go fixtures verify independent deletion, duplicate handling, atomic rejection and preservation of active images during repair. Native Windows VDI execution remains pending.

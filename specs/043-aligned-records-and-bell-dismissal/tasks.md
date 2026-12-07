@@ -1,0 +1,3 @@
+- [x] T001 Format the shared clock with the UI locale (FR-001).
+- [x] T002 Align lists and table cells in RTL and LTR (FR-002).
+- [x] T003 Persist a category watermark per user, workspace and visible team (FR-003).

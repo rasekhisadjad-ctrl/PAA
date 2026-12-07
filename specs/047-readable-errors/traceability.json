@@ -1,0 +1,29 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/localization_errors.go",
+        "source/analysis_controls_v175.go",
+        "source/ai.go",
+        "source/server.go"
+      ],
+      "tests": [
+        "TestPublicFailureClassification"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/messages.js",
+        "source/web/app.js",
+        "source/web/export_identity.js"
+      ],
+      "tests": [
+        "TestReadableErrorPresentation"
+      ]
+    }
+  ]
+}

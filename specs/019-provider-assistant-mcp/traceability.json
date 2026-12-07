@@ -1,0 +1,48 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestProviderAssistantTransport"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_chat.go",
+        "source/assistant_attachment.go"
+      ],
+      "tests": [
+        "TestProviderAssistantTransport"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/assistant_mcp.go",
+        "source/assistant_tools.go"
+      ],
+      "tests": [
+        "TestAssistantMCPWorkspace"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/assistant.js",
+        "source/web/assistant.css",
+        "source/tests/assistant-provider-chat.test.cjs"
+      ],
+      "tests": [
+        "TestAssistantProviderUI"
+      ]
+    }
+  ]
+}

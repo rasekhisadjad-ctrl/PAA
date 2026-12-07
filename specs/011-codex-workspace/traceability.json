@@ -1,0 +1,115 @@
+{
+  "mode": "retrospective audit, original chronology preserved",
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestAssistantUnrelatedRequests"
+      ],
+      "evidenceScope": "UI keyboard/desktop/mobile must be additionally checked in browser; backend test only verifies unrelated routes"
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_store.go"
+      ],
+      "tests": [
+        "TestAssistantIsolationPersistenceAndQueryBudget"
+      ],
+      "evidenceScope": "local persistence/isolation"
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/assistant_runtime.go"
+      ],
+      "tests": [
+        "TestAssistantTurnToolsPersistenceAndIdempotency"
+      ],
+      "evidenceScope": "controlled subprocess; live identity remains pending"
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestAssistantTurnToolsPersistenceAndIdempotency"
+      ],
+      "evidenceScope": "controlled catalog/turn; account-specific availability is runtime authority"
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/assistant_tools.go"
+      ],
+      "tests": [
+        "TestAssistantEditConflictAndArtifacts"
+      ],
+      "evidenceScope": "local guarded edit; SDD synchronization covered in feature 012"
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/database_console_v180.go"
+      ],
+      "tests": [
+        "TestAssistantSQLExecutionBudgetAndBackup"
+      ],
+      "evidenceScope": "local SQLite budget and authorization"
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T007",
+      "code": [
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestAssistantUnrelatedRequests"
+      ],
+      "evidenceScope": "server route isolation; no universal zero-latency promise"
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T008",
+      "code": [
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestAssistantTurnToolsPersistenceAndIdempotency"
+      ],
+      "evidenceScope": "protocol transport only; live external account acceptance PENDING"
+    },
+    {
+      "requirement": "FR-009",
+      "task": "T009",
+      "code": [
+        "source/assistant_runtime.go"
+      ],
+      "tests": [
+        "TestAssistantTurnToolsPersistenceAndIdempotency"
+      ],
+      "evidenceScope": "mock turn/event dispatch only; native sandbox PENDING"
+    },
+    {
+      "requirement": "FR-010",
+      "task": "T010",
+      "code": [
+        "source/assistant_store.go"
+      ],
+      "tests": [
+        "TestAssistantPersistedProposalHTTP"
+      ],
+      "evidenceScope": "paired with TestAssistantSQLExecutionBudgetAndBackup"
+    }
+  ]
+}

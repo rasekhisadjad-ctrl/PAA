@@ -1,0 +1,47 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/messages.js",
+        "source/web/app.js",
+        "source/web/studio_next.js",
+        "source/web/database_ui_v180.js",
+        "source/web/swagger_monitor.js",
+        "source/web/analysis_experience.js",
+        "source/web/ux_quality.js"
+      ],
+      "tests": [
+        "TestEnglishInterfaceAndAssistantTour"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/assistant.js",
+        "source/web/assistant.css",
+        "source/tests/assistant-provider-chat.test.cjs"
+      ],
+      "tests": [
+        "TestEnglishInterfaceAndAssistantTour",
+        "TestAssistantProviderUI"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/assistant_chat.go",
+        "source/assistant_workflow.go",
+        "source/assistant_facts.go",
+        "source/assistant_runtime.go"
+      ],
+      "tests": [
+        "TestEnglishInterfaceAndAssistantTour",
+        "TestProviderAssistantTransport"
+      ]
+    }
+  ]
+}

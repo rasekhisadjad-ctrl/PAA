@@ -1,0 +1,9 @@
+{"Time":"2026-11-19T08:29:19.088861754+01:00","Action":"start","Package":"productanalysisagent"}
+{"Time":"2026-11-19T08:29:19.104262244+01:00","Action":"run","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake"}
+{"Time":"2026-11-19T08:29:19.10430609+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"=== RUN   TestAssistantRealRuntimeHandshake\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:29:19.402588059+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"    assistant_test.go:185: Thread creation could not be verified: host blocks sandbox networking\n"}
+{"Time":"2026-11-19T08:29:19.404307341+01:00","Action":"output","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Output":"--- PASS: TestAssistantRealRuntimeHandshake (0.30s)\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:29:19.404330546+01:00","Action":"pass","Package":"productanalysisagent","Test":"TestAssistantRealRuntimeHandshake","Elapsed":0.3}
+{"Time":"2026-11-19T08:29:19.404399131+01:00","Action":"output","Package":"productanalysisagent","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-11-19T08:29:19.405379004+01:00","Action":"output","Package":"productanalysisagent","Output":"ok  \tproductanalysisagent\t0.316s\n"}
+{"Time":"2026-11-19T08:29:19.405453752+01:00","Action":"pass","Package":"productanalysisagent","Elapsed":0.317}

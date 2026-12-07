@@ -1,0 +1,246 @@
+=== RUN   TestEnterpriseHeadersModelsAndUsage
+--- PASS: TestEnterpriseHeadersModelsAndUsage (0.00s)
+=== RUN   TestEnterpriseUserIsolationAndFailedCredentialsDoNotReplace
+--- PASS: TestEnterpriseUserIsolationAndFailedCredentialsDoNotReplace (0.00s)
+=== RUN   TestEnterpriseBadInputsAndDocumentedModelList
+--- PASS: TestEnterpriseBadInputsAndDocumentedModelList (0.00s)
+=== RUN   TestEnterpriseAnalysisUsesIndividualCredentials
+--- PASS: TestEnterpriseAnalysisUsesIndividualCredentials (0.00s)
+=== RUN   TestEnterpriseUIAndHealthServed
+--- PASS: TestEnterpriseUIAndHealthServed (0.01s)
+=== RUN   TestV170DevModelGeneratesControlledPatchAndUsage
+--- PASS: TestV170DevModelGeneratesControlledPatchAndUsage (0.09s)
+=== RUN   TestV170DevRequiresOwnerVerifiedModel
+--- PASS: TestV170DevRequiresOwnerVerifiedModel (0.08s)
+=== RUN   TestV170StreamAndReadOnlyTools
+--- PASS: TestV170StreamAndReadOnlyTools (0.00s)
+=== RUN   TestV170ExternalReviewUserConsentAndScopedReports
+--- PASS: TestV170ExternalReviewUserConsentAndScopedReports (0.08s)
+=== RUN   TestV170EndpointAllowlist
+--- PASS: TestV170EndpointAllowlist (0.00s)
+=== RUN   TestOriginalV1ScryptLoginMigrates
+--- PASS: TestOriginalV1ScryptLoginMigrates (0.14s)
+=== RUN   TestLocalRecoveryKeepsData
+--- PASS: TestLocalRecoveryKeepsData (0.14s)
+=== RUN   TestJSONCollectionsNeverNull
+--- PASS: TestJSONCollectionsNeverNull (0.00s)
+=== RUN   TestLegacySwaggerRepair
+--- PASS: TestLegacySwaggerRepair (0.00s)
+=== RUN   TestModelCatalogChatGPTShape
+--- PASS: TestModelCatalogChatGPTShape (0.00s)
+=== RUN   TestModelCatalogAPIKeyShape
+--- PASS: TestModelCatalogAPIKeyShape (0.00s)
+=== RUN   TestAPIDocPlainRecovery
+--- PASS: TestAPIDocPlainRecovery (0.00s)
+=== RUN   TestAPIDocRejectsOLE
+--- PASS: TestAPIDocRejectsOLE (0.00s)
+=== RUN   TestReadableDOCXWithoutEndpointAccepted156
+--- PASS: TestReadableDOCXWithoutEndpointAccepted156 (0.00s)
+=== RUN   TestChatGPTModelCatalogVisibility156
+--- PASS: TestChatGPTModelCatalogVisibility156 (0.00s)
+=== RUN   TestConfluenceReferenceTemplateColumnsAndOrder
+--- PASS: TestConfluenceReferenceTemplateColumnsAndOrder (0.00s)
+=== RUN   TestConfluenceUnknownUIEvidenceCannotOverride
+--- PASS: TestConfluenceUnknownUIEvidenceCannotOverride (0.00s)
+=== RUN   TestConfluenceSourceDOCXSample
+    confluence_v161_test.go:53: sample rendering is opt-in
+--- SKIP: TestConfluenceSourceDOCXSample (0.00s)
+=== RUN   TestDashboardLinkedDestinationsRespectTeamAccess
+--- PASS: TestDashboardLinkedDestinationsRespectTeamAccess (0.00s)
+=== RUN   TestStudioBaselineAndIsolation
+--- PASS: TestStudioBaselineAndIsolation (0.01s)
+=== RUN   TestStudioRuleDiff
+--- PASS: TestStudioRuleDiff (0.00s)
+=== RUN   TestStudioContractZIP
+--- PASS: TestStudioContractZIP (0.00s)
+=== RUN   TestStudioPilotContractAndCode
+--- PASS: TestStudioPilotContractAndCode (0.00s)
+=== RUN   TestStudioGenerationFollowsApproval
+--- PASS: TestStudioGenerationFollowsApproval (0.00s)
+=== RUN   TestStudioNoImplicitStateSchemaChange
+--- PASS: TestStudioNoImplicitStateSchemaChange (0.00s)
+=== RUN   TestStudioApprovedAnalysisCandidateGate
+--- PASS: TestStudioApprovedAnalysisCandidateGate (0.00s)
+=== RUN   TestEmptyTablesRemainHeadingsOnly
+--- PASS: TestEmptyTablesRemainHeadingsOnly (0.00s)
+=== RUN   TestPopulatedRowsStillRender
+--- PASS: TestPopulatedRowsStillRender (0.00s)
+=== RUN   TestDiscoveryOnlyDocumentedEndpoints
+--- PASS: TestDiscoveryOnlyDocumentedEndpoints (0.00s)
+=== RUN   TestFullPipelineOnActualSourceWithMockAI
+--- PASS: TestFullPipelineOnActualSourceWithMockAI (0.70s)
+=== RUN   TestIncompleteAIReasonOutputCapRetriesOnceWithMoreTokens
+--- PASS: TestIncompleteAIReasonOutputCapRetriesOnceWithMoreTokens (0.00s)
+=== RUN   TestIncompleteAIOutputCapStopsAfterSingleExpandedRetry
+--- PASS: TestIncompleteAIOutputCapStopsAfterSingleExpandedRetry (0.00s)
+=== RUN   TestIncompleteAIContentFilterNoRetry
+--- PASS: TestIncompleteAIContentFilterNoRetry (0.00s)
+=== RUN   TestEPFSProtectedDocIsRejected
+--- PASS: TestEPFSProtectedDocIsRejected (0.00s)
+=== RUN   TestBinaryDoesNotPassAsPlaintext
+--- PASS: TestBinaryDoesNotPassAsPlaintext (0.00s)
+=== RUN   TestSwaggerJSONByContentEvenIfExtensionUnknown
+--- PASS: TestSwaggerJSONByContentEvenIfExtensionUnknown (0.00s)
+=== RUN   TestSwaggerYAMLParsing
+--- PASS: TestSwaggerYAMLParsing (0.00s)
+=== RUN   TestWordXMLExtraction
+--- PASS: TestWordXMLExtraction (0.00s)
+=== RUN   TestHTTPMethodNeverSelectedByFirstMatch
+--- PASS: TestHTTPMethodNeverSelectedByFirstMatch (0.00s)
+=== RUN   TestUserSwaggerPDF
+--- PASS: TestUserSwaggerPDF (0.39s)
+=== RUN   Test1513SwaggerImpactOnlyOnActualRelatedOperations
+--- PASS: Test1513SwaggerImpactOnlyOnActualRelatedOperations (0.00s)
+=== RUN   Test1513UsageDoesNotGuessTokens
+--- PASS: Test1513UsageDoesNotGuessTokens (0.00s)
+=== RUN   Test1513StageHistoryAndPersistenceBackwardCompatible
+--- PASS: Test1513StageHistoryAndPersistenceBackwardCompatible (0.00s)
+=== RUN   Test1513UIHasNewTabsAndWithoutInternalVersionLeaks
+--- PASS: Test1513UIHasNewTabsAndWithoutInternalVersionLeaks (0.00s)
+=== RUN   Test1513VersionImpactAgainstStoredRun
+--- PASS: Test1513VersionImpactAgainstStoredRun (0.00s)
+=== RUN   Test1513MeasuredUsageFromMockProvider
+--- PASS: Test1513MeasuredUsageFromMockProvider (0.00s)
+=== RUN   TestEndToEndSampleAnalysisAndExports
+    integration_v15_test.go:13: sample paths not configured
+--- SKIP: TestEndToEndSampleAnalysisAndExports (0.00s)
+=== RUN   TestRepairLegacyCurrentSwaggerAndSource
+--- PASS: TestRepairLegacyCurrentSwaggerAndSource (0.00s)
+=== RUN   TestRepairAIDefault
+--- PASS: TestRepairAIDefault (0.00s)
+=== RUN   TestSwaggerPDFSample
+    parser_test.go:12: optional fixture not bundled
+--- SKIP: TestSwaggerPDFSample (0.00s)
+=== RUN   TestDocxSample
+    parser_test.go:26: optional fixture not bundled
+--- SKIP: TestDocxSample (0.00s)
+=== RUN   TestQualityNestedJSONExamples
+--- PASS: TestQualityNestedJSONExamples (0.00s)
+=== RUN   TestStandaloneHTMLEmbedsSourceScreenshot
+--- PASS: TestStandaloneHTMLEmbedsSourceScreenshot (0.20s)
+=== RUN   TestQualityVisualQA
+    quality_visual_qa_test.go:12: visual QA output optional
+--- SKIP: TestQualityVisualQA (0.00s)
+=== RUN   TestResponsesListInputProtocolRegression
+--- PASS: TestResponsesListInputProtocolRegression (0.00s)
+=== RUN   TestNonRetryable400IsNotRetried
+--- PASS: TestNonRetryable400IsNotRetried (0.00s)
+=== RUN   TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline
+REGRESSION: 10 services, 12 scenarios, 5 rules, 25 mappings, 2 deps, 317 fields, 23 grouped conflicts
+--- PASS: TestOriginalBankDocumentIsFullyReadAndScenariosPersistOffline (0.24s)
+=== RUN   Test169SourcePreviewAndSelectedEndpoint
+--- PASS: Test169SourcePreviewAndSelectedEndpoint (0.23s)
+=== RUN   Test169RequestIDPathReconciledAndResponseHeaderExcluded
+--- PASS: Test169RequestIDPathReconciledAndResponseHeaderExcluded (0.00s)
+=== RUN   Test169OperationUsageTracksProviderRecords
+--- PASS: Test169OperationUsageTracksProviderRecords (0.00s)
+=== RUN   Test169NavigationAndUXRegression
+--- PASS: Test169NavigationAndUXRegression (0.00s)
+=== RUN   TestOpenAPIResponseExampleOnlyIsEvidenceNotSchema
+--- PASS: TestOpenAPIResponseExampleOnlyIsEvidenceNotSchema (0.00s)
+=== RUN   TestSwaggerSchemaHasPriorityOverExample
+--- PASS: TestSwaggerSchemaHasPriorityOverExample (0.00s)
+=== RUN   TestBoundedSemanticPreservesScenariosAndDoesNotSendHugeSwagger
+--- PASS: TestBoundedSemanticPreservesScenariosAndDoesNotSendHugeSwagger (0.01s)
+=== RUN   TestTimeoutDoesNotDiscardPreviousAnalysis
+--- PASS: TestTimeoutDoesNotDiscardPreviousAnalysis (0.00s)
+=== RUN   TestStreamingTimeoutTranslatedAndNoPartialSuccess
+--- PASS: TestStreamingTimeoutTranslatedAndNoPartialSuccess (0.00s)
+=== RUN   TestAICannotOverwriteSwaggerContract
+--- PASS: TestAICannotOverwriteSwaggerContract (0.00s)
+=== RUN   TestUserProvidedSourceSignatures
+--- PASS: TestUserProvidedSourceSignatures (0.06s)
+=== RUN   TestExplicitDocumentRulesRecoverWithoutAI
+--- PASS: TestExplicitDocumentRulesRecoverWithoutAI (0.00s)
+=== RUN   TestLegacyAccountResetFlow
+--- PASS: TestLegacyAccountResetFlow (0.18s)
+=== RUN   TestAnalysisRequiresAIProvider
+--- PASS: TestAnalysisRequiresAIProvider (0.10s)
+=== RUN   Test165SourceHeadingAndOperationIdentity
+--- PASS: Test165SourceHeadingAndOperationIdentity (0.00s)
+=== RUN   Test165OriginalFacilityManagementDocument
+--- PASS: Test165OriginalFacilityManagementDocument (0.29s)
+=== RUN   Test165NeverCrossPollinateFieldsWhenSwaggerMethodDiffers
+--- PASS: Test165NeverCrossPollinateFieldsWhenSwaggerMethodDiffers (0.00s)
+=== RUN   Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount
+--- PASS: Test165PreviousFacilitySourceVersionIsNotForcedToCurrentCount (0.14s)
+=== RUN   Test165DuplicateSourceTableWithConflictingContractIsReviewable
+--- PASS: Test165DuplicateSourceTableWithConflictingContractIsReviewable (0.00s)
+=== RUN   TestDSV2OptionalVisualFixture
+    studio_fixture_out_test.go:13: visual fixture not requested
+--- SKIP: TestDSV2OptionalVisualFixture (0.00s)
+=== RUN   TestDSV2SettingsAndIsolation
+--- PASS: TestDSV2SettingsAndIsolation (0.09s)
+=== RUN   TestDSV2AllMethodsGenerationPostmanAndMarkdown
+--- PASS: TestDSV2AllMethodsGenerationPostmanAndMarkdown (0.08s)
+=== RUN   TestDSV2ReviewConsentAndEdit
+--- PASS: TestDSV2ReviewConsentAndEdit (0.13s)
+=== RUN   TestDSV2PreventUnsafeResourceZip
+--- PASS: TestDSV2PreventUnsafeResourceZip (0.00s)
+=== RUN   TestDSBusinessBFFContractExplicitAndCorrect
+--- PASS: TestDSBusinessBFFContractExplicitAndCorrect (0.07s)
+=== RUN   TestDSBFFValidationRejectsUnknownFrontendContracts
+--- PASS: TestDSBFFValidationRejectsUnknownFrontendContracts (0.00s)
+=== RUN   TestDSBFFMappingsAreScopedPerBusiness
+--- PASS: TestDSBFFMappingsAreScopedPerBusiness (0.09s)
+=== RUN   TestSwaggerImportSanitizesBrowserTrailer
+--- PASS: TestSwaggerImportSanitizesBrowserTrailer (0.00s)
+=== RUN   TestSwaggerImportValidJSONUnchanged
+--- PASS: TestSwaggerImportValidJSONUnchanged (0.00s)
+=== RUN   TestSwaggerImportRejectsTruncatedAndConcatenated
+--- PASS: TestSwaggerImportRejectsTruncatedAndConcatenated (0.00s)
+=== RUN   TestSwaggerImportRejectsNonOpenAPI
+--- PASS: TestSwaggerImportRejectsNonOpenAPI (0.00s)
+=== RUN   TestSwaggerImportRealCMSFixture
+--- PASS: TestSwaggerImportRealCMSFixture (0.09s)
+=== RUN   TestSwaggerImportWrongFileExtensionsAndSameContent
+=== RUN   TestSwaggerImportWrongFileExtensionsAndSameContent/txt
+=== RUN   TestSwaggerImportWrongFileExtensionsAndSameContent/json5
+=== RUN   TestSwaggerImportWrongFileExtensionsAndSameContent/YAML
+--- PASS: TestSwaggerImportWrongFileExtensionsAndSameContent (0.26s)
+    --- PASS: TestSwaggerImportWrongFileExtensionsAndSameContent/txt (0.09s)
+    --- PASS: TestSwaggerImportWrongFileExtensionsAndSameContent/json5 (0.08s)
+    --- PASS: TestSwaggerImportWrongFileExtensionsAndSameContent/YAML (0.09s)
+=== RUN   TestPersianOutputUsesConfiguredPersianFontFamily
+--- PASS: TestPersianOutputUsesConfiguredPersianFontFamily (0.00s)
+=== RUN   TestGlobalAnalysisMonitorAndDashboardNavigationV168
+--- PASS: TestGlobalAnalysisMonitorAndDashboardNavigationV168 (0.00s)
+=== RUN   TestV171PersianUserCreationAndSession
+--- PASS: TestV171PersianUserCreationAndSession (0.23s)
+=== RUN   TestV171ExistingUsersKeepAccountsAndCanReceivePersianName
+--- PASS: TestV171ExistingUsersKeepAccountsAndCanReceivePersianName (0.08s)
+=== RUN   TestQualitySourceTablesAndExports
+--- PASS: TestQualitySourceTablesAndExports (0.25s)
+=== RUN   TestAggregateApprovalCreatesParentLinks
+--- PASS: TestAggregateApprovalCreatesParentLinks (0.00s)
+=== RUN   TestPreflightEPFSAndGenuineDOCX
+--- PASS: TestPreflightEPFSAndGenuineDOCX (0.00s)
+=== RUN   TestStructuredPersianValidationAndEscaping
+--- PASS: TestStructuredPersianValidationAndEscaping (0.00s)
+=== RUN   TestV1512CompatibleProviderDoesNotAlterOpenAIRoute
+--- PASS: TestV1512CompatibleProviderDoesNotAlterOpenAIRoute (0.00s)
+=== RUN   TestV1512PerServiceImagesOnly
+--- PASS: TestV1512PerServiceImagesOnly (0.00s)
+=== RUN   TestV1512FieldControlsDontShowUnknown
+--- PASS: TestV1512FieldControlsDontShowUnknown (0.00s)
+=== RUN   TestV1512ArchiveKeepsStoredDocuments
+--- PASS: TestV1512ArchiveKeepsStoredDocuments (0.00s)
+=== RUN   TestV1512GenerateDocumentVisualFixture
+    ux_stable_v1512_test.go:117: visual QA optional output
+--- SKIP: TestV1512GenerateDocumentVisualFixture (0.00s)
+=== RUN   TestV160MarkdownExports
+--- PASS: TestV160MarkdownExports (0.00s)
+=== RUN   TestV160CleanFieldRules
+--- PASS: TestV160CleanFieldRules (0.00s)
+=== RUN   TestV1611PersianAuthorAndFieldLabels
+--- PASS: TestV1611PersianAuthorAndFieldLabels (0.00s)
+=== RUN   TestV1611RealSourceImageOwnership
+    v1611_regression_test.go:81: service images 29 of 30 source images, maximum per service 4
+--- PASS: TestV1611RealSourceImageOwnership (0.33s)
+=== RUN   TestV1611UnassignedSingleServiceImagesNotImported
+--- PASS: TestV1611UnassignedSingleServiceImagesNotImported (0.00s)
+=== RUN   TestV1611VisualPreviewFixture
+    v1611_regression_test.go:95: visual fixture optional
+--- SKIP: TestV1611VisualPreviewFixture (0.00s)
+PASS
+ok  	productanalysisagent	4.825s

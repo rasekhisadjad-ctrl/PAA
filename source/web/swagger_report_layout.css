@@ -1,0 +1,86 @@
+/* Shared by the interactive Swagger report and the offline HTML export. */
+.paa-sw-readable {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  direction: rtl;
+}
+.paa-sw-readable th,
+.paa-sw-readable td {
+  padding: .7rem .65rem;
+  border-bottom: 1px solid var(--dotin-2b-45-5f,#2b455f);
+  line-height: 1.65;
+  font-size: .875rem;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+}
+.paa-sw-readable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--dotin-17-2e-49,#172e49);
+  color: var(--dotin-d4-e5-f6,#d4e5f6);
+  white-space: nowrap;
+  font-weight: 700;
+}
+.paa-sw-readable td[data-key="kindLabel"],
+.paa-sw-readable td[data-key="sideLabel"],
+.paa-sw-readable td[data-key="fieldTitleFa"],
+.paa-sw-readable td[data-key="compatibilityLabel"] {
+  min-inline-size: 7.5rem;
+}
+.paa-sw-readable td[data-key="previousLabel"],
+.paa-sw-readable td[data-key="currentLabel"] {
+  min-inline-size: 10rem;
+  white-space: pre-line;
+}
+.paa-sw-readable td[data-key="operation"],
+.paa-sw-readable td[data-key="fieldName"],
+.paa-sw-readable td[data-key="field"],
+.paa-sw-readable td > code,
+.paa-sw-readable td.code {
+  direction: ltr;
+  font-family: Consolas, monospace;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.paa-sw-readable td > code {
+  font-size: .82rem;
+}
+
+.paa-sw-readable td[data-key="previousLabel"],
+.paa-sw-readable td[data-key="currentLabel"] {
+  width: 18rem;
+  min-inline-size: 9rem;
+  max-inline-size: 23rem;
+  overflow-wrap: anywhere;
+}
+.paa-sw-value {text-align: start; white-space: normal; min-width: 0;}
+.paa-sw-value summary {cursor: pointer; font-weight: 600; width: fit-content; margin-inline: auto;}
+.paa-sw-value > div {
+  margin-block-start: .45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 17rem;
+  overflow: auto;
+  padding-inline: .5rem;
+}
+.paa-sw-report-scroll,
+.paa-sw-value > div {
+  scrollbar-color: var(--paa-scroll-thumb,var(--dotin-41-55-75,#415575)) var(--paa-scroll-track,var(--dotin-0a-16-28,#0a1628));
+}
+.paa-sw-readable td[data-key="operation"],
+.paa-sw-readable td[data-key="field"],
+.paa-sw-readable td[data-key="fieldName"],
+.paa-sw-readable td[data-key="operation"] code,
+.paa-sw-readable td[data-key="field"] code,
+.paa-sw-readable td[data-key="fieldName"] code {
+  max-inline-size: 23rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

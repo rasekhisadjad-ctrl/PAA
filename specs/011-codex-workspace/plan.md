@@ -1,0 +1,3 @@
+# Plan
+
+Use the existing Go HTTP server and embedded frontend without adding a framework runtime. Add a lazy per-user Codex app-server JSON-RPC bridge. Maintain conversations in an independent SQLite store so streaming activity does not rewrite the main analysis snapshot. Forward incremental events through authenticated polling with cursors and bounded buffers. Scope tools using the captured workspace and current permissions. Use explicit resource references as typed IDs. Route writes through application handlers where possible and guarded analysis revisions otherwise. Persist Codex configuration in a private user directory. Keep startup and closed-panel cost constant.

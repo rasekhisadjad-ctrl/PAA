@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PAA SDD manifest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "feature",
+    "phase",
+    "status",
+    "analysisId",
+    "generatedAt",
+    "filesSha256"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "feature": {
+      "type": "string"
+    },
+    "phase": {
+      "enum": [
+        "ANALYSIS",
+        "DEVELOPMENT"
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "analysisId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "filesSha256": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T005",
+      "code": [
+        "source/assistant_tools.go",
+        "source/server.go",
+        "source/ux_quality.go"
+      ],
+      "tests": [
+        "TestSDDChatPublishesMatchingRevision",
+        "TestAssistantEditConflictAndArtifacts",
+        "TestSDDAtomicFailurePreservesPrevious"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T006",
+      "code": [
+        "source/sdd_runtime_v110.go",
+        "source/sdd_revision_v110.go"
+      ],
+      "tests": [
+        "TestSDDRefreshesCurrentDirectoryAndReview"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T004",
+      "code": [
+        "source/sdd_revision_v110.go",
+        "source/sdd_runtime_v110.go"
+      ],
+      "tests": [
+        "TestSDDBundleExactIntegrity",
+        "TestSDDRejectsTraversalAndInvalidFiles",
+        "TestSDDAtomicFailurePreservesPrevious"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T006",
+      "code": [
+        "source/sdd_runtime_v110.go"
+      ],
+      "tests": [
+        "TestSDDArchiveAtomicAndProtectedEndpoints",
+        "TestSDDRefreshesCurrentDirectoryAndReview"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T004",
+      "code": [
+        "source/sdd_revision_v110.go"
+      ],
+      "tests": [
+        "TestSDDChatPublishesMatchingRevision",
+        "TestSDDFeatureIsEvidenceBased",
+        "TestSDDMissingAcceptanceNeverReady"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T007",
+      "code": [
+        "source/studio_next.go",
+        "source/sdd_revision_v110.go"
+      ],
+      "tests": [
+        "TestSDDStudioRefreshAfterEdit",
+        "TestSDDDevelopmentTracksFilesAndNeverClaimsProductionReady"
+      ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T009",
+      "code": [
+        "source/sdd_revision_v110.go",
+        "source/assistant_http.go"
+      ],
+      "tests": [
+        "TestAssistantUnrelatedRequests"
+      ]
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T008",
+      "code": [
+        "scripts/validate_sdd.py",
+        ".specify/scripts/bash/check-prerequisites.sh"
+      ],
+      "tests": [
+        "TestSDDBundleExactIntegrity"
+      ]
+    },
+    {
+      "requirement": "FR-009",
+      "task": "T009",
+      "code": [
+        "source/sdd_revision_v110.go"
+      ],
+      "tests": [
+        "TestSDDArchiveAtomicAndProtectedEndpoints"
+      ]
+    },
+    {
+      "requirement": "FR-010",
+      "task": "T008",
+      "code": [
+        "scripts/validate_sdd.py",
+        ".github/workflows/sdd-quality.yml"
+      ],
+      "tests": [
+        "TestSDDBundleExactIntegrity",
+        "TestSDDPublicContractsRejectUnauthenticated"
+      ]
+    }
+  ],
+  "evidence": "evidence/test-summary.json; trace paths and symbols validated by scripts/validate_sdd.py"
+}

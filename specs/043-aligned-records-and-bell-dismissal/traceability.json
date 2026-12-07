@@ -1,0 +1,43 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/processing-time.js",
+        "source/web/record_layout.css"
+      ],
+      "tests": [
+        "TestAlignedRecordPresentation"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/app.js",
+        "source/web/record_layout.css",
+        "source/web/analysis_floating.js",
+        "source/web/table_ux_v191.css",
+        "source/web/table_ux_v191.js"
+      ],
+      "tests": [
+        "TestAlignedRecordPresentation"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/swagger_bell.go",
+        "source/swagger_monitor_v178.go",
+        "source/types.go",
+        "source/web/swagger_notification_reports.js",
+        "source/web/swagger_monitor.js"
+      ],
+      "tests": [
+        "TestSwaggerBellDismissal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Convergence
+The tests check dashboard list completeness, authorized historical notification scope, ten-record pages, navigation boundaries, full-list filtering, collapsible team Swagger history, separate notification tabs, server-backed field change pagination, and the analysis-output exemption. Local browser fixtures and Go tests were used for both variants. Native Windows VDI installation was not exercised.

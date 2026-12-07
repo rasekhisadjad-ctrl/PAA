@@ -1,0 +1,3 @@
+- [x] T001 Provider workflow (FR-001)
+- [x] T002 Revision-checked analysis edits (FR-002)
+- [x] T003 Menu actions and native navigation (FR-003)

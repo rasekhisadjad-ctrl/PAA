@@ -1,0 +1,38 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/app.js",
+        "source/tests/sidebar-navigation.test.cjs"
+      ],
+      "tests": [
+        "TestSidebarRouteSelection"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/password_reset.go",
+        "source/password_mail_managed.go"
+      ],
+      "tests": [
+        "TestManagedPasswordMailRequest",
+        "TestPasswordResetSMTPWireDelivery"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/password_reset.go",
+        "source/assistant_runtime.go"
+      ],
+      "tests": [
+        "TestManagedPasswordMailSettings"
+      ]
+    }
+  ]
+}

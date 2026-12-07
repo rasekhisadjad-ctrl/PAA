@@ -1,0 +1,42 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/swagger_signature_delta.go",
+        "source/swagger_presentation.go",
+        "source/swagger_monitor_report_v191.go",
+        "source/web/swagger_monitor.js"
+      ],
+      "tests": [
+        "TestSwaggerEnumPresentationDelta"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/quality_exports.go",
+        "source/web/app.js",
+        "source/server.go",
+        "source/web/ux_quality.js"
+      ],
+      "tests": [
+        "TestQualityDocumentScopeAndEvidence"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/source_workflows.go",
+        "source/analysis.go",
+        "source/web/quality_exports.css"
+      ],
+      "tests": [
+        "TestLongHintFileIsStoredAndAnalysisContextIsBounded"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+/* Shared table pattern; headings remain visible when scrolling large tables. */
+.table-wrap,.paa-table-scroll-v191,.paa-db-results-scroll,.paa-sw-table-scroll{overflow:auto;max-height:min(66vh,720px);scrollbar-color:var(--dotin-3b-63-8c,#3b638c) var(--dotin-0b-19-29,#0b1929)}
+.paa-smart-table-host{position:relative;border-radius:10px}
+.paa-smart-table-host table{border-collapse:separate;border-spacing:0;width:100%}
+.paa-smart-table-host thead th{position:sticky;top:0;z-index:4;background:var(--dotin-1a-2b-45,#1a2b45);box-shadow:0 1px 0 var(--dotin-37-50-72,#375072);white-space:nowrap}
+.paa-sortable-heading{cursor:pointer;user-select:none}
+.paa-sortable-heading:focus-visible{outline:2px solid var(--dotin-7b-df-ef,#7bdfef);outline-offset:-2px}
+.paa-smart-table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--dotin-0e-1b-2e,#0e1b2e);border:1px solid var(--dotin-2c-46-65,#2c4665);border-radius:10px 10px 0 0}
+.paa-smart-table-toolbar input{min-height:32px;width:min(330px,70%);padding:6px 11px;background:var(--dotin-0a-17-28,#0a1728);border:1px solid var(--dotin-38-57-7a,#38577a);color:var(--dotin-d3-e8-fa,#d3e8fa);border-radius:8px;font:inherit;font-size:12px}
+.paa-smart-table-toolbar small{color:var(--dotin-92-b2-d2,#92b2d2);white-space:nowrap}
+.paa-smart-table-host tbody tr[hidden]{display:none!important}

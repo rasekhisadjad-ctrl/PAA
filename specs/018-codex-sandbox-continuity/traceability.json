@@ -1,0 +1,27 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/assistant_sandbox.go",
+        "source/assistant_process_windows.go"
+      ],
+      "tests": [
+        "TestSandboxDiagnosticCategories"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/assistant_text.go",
+        "source/assistant_http.go",
+        "source/web/assistant.js"
+      ],
+      "tests": [
+        "TestAssistantProviderTextWithoutCodex"
+      ]
+    }
+  ]
+}

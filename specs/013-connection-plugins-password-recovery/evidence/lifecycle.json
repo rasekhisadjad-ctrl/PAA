@@ -1,0 +1,51 @@
+{
+  "feature": "013-connection-plugins-password-recovery",
+  "method": "Agent-driven pinned Spec Kit workflow; CLI execution not asserted",
+  "stages": [
+    {
+      "stage": "constitution",
+      "evidence": ".specify/memory/constitution.md",
+      "result": "read; no amendment"
+    },
+    {
+      "stage": "specify",
+      "evidence": "spec.md",
+      "result": "prepared before production edits"
+    },
+    {
+      "stage": "clarify",
+      "evidence": "spec.md#clarifications",
+      "result": "recipient-versus-sender clarified with user; actual SMTP credentials not provided"
+    },
+    {
+      "stage": "plan",
+      "evidence": "plan.md",
+      "result": "architecture/locking/data continuity specified"
+    },
+    {
+      "stage": "checklist",
+      "evidence": "checklists/requirements.md",
+      "result": "requirements-quality evaluated"
+    },
+    {
+      "stage": "tasks",
+      "evidence": "tasks.md",
+      "result": "ordered tasks executed"
+    },
+    {
+      "stage": "analyze",
+      "evidence": "analysis-report.md",
+      "result": "GET/POST mismatch and scope gaps identified before code"
+    },
+    {
+      "stage": "implement",
+      "evidence": "evidence/check-commands.json",
+      "result": "common changes in both variants, red-to-green regression and browser flow"
+    },
+    {
+      "stage": "converge",
+      "evidence": "convergence-report.md",
+      "result": "local scope complete; live environment gates remain explicit"
+    }
+  ]
+}

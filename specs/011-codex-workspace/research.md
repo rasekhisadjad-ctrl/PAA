@@ -1,0 +1,3 @@
+# Research
+
+OpenAI app-server API supports initialize, account/read, model/list, thread/start/resume, turn/start/interrupt, dynamic tools, MCP status/configuration and approvals. Dynamic tools require experimentalApi opt-in and runtime schema compatibility. Official plugin marketplace APIs currently marked under development must not be represented as production-ready. Expose configured MCP connections and real discovery. Use model-advertised efforts and service tiers. Local login requires an installed compatible Codex runtime. Hosted/commercial sign-in requires the official supported registration route.

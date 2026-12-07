@@ -1,0 +1,11 @@
+-- PAA 1.9.0 Schema reference only. App's migrations are authoritative.
+CREATE TABLE IF NOT EXISTS paa_schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_state(id INTEGER PRIMARY KEY CHECK (id=1),snapshot BLOB NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_users(id INTEGER PRIMARY KEY,email TEXT NOT NULL,full_name TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_teams(id INTEGER PRIMARY KEY,name TEXT NOT NULL,title_fa TEXT,archived INTEGER NOT NULL,created_by INTEGER);
+CREATE TABLE IF NOT EXISTS paa_team_members(id INTEGER PRIMARY KEY,team_id INTEGER NOT NULL,user_id INTEGER NOT NULL,role TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_businesses(id INTEGER PRIMARY KEY,team_id INTEGER NOT NULL,created_by INTEGER,name TEXT NOT NULL,node_type TEXT NOT NULL,status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_analysis_runs(id INTEGER PRIMARY KEY,team_id INTEGER NOT NULL,business_id INTEGER NOT NULL,user_id INTEGER NOT NULL,status TEXT NOT NULL,progress INTEGER NOT NULL,created_at TEXT,completed_at TEXT,archived INTEGER NOT NULL,workspace_mode TEXT NOT NULL DEFAULT 'personal');
+CREATE TABLE IF NOT EXISTS paa_swagger_versions(id INTEGER PRIMARY KEY,team_id INTEGER NOT NULL,version_no INTEGER NOT NULL,filename TEXT NOT NULL,checksum TEXT NOT NULL,endpoint_count INTEGER NOT NULL,is_current INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS paa_review_decisions(id INTEGER PRIMARY KEY,run_id INTEGER NOT NULL,category TEXT,status TEXT NOT NULL,resolved_by INTEGER);
+CREATE TABLE IF NOT EXISTS paa_import_history(id INTEGER PRIMARY KEY,source TEXT NOT NULL,checksum TEXT NOT NULL,imported_at TEXT NOT NULL);

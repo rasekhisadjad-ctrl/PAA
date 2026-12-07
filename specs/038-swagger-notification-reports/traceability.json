@@ -1,0 +1,44 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/web/swagger_monitor.js",
+        "source/web/ux_quality.js",
+        "source/web/swagger_notification_reports.js",
+        "source/swagger_monitor_v178.go"
+      ],
+      "tests": [
+        "TestSwaggerGroupedNotifications"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/swagger_notification_reports.go"
+      ],
+      "tests": [
+        "TestSwaggerNotificationReports"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/messages.js",
+        "source/web/preferences.css",
+        "source/web/assistant.js",
+        "source/web/enterprise_ui.js",
+        "source/web/preferences.js",
+        "source/web/app.js",
+        "source/web/studio_next.js",
+        "source/web/database_ui_v180.js"
+      ],
+      "tests": [
+        "TestSwaggerEnglishPresentationAssets"
+      ]
+    }
+  ]
+}

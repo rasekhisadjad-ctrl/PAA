@@ -1,0 +1,34 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/review_source.go"
+      ],
+      "tests": [
+        "TestSourceReviewDecision"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/ambiguity_report.go"
+      ],
+      "tests": [
+        "TestReviewDocumentationPresentation"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/review_documentation.go"
+      ],
+      "tests": [
+        "TestReviewDocumentationPresentation"
+      ]
+    }
+  ]
+}

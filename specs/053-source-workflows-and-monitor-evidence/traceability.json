@@ -1,0 +1,52 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/source_workflows.go",
+        "source/web/app.js",
+        "source/web/backend_sources.css",
+        "source/code_repositories.go",
+        "source/semantic_pipeline.go"
+      ],
+      "tests": [
+        "TestHintAndRepositoryInputs"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/team_discovery_v194.go",
+        "source/source_metadata_v1611.go"
+      ],
+      "tests": [
+        "TestHintAndRepositoryInputs"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/swagger_monitor_v178.go",
+        "source/swagger_verified_report.go",
+        "source/swagger_monitor_evidence.go"
+      ],
+      "tests": [
+        "TestMonitoredSwaggerEvidence"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/source_workflows.go",
+        "source/web/swagger_monitor.js"
+      ],
+      "tests": [
+        "TestLoginSwaggerAvailabilityFreshness"
+      ]
+    }
+  ]
+}

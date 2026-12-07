@@ -1,0 +1,39 @@
+{
+  "product": "Product Analysis Agent",
+  "version": "1.10.1",
+  "edition": "Spec Kit / SDD",
+  "specKitIntegration": "PAA-specific Spec Kit-compatible adapters and runtime artifacts; official specify-cli not executed",
+  "architectureLegacyRollback": "rollback/PAA_v1_9_2_Windows_Legacy_Session_Stability.zip",
+  "legacySHA256": "dd7475c0f52770c6972a8c27691a3e87e266b5796d01ef151c3b495a3c9b39f7",
+  "databaseSchemaMigrated": false,
+  "sqlitePersistenceUnchanged": true,
+  "sqliteImplementationSHA256": "1df7ac3058c3c4187e50577ee6a59785094cf40d04e399802d97c38dad675f1b",
+  "windowsEXESHA256": "6ab45f6da4902afe594e46a933bcdd80c5eb17f96d4114042eb450682bbbfd52",
+  "entryPoint": "START_PRODUCT_ANALYSIS_AGENT.cmd",
+  "featureSpecRoots": [
+    "specs/001-analysis-agent-sdd",
+    "specs/002-devstudio-sdd",
+    "specs/003-database-rollback",
+    "specs/004-sdd-visual-workflow"
+  ],
+  "validated": {
+    "goUnitTests": true,
+    "goVet": true,
+    "nodeSyntax": true,
+    "nodeUIRegression": 54,
+    "windowsCrossCompile": true
+  },
+  "needsFieldVerification": [
+    "Windows launcher and runtime",
+    "enterprise AI",
+    "real Dev Studio target monorepo build",
+    "official CLI integration and integration authentication"
+  ],
+  "stabilityFixes": [
+    "session idle expiration disabled",
+    "Swagger export authenticated",
+    "virtualized HTML diff",
+    "consistent typography and headings",
+    "debounced polling"
+  ]
+}

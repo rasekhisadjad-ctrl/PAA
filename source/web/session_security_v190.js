@@ -1,0 +1,1 @@
+/* Idle logout deliberately disabled. Manual logout is still available. */

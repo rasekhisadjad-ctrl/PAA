@@ -1,0 +1,62 @@
+[
+  {
+    "name": "go-regression",
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-count=1",
+      "-json",
+      "./..."
+    ],
+    "workingDirectory": "source",
+    "exitCode": 0,
+    "elapsedSeconds": 16.633,
+    "log": "full-tests.jsonl"
+  },
+  {
+    "name": "race",
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-run",
+      "TestSDD|TestAssistantEdit|TestAssistantPersisted",
+      "-json",
+      "./..."
+    ],
+    "workingDirectory": "source",
+    "exitCode": 0,
+    "elapsedSeconds": 18.787,
+    "log": "race-tests.jsonl"
+  },
+  {
+    "name": "vet",
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "vet",
+      "./..."
+    ],
+    "workingDirectory": "source",
+    "exitCode": 0,
+    "elapsedSeconds": 0.543,
+    "log": "vet.txt"
+  },
+  {
+    "name": "windows-build",
+    "command": [
+      "/tmp/paa-go/go/bin/go",
+      "build",
+      "-buildvcs=false",
+      "-trimpath",
+      "-ldflags=-s -w -H=windowsgui",
+      "-o",
+      "../ProductAnalysisAgent.exe",
+      "."
+    ],
+    "workingDirectory": "source",
+    "exitCode": 0,
+    "elapsedSeconds": 13.325,
+    "log": "windows-build.txt"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "generator": "codex app-server generate-json-schema --experimental",
+  "generatorVersion": "codex-cli 0.167.0-alpha.4",
+  "windowsInstallerVersion": "0.170.0 (existing pinned distribution)",
+  "note": "Generated local schemas prove the adapter field contract; native Windows/provider authentication is not inferred from these schemas."
+}
