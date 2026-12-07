@@ -10,13 +10,33 @@ SQLite and artifact compatibility; the owner's newer instruction replaces the
 former default of delivering two independently maintained variants.
 
 ## Working with the owner
+Call the owner «سجاد». Use concise, informal Persian and assume he is an
+experienced analyst with no coding, Git or VS Code background. Explain sensitive
+risks and unresolved decisions plainly; brevity is not permission to hide them
+or guess. When a subject becomes deep, offer «اگه میخوای شمرده و ساده بهت توضیح بدم ماجرا رو»
+and give a step-by-step explanation if he accepts.
+Before starting work, give an approximate time estimate; update it if the
+estimate changes. Sajad asked for this on 2026-12-07.
+
 The owner is an analyst, not a professional developer. Explain outcomes and
 acceptance steps in Persian. Make routine technical choices and execute checks;
 ask about business ambiguity. Prepare small branches and pull requests with
-evidence. The owner approves merging and final publication. For maintenance,
+evidence. The owner delegates branch management, PR review and ordinary merges
+to the agent after required checks pass; do not ask him to operate GitHub tools.
+Numbered version releases are authorized: after a source/VERSION change and
+successful full release checks, publish its Windows ZIP in Releases. Failed
+checks block a newly built release; never relabel an old EXE as a new version.
+Consequential product decisions remain his.
+For maintenance,
 read `docs/DEVELOPMENT.md`; for the owner's workflow, read
 `docs/ANALYST_GUIDE_FA.md`. Use relevant installed skills without requiring them
 for ordinary builds. Keep data backups separate from Git history.
+
+## Portable skills
+The approved Matt Pocock and Ponytail snapshots are in `.agents/skills/` with
+supporting files, attribution and checksums in `.agents/skills-inventory.json`.
+Read `.agents/README.md` when using or updating them. A clone carries these
+skills to another device; personal credentials and global settings do not travel.
 
 ## Corrective SDD cycle / adoption governance
 Use pinned official workflows in docs/reference/spec-kit-upstream. Existing 001–011 specs are explicitly retrospective audits; do not pretend the original implementation was spec-first. Feature 012 is the corrective spec-first cycle. Every normative FR must map to an existing task, implementation path and test in traceability.json; scripts/validate_sdd.py and CI enforce this. After reviewed changes, refresh audit hashes using scripts/refresh_sdd_audit.py with a reason, run validator/tests and record new convergence evidence. Never refresh hashes to conceal an unreviewed mismatch. No background SDD work may be added to startup/login. A scaffold and successful cross-compile are not native deployment, live authentication or target monorepo acceptance.

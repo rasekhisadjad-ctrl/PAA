@@ -1,0 +1,15 @@
+name: درخواست قابلیت
+description: نیاز و نتیجهٔ مورد انتظار را به زبان تحلیل‌گری بنویسید
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: چه مشکلی را می‌خواهی حل کنی؟
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: با چه نمونه‌ای می‌فهمیم درست شده؟
+    validations:
+      required: true

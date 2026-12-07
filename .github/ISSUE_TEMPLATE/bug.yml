@@ -1,0 +1,19 @@
+name: گزارش خطا
+description: قدم‌های تکرار و نتیجهٔ مورد انتظار؛ اطلاعات خصوصی نفرستید
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: چه کردی و چه اتفاقی افتاد؟
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: انتظار داشتی چه اتفاقی بیفتد؟
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: نسخهٔ برنامه، Windows، زبان و تم

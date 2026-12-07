@@ -1,7 +1,7 @@
 # One entry point for analysts, maintainers and CI. Compatible with PowerShell 5.1.
 param(
     [Parameter(Position=0,Mandatory=$true)]
-    [ValidateSet('check','build','scan')][string]$Command,
+    [ValidateSet('check','build','scan','smoke','github-setup','package')][string]$Command,
     [switch]$Browser,
     [switch]$Race,
     [switch]$History

@@ -1,27 +1,149 @@
-name: PAA SDD source checks
+name: PAA quality
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      full-checks:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  go-and-sdd:
-    runs-on: ubuntu-latest
+  repository:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          go-version: '1.23'
-      - name: Validate SDD trace, contracts, active feature and constitution
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Validate repository, provenance and portable skills
         run: |
-          python3 scripts/validate_sdd.py
-          python3 scripts/test_validate_sdd.py
-      - name: Go regression and vet
+          python -X utf8 scripts/validate_sdd.py
+          python -X utf8 -m unittest discover -s scripts -p 'test_*.py' -v
+          python -X utf8 scripts/maintenance.py scan
+      - name: JavaScript regression checks
         working-directory: source
         run: |
-          go test -count=1 ./...
-          go vet ./...
-      - name: Race detection on SDD publication and conversational edits
-        working-directory: source
-        run: go test -race -count=1 -run 'TestSDD|TestAssistantEdit|TestAssistantPersisted' ./...
-      - name: Windows x64 cross compile
-        working-directory: source
-        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -o PAA-SDD-verify.exe .
+          node --test --test-reporter=tap tests/*.test.cjs
+          for test in ../quality/*.test.cjs; do node "$test"; done
+      - name: Explain selected verification scope
+        run: echo 'Repository checks only. Full Windows/Linux application, browser and race checks are deferred for ordinary merges; run PAA quality manually. New executable releases still require all full checks.' >> "$GITHUB_STEP_SUMMARY"
+  quality:
+    if: github.event_name == 'workflow_dispatch' || inputs.full-checks == true
+    name: quality (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Linux SQLite build prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Check from clean checkout
+        shell: pwsh
+        run: ./scripts/paa.ps1 check
+      - name: Windows x64 build
+        shell: pwsh
+        run: ./scripts/paa.ps1 build
+      - name: Native Windows startup smoke
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/paa.ps1 smoke
+      - name: Show check failure details
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($log in @('go', 'vet')) {
+            if (Test-Path ".artifacts/$log.log") { Get-Content ".artifacts/$log.log" -Tail 30 }
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: quality-${{ matrix.os }}
+          path: |
+            .artifacts/
+            dist/build.json
+          retention-days: 14
+          include-hidden-files: true
+  browser:
+    if: github.event_name == 'workflow_dispatch' || inputs.full-checks == true
+    name: browser and race
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Controlled UI and concurrency checks
+        shell: pwsh
+        run: ./scripts/paa.ps1 check -Browser -Race
+      - name: Show controlled browser failure details
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path .artifacts/browser.log) { Get-Content .artifacts/browser.log -Tail 45 }
+          if (Test-Path .artifacts/browser-server.log) { Get-Content .artifacts/browser-server.log -Tail 25 }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: browser-and-race
+          path: .artifacts/
+          retention-days: 14
+          include-hidden-files: true
+  quality-gate:
+    name: Required repository gate
+    if: always()
+    needs: [repository, quality, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every dependency to succeed
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          BROWSER: ${{ needs.browser.result }}
+          REPOSITORY: ${{ needs.repository.result }}
+          FULL: ${{ github.event_name == 'workflow_dispatch' || inputs.full-checks == true }}
+        run: |
+          test "$REPOSITORY" = success
+          if [ "$FULL" = true ]; then
+            test "$QUALITY" = success && test "$BROWSER" = success
+          fi

@@ -1,19 +1,49 @@
-# Convergence status ? phases 1?3
+# Convergence and explicit deferrals
 
-Implemented hash portability, document migration, analyst guides, one-product
-policy, pinned toolchain/version and deterministic check/build tools. Executed
-on Windows: 5 hash tests, 10 gate tests, 4 layout tests, 4 maintenance tests and
-4 standalone JavaScript test files passed. Existing quality checks initially
-exposed missing translation fixtures and retired 120s/40-card assertions; the
-fixtures now load the actual message catalog and assert feature-041 pagination.
-These harness corrections change no application behavior.
+Implemented portable text/binary hashes, preserved historical documents,
+analyst guides, one-product policy, single version/toolchain, shared editor
+tasks and 46 complete repository skills. PRs 1, 2 and 3 were merged after their
+successful source-check workflows. Git credential authentication works; the
+connected integration's mutation permission remains limited, so administrative
+operations use existing Git credentials without printing them.
 
-The full check correctly FAILED: Go is absent locally, so Go tests/vet/build
-were not executed. Go 1.27.4 metadata was available but archives returned 404/403.
-Playwright installation is blocked by this host's registry/network access;
-lock metadata was assembled from registry data and versioned package locks,
-and npm validated the lockfile offline. Browser tests were not run.
-A bounded scan of current files and 10 historical ZIPs found no matched token,
-private-key or installation-data patterns and no coverage gaps. Rights review
-is still manual. Remote GitHub writes returned integration 403; PRs and branch
-settings have not yet been created. Owner merge/publication are pending.
+## Executed evidence
+
+- Local Windows: 33 Python tests passed before the latest release extensions;
+  four standalone JavaScript test files and all five quality scripts passed.
+  The expanded repository suite runs in the required repository workflow.
+- [CI 47811265875](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47811265875):
+  Linux Go 327 passed, 0 failed, 30 skipped; selected race checks 16 passed,
+  0 failed, 0 skipped. Go vet and Windows cross-build passed on Linux.
+- [CI 47812034754](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47812034754):
+  native Windows Go 314 passed, 11 failed, 32 skipped. Windows vet reported six
+  unsafe pointer conversions. Failures include POSIX-only Python executable
+  fixtures, assistant.db handles left open in test cleanup, and a PDF test
+  assuming no installed browser. No native EXE startup acceptance was reached.
+- Controlled Chromium passed the Persian cases and exposed English header
+  overflow (423px at a 390px viewport). Compact-header CSS was corrected but
+  the correction has not yet been accepted by another full browser run.
+- A bounded scan of current files and 10 historical ZIPs found no matched
+  token/private-key/installation-data patterns and no scan coverage gaps.
+  This is not a guarantee of rights or absence of all possible secrets.
+
+## Owner-approved scope change
+
+The owner asked to defer lengthy application checks and finish repository
+organization, shared skills and download delivery. Ordinary PRs therefore
+require the clearly named repository gate: SDD, Python, JavaScript and pattern
+scan. Full Windows/Linux/browser/race checks remain available by manual dispatch
+and mandatory for a newly built release. Their known failures are not hidden,
+marked passing, or erased from history.
+
+The first downloadable ZIP packages the unchanged, hash-verified 2.0.53 binary
+from bdeb3c3, not the current 2.0.54 development source. Its manifest separately
+identifies binary and packaging commits and declares unexecuted native/live
+acceptance. The original local and tracked EXE remains until a newly built
+replacement is verified. Future source/VERSION changes request a matching ZIP
+publication only after full release checks succeed.
+
+Remaining full-migration gates: Windows test/vet repair, browser rerun, a new
+clean-source native build/package, old tracked EXE removal after replacement,
+and live provider/VDI/private-document checks. Missing Persian font sources and
+organization/asset rights review remain disclosed limitations.

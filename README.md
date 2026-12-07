@@ -1,5 +1,28 @@
 # PAA — دستیار تحلیل محصول
 
+**برای استفاده، فقط [آخرین ZIP برنامه را از Releases دانلود کنید](https://github.com/rasekhisadjad-ctrl/PAA/releases/latest)،
+آن را از حالت فشرده خارج کنید و `ProductAnalysisAgent.exe` را اجرا کنید.**
+نصب Go، Node، Python یا دریافت سورس لازم نیست. فایل «Source code (zip)» بستهٔ
+اجرایی نیست؛ فایل `PAA-…-windows-x64.zip` را از قسمت Assets بگیرید.
+
+اگر اجرای دوبارهٔ EXE به‌خاطر اشغال پورت **8765** ممکن نبود، اول فایل
+`STOP_PRODUCT_ANALYSIS_AGENT.cmd` داخل همان بسته را اجرا کنید؛ سپس EXE را باز کنید.
+برای اجرای دستور از PowerShell در پوشهٔ استخراج‌شده:
+
+```powershell
+.\STOP_PRODUCT_ANALYSIS_AGENT.cmd
+```
+
+این دستور اجرای قبلی PAA را به‌اجبار می‌بندد؛ کار در حال اجرا متوقف می‌شود.
+اگر برنامهٔ دیگری پورت را گرفته باشد، این اسکریپت آن را نمی‌بندد؛ آن برنامه را
+شناسایی و به روش خودش متوقف کنید. خطای دسترسی ممکن است به اجرای اسکریپت با
+دسترسی Administrator نیاز داشته باشد.
+
+ZIP فعلی **2.0.53** همان EXE موجود قبلی است؛ دوباره ساخته نشده و آزمون تازهٔ
+Windows برای آن انجام نشده است. شمارهٔ سورس در حال توسعه ممکن است جلوتر باشد.
+
+## دربارهٔ برنامه
+
 PAA (Product Analysis Agent) is a Windows application built with Go, native
 SQLite and an embedded HTML/CSS/JavaScript interface. It helps analysts turn API
 documents, OpenAPI contracts and supplied UI evidence into traceable analysis,
@@ -8,12 +31,13 @@ verification documents and development scaffolds that require human review.
 این پروژه برای تحلیل‌گرانی است که تحلیل محصول و توسعه با کمک AI انجام می‌دهند.
 سورس در Git نگهداری می‌شود؛ برنامهٔ قابل اجرا از بخش
 [Releases](https://github.com/rasekhisadjad-ctrl/PAA/releases) دریافت می‌شود.
-ممکن است هنگام مهاجرت هنوز انتشار جدید قابل نصب در آن بخش وجود نداشته باشد.
+در هر انتشار شماره‌دار، ZIP همان نسخه همراه هش و توضیح محدودیت‌ها قرار می‌گیرد.
 
 ## شروع استفاده
 
 بستهٔ Windows x64 را در پوشه‌ای مستقل استخراج و
-`START_PRODUCT_ANALYSIS_AGENT.cmd` را اجرا کنید. Chrome یا Edge برای برخی
+`ProductAnalysisAgent.exe` را اجرا کنید؛ فایل `START_PRODUCT_ANALYSIS_AGENT.cmd`
+هم میان‌بر همین کار است. Chrome یا Edge برای برخی
 خروجی‌های PDF و تصویر لازم است. اتصال AI از تنظیمات خود برنامه انجام می‌شود.
 اسرار و اطلاعات واقعی کاربران را داخل پوشهٔ سورس قرار ندهید.
 

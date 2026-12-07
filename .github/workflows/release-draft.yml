@@ -1,0 +1,71 @@
+name: Publish Windows version
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish after all full checks and asset uploads succeed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [source/VERSION]
+permissions:
+  contents: read
+concurrency:
+  group: prepare-draft-release
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/sdd-quality.yml
+    with:
+      full-checks: true
+  package:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Validate, build, smoke and package this revision
+        shell: pwsh
+        run: |
+          ./scripts/paa.ps1 check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 smoke
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 scan -History
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 package
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-release-package
+          path: |
+            dist/PAA-*-windows-x64.zip
+            dist/release-manifest.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prepare draft and upload allowlisted assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAA_PUBLISH_RELEASE: ${{ github.event_name == 'push' || inputs.publish == true }}
+        run: python -X utf8 scripts/draft_release.py
