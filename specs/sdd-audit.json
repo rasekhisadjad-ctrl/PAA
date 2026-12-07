@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Recorded the owner explicit delegation of ordinary branch PR review and merge management; final publication remains separate",
-  "reviewedAt": "2026-12-07T11:40:37.750043+00:00",
+  "reason": "Reviewed real Chromium failure: English header controls overflowed 33 pixels at 390px; wrap compact header and hide collapsed brand labels, preserving API and SQLite behavior",
+  "reviewedAt": "2026-12-07T11:41:34.682926+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -203,7 +203,7 @@
     "source/web/messages.js": "05d373be15e553d96a4a55703ff55f4d24b4c63e6431b0a24bdc3c20617d8721",
     "source/web/paa-latin-regular.woff": "5347db6e448f538cb930967066d659ddeaf823ff157da043c6a5ed3b680ce0ab",
     "source/web/performance_ui_v193.css": "a22da2dda66c5502a871127a7e0a2bf76e324097327906cf1f0bc69e26312c42",
-    "source/web/preferences.css": "4192cb986607ba7be3780df2c76e82575faf61922936a9f2372785be30901f05",
+    "source/web/preferences.css": "22ed05e31f22f1696dd1269ace3b349f3dee8325afd62b39d3144cbe2348833e",
     "source/web/preferences.js": "fd7aa89c3b52119288dbff5c1a8dc6549fcdd81bae82b4357ef1acfab93eaf1a",
     "source/web/processing-time.js": "eceaed7d9c300776559e20d96346afe8acd42b1f77931002b332ab3fb9f2c371",
     "source/web/profile_photo.js": "7c30203646884007df2bcf5da954fec72b786c2dae99ddd60adc574b8381d211",
@@ -595,10 +595,10 @@
     "specs/058-analysis-verification/tasks.md": "ce7c04822351af4a0d214987731c4557dd6d4a7e09b5b284556d00edb0fadaba",
     "specs/058-analysis-verification/traceability.json": "b0d32a3011309e45c8a39c2f43caecd462fba92a735d4731f3efa8f0fbf7ce65",
     "specs/059-github-maintenance/checklists/requirements.md": "a0b71f4807e3c9bcb635acbd5ac62a76bb20bb73257137e52e6f77240b79ebfa",
-    "specs/059-github-maintenance/contracts/contract.md": "19b3552a811a07540d41fa56a832d219174c01fc94fc94c315e37a077d6c2452",
+    "specs/059-github-maintenance/contracts/contract.md": "9f8e6efc1ca29e9fd0b11ddc037d212d76e93e6916fb1164e3585c576c357221",
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
-    "specs/059-github-maintenance/spec.md": "eb848314fc9b6a3957000594665e74ea18a11afedd5e4b250effdb38955edba4",
-    "specs/059-github-maintenance/tasks.md": "185789bfbad6aa961890c4a99a12e8340b6384a24e19bb923449854a28baad92",
-    "specs/059-github-maintenance/traceability.json": "c8cf0ef85be5d17d2f4aefff74616373d47ddabd2f83097f4955c95d1d55afb3"
+    "specs/059-github-maintenance/spec.md": "ff130cc5ae42e5c1836d326557fb3e8f6a8f43d045e1f9f8a606c6c1294d5e93",
+    "specs/059-github-maintenance/tasks.md": "24947fef9e38c795e8012942a127350fe6c8439759a7bcac9d99da55c1d27564",
+    "specs/059-github-maintenance/traceability.json": "0510bd20c9658aaea14d607dfa0dba1f0fd679307b9beee344821b7a2c70268f"
   }
 }

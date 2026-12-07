@@ -75,6 +75,7 @@
       "code": [
         ".github/workflows/sdd-quality.yml",
         "scripts/github_maintenance.py",
+        "source/web/preferences.css",
         "source/repository_browser_test.go",
         "quality/repository-ui.browser.cjs",
         "quality/run-repository-browser.py"

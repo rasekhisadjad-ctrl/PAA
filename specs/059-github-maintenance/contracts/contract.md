@@ -21,3 +21,9 @@ ZIP with a source-linked release manifest and raw SHA256SUMS. No copied runtime,
 SQLite or environment file enters the package. `github-setup` refuses to enable
 a required gate until its workflow is on main. The release workflow validates
 trusted main and always creates a draft; it never publishes automatically.
+
+Browser acceptance uses real login/workspace/dashboard routes with disposable
+SQLite. At 390px and 1440px, both locales/themes keep the header controls inside
+the viewport, support keyboard login/logout and show error/empty states. The
+browser driver asserts containment before accepting a case; the server fixture
+alone is not browser acceptance. The header may wrap controls at narrow widths.
