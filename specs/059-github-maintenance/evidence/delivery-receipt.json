@@ -1,0 +1,43 @@
+{
+  "release": {
+    "id": 472231857,
+    "tag_name": "v2.0.53",
+    "draft": false,
+    "html_url": "https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.53",
+    "target_commitish": "bdeb3c3df591b4c66c50072fe3df5e2aaf6e6a8c",
+    "published_at": "2026-12-07T12:01:30Z"
+  },
+  "assets": [
+    {
+      "name": "PAA-2.0.53-windows-x64.zip",
+      "size": 5418177,
+      "digest": "sha256:ccff687f2bd3c303f3c0f76996d13d6d9b52242f37e8bb22b5d5c7da6d0d487a",
+      "browser_download_url": "https://github.com/rasekhisadjad-ctrl/PAA/releases/download/v2.0.53/PAA-2.0.53-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "size": 1506,
+      "digest": "sha256:8e27e49a01051227de4ee87f8e3307b97f35964f0993428bb26bb542a2a6b816",
+      "browser_download_url": "https://github.com/rasekhisadjad-ctrl/PAA/releases/download/v2.0.53/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 181,
+      "digest": "sha256:9f9340e21ce194f69ae3a6a78d70aaa7846ec16b63b308e20a0b628adc605541",
+      "browser_download_url": "https://github.com/rasekhisadjad-ctrl/PAA/releases/download/v2.0.53/SHA256SUMS.txt"
+    }
+  ],
+  "deliveryRun": "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47815781920",
+  "deliveryRevision": "0d0bb2665606aa71111663b59e94d7219e7e97dc",
+  "repositoryChecks": [
+    "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47814907755",
+    "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47815613031"
+  ],
+  "mainProtection": {
+    "requiredCheck": "Required repository gate",
+    "requiredReviewers": 0,
+    "forcePush": false,
+    "deletion": false
+  },
+  "unexecuted": "Full native Windows, live providers, VDI and new-build acceptance remain deferred; existing 2.0.53 binary only."
+}
