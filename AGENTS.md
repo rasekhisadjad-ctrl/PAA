@@ -39,7 +39,7 @@ estimate changes. Sajad asked for this on 2026-12-07.
 The owner is an analyst, not a professional developer. Explain outcomes and
 acceptance steps in Persian. Make routine technical choices and execute checks;
 ask about business ambiguity. Prepare small branches and pull requests with
-evidence. The owner delegates branch management, PR review and ordinary merges
+evidence. Delete completed remote branches after confirming their work is merged; preserve unfinished work. The owner delegates branch management, PR review and ordinary merges
 to the agent after required checks pass; do not ask him to operate GitHub tools.
 Numbered version releases are authorized: after a source/VERSION change and
 successful full release checks, publish its Windows ZIP in Releases. Failed
