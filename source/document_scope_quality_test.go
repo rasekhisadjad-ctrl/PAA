@@ -82,6 +82,9 @@ func stripFixtureInlineStyles(s string) string {
 func TestLargeDocumentationArchive(t *testing.T) {
 	store, app, token := v190Fixture(t)
 	t.Setenv("PATH", "")
+	for _, root := range []string{"PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"} {
+		t.Setenv(root, "")
+	}
 	run := &store.state.Runs[0]
 	run.DocumentationDir = t.TempDir()
 	const count = 64

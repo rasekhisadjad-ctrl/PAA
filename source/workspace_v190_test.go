@@ -34,8 +34,14 @@ func v190Fixture(t *testing.T) (*Store, *App, string) {
 		t.Fatal(err)
 	}
 	s.mu.Unlock()
-	t.Cleanup(func() { s.sqlite.close() })
-	return s, &App{store: s}, token
+	a := &App{store: s}
+	t.Cleanup(func() {
+		if a.assistant != nil {
+			a.assistant.db.close()
+		}
+		s.sqlite.close()
+	})
+	return s, a, token
 }
 func TestV192WorkspacesAndNoIdleLogout(t *testing.T) {
 	s, a, token := v190Fixture(t)
