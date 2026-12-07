@@ -1,8 +1,17 @@
 import unittest
-from package_existing import existing_manifest
+from package_existing import SUPPORT, existing_manifest
 
 
 class ExistingTests(unittest.TestCase):
+    def test_existing_package_has_only_product_support_files(self):
+        self.assertEqual(set(SUPPORT), {
+            'START_PRODUCT_ANALYSIS_AGENT.cmd', 'STOP_PRODUCT_ANALYSIS_AGENT.cmd',
+            'START_PAA_SILENT.vbs', 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
+            'DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd', 'LICENSE',
+            'docs/INSTALLATION_FA.md', 'docs/SOURCE_ASSET_NOTICE_FA.md',
+            'source/web/NotoSans-LICENSE.txt',
+        })
+
     def test_changed_binary_and_wrong_version_are_rejected(self):
         for manifest in [{'version':'2.0.54'}, {'version':'2.0.53','exeSHA256':'0'*64}]:
             with self.assertRaises(ValueError):

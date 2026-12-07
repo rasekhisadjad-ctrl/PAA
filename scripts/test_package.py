@@ -25,6 +25,10 @@ class PackageTests(unittest.TestCase):
         self.digest = hashlib.sha256(b'MZ-test-only').hexdigest()
         (self.root/'.env').write_text('secret=never-package-this')
         (self.root/'data/paa.db').write_bytes(b'customer data must not be copied')
+        (self.root/'WORKBOARD.md').write_text('internal work tracking')
+        (self.root/'docs/WORKBOARD_ARCHIVE.md').write_text('internal work archive')
+        (self.root/'docs/COLLABORATION_FA.md').write_text('internal collaboration guide')
+        (self.root/'AGENTS.md').write_text('internal instructions')
         checks = [{'name':n,'returncode':0} for n in ['sdd','python','toolchain','go','vet','javascript','public-scan']]
         next(x for x in checks if x['name']=='go')['tests'] = {'pass':1,'fail':0,'skip':1}
         write_json(self.root/'.artifacts/checks.json',{'revision':self.revision,'dirty':False,'success':True,'checks':checks})
@@ -35,6 +39,13 @@ class PackageTests(unittest.TestCase):
     def test_only_allowlisted_files_and_verifiable_checksums(self):
         archive = create_package(self.root,self.revision)
         with zipfile.ZipFile(archive) as z:
+            self.assertEqual(set(z.namelist()), {
+                'ProductAnalysisAgent.exe', 'START_PRODUCT_ANALYSIS_AGENT.cmd',
+                'STOP_PRODUCT_ANALYSIS_AGENT.cmd', 'START_PAA_SILENT.vbs',
+                'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd', 'DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
+                'LICENSE', 'INSTALLATION_FA.md', 'SOURCE_ASSET_NOTICE_FA.md',
+                'NotoSans-LICENSE.txt', 'release-manifest.json',
+            })
             self.assertNotIn('.env',z.namelist())
             self.assertNotIn('data/paa.db',z.namelist())
             manifest = json.loads(z.read('release-manifest.json'))
