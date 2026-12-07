@@ -126,6 +126,8 @@
       "task": "T009",
       "code": [
         "scripts/package_existing.py",
+        "scripts/publish_existing.py",
+        ".github/workflows/publish-existing.yml",
         "README.md",
         "STOP_PRODUCT_ANALYSIS_AGENT.cmd"
       ],
