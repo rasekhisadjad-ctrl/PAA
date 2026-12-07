@@ -19,7 +19,10 @@ and give a step-by-step explanation if he accepts.
 The owner is an analyst, not a professional developer. Explain outcomes and
 acceptance steps in Persian. Make routine technical choices and execute checks;
 ask about business ambiguity. Prepare small branches and pull requests with
-evidence. The owner approves merging and final publication. For maintenance,
+evidence. The owner delegates branch management, PR review and ordinary merges
+to the agent after required checks pass; do not ask him to operate GitHub tools.
+Final executable publication and consequential product decisions remain his.
+For maintenance,
 read `docs/DEVELOPMENT.md`; for the owner's workflow, read
 `docs/ANALYST_GUIDE_FA.md`. Use relevant installed skills without requiring them
 for ordinary builds. Keep data backups separate from Git history.

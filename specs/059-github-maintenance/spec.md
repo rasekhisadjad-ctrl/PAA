@@ -7,7 +7,9 @@ Input: owner-approved migration plan in this conversation.
 
 The repository stays public under MIT. There is one maintained product; Legacy
 packages are historical evidence, not a second maintained source tree. The owner
-approves merges and final publication. Existing history is preserved. No database
+delegates routine branch/PR review and merges to the agent after successful
+required checks (his subsequent explicit instruction). Final executable
+publication remains his decision. Existing history is preserved. No database
 migration or application API contract change is requested. Implementation uses
 the pinned Spec Kit workflows as guidance; it does not claim an unavailable
 official CLI was executed. Requirements are extended before each delivery phase.

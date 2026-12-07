@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed diagnostic-only changes: capture viewport evidence before containment assertion and expose failed Go and vet logs",
-  "reviewedAt": "2026-12-07T11:37:52.766345+00:00",
+  "reason": "Recorded the owner explicit delegation of ordinary branch PR review and merge management; final publication remains separate",
+  "reviewedAt": "2026-12-07T11:40:37.750043+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -12,7 +12,7 @@
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
     ".specify/scripts/bash/check-prerequisites.sh": "1a982d3a609422ae558d3e7925450c42930141b14c85ed956871e832e562bfa1",
     ".vscode/tasks.json": "582987b88da4a45b57774711556c774d47e0eaa4372176205c5e08691b9aba79",
-    "AGENTS.md": "be4ea5cdae27a756c7b7dccb45551b78489ef0a6b2a99cfb1e7c7fcd5469f018",
+    "AGENTS.md": "0b6c5b177f731d3be9d0383a72ec0ba5a01278f490b8806e126579253611519c",
     "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "4f843532579a3de600d5e8c02cb0ce4a6cc94c46615430f9521e43fe496e0bb6",
     "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "754e934f13e93307468976ac53bf08832cc8ee54ea6c056f4fcccaf94bb8a1a9",
     "README.md": "2499cddbf20a897a22435d85719c92c043846a44bb73f9e46b54e09ce3c442af",
@@ -594,10 +594,10 @@
     "specs/058-analysis-verification/spec.md": "990f11cc9f278526d0cf15f9f38ee5dc225517b55953c9f1c64fa8f0c520af5c",
     "specs/058-analysis-verification/tasks.md": "ce7c04822351af4a0d214987731c4557dd6d4a7e09b5b284556d00edb0fadaba",
     "specs/058-analysis-verification/traceability.json": "b0d32a3011309e45c8a39c2f43caecd462fba92a735d4731f3efa8f0fbf7ce65",
-    "specs/059-github-maintenance/checklists/requirements.md": "4fcd60f38251b755315d5a4f3a29224a020443f72c467782267abb59f5bf9eca",
+    "specs/059-github-maintenance/checklists/requirements.md": "a0b71f4807e3c9bcb635acbd5ac62a76bb20bb73257137e52e6f77240b79ebfa",
     "specs/059-github-maintenance/contracts/contract.md": "19b3552a811a07540d41fa56a832d219174c01fc94fc94c315e37a077d6c2452",
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
-    "specs/059-github-maintenance/spec.md": "5ab0144a895a5467ba7381423d4e8c8bc90c9089abd3d5bad1e2a433bce2bbbe",
+    "specs/059-github-maintenance/spec.md": "eb848314fc9b6a3957000594665e74ea18a11afedd5e4b250effdb38955edba4",
     "specs/059-github-maintenance/tasks.md": "185789bfbad6aa961890c4a99a12e8340b6384a24e19bb923449854a28baad92",
     "specs/059-github-maintenance/traceability.json": "c8cf0ef85be5d17d2f4aefff74616373d47ddabd2f83097f4955c95d1d55afb3"
   }
