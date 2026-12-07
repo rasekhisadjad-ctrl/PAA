@@ -25,7 +25,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_live_document_links_resolve(self):
         import re
-        for file in [ROOT/'README.md',ROOT/'docs/ANALYST_GUIDE_FA.md',ROOT/'docs/DEVELOPMENT.md']:
+        for file in [ROOT/'README.md',ROOT/'WORKBOARD.md',ROOT/'docs/ANALYST_GUIDE_FA.md',ROOT/'docs/DEVELOPMENT.md']:
             for link in re.findall(r'\]\(([^)]+)\)',file.read_text(encoding='utf-8')):
                 if '://' in link or link.startswith('#'):
                     continue

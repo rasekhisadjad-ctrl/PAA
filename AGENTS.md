@@ -1,5 +1,16 @@
 # PAA Development Agent Instructions — Spec Kit first
 
+## Shared work tracking
+At session start, before status answers and before changing tasks, read
+`WORKBOARD.md`. It defines the queue, Eisenhower scoring and interruption handoff.
+Reconcile relevant spec tasks and GitHub items; preserve deferred and uncertain
+work, record new requests before switching, and never close work without evidence.
+Check whether the clone is current without overwriting local changes; disclose
+local-only or stale state. Update/push the board with authorized work so another
+device can continue. Detailed acceptance remains in specs, not duplicate lists.
+At task start, meaningful progress updates and completion, show Sajad a compact
+checklist distinguishing done, in progress and next; keep the time estimate current.
+
 Read `.specify/memory/constitution.md` and `specs/*/spec.md` before editing. Follow the full lifecycle constitution, specify, clarify, plan, checklist, tasks, analyze, implement, converge. Do not claim unexecuted tests. PAA Analysis Agent (source/analysis.go) and Dev Studio (source/studio_next.go, studio_ai_v170.go) must remain compatible with v1.9.1 persisted SQLite and artifact paths. Do not bundle real `data`, `.env`, tokens or private credentials. For every new user feature, add/change a numbered `specs/` feature and associated contract and tests before changing code. Never confuse a generated source scaffold with production-ready code.
 
 ## Maintenance and release policy

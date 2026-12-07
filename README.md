@@ -47,6 +47,7 @@ verification documents and development scaffolds that require human review.
 
 ## توسعه و نگهداری
 
+- [فهرست زندهٔ کارها، اولویت‌ها و کارهای عقب‌افتاده](WORKBOARD.md)
 - [راهنمای کار با پروژه برای تحلیل‌گر](docs/ANALYST_GUIDE_FA.md)
 - [پیش‌نیازها، بررسی و ساخت برنامه](docs/DEVELOPMENT.md)
 - [متن پیشنهادی Personalization](docs/CODEX_PERSONALIZATION_FA.md)

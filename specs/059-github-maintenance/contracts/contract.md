@@ -36,3 +36,18 @@ SQLite. At 390px and 1440px, both locales/themes keep the header controls inside
 the viewport, support keyboard login/logout and show error/empty states. The
 browser driver asserts containment before accepting a case; the server fixture
 alone is not browser acceptance. The header may wrap controls at narrow widths.
+
+## Shared workboard
+
+WORKBOARD.md is the project-level queue, not a second acceptance checklist.
+Spec tasks and executable evidence determine completion. Importance and urgency
+are independently rated 1-5; 4-5 is high. Sort quadrants important/urgent,
+important/not urgent, not important/urgent, neither; within each sort by
+2*importance+urgency, verified deadline and stable ID. A prerequisite may precede
+its dependent with an explanation. Blocked/deferred items stay visible but are
+not suggested as executable next actions until their conditions change.
+Capture incoming requests before switching work, preserve the current handoff,
+and separate proposed ideas from authorized work. Never invent deadlines.
+Start/update/final progress checklists distinguish completed, active and next
+steps. Read the latest available board before reports; disclose stale/local-only
+state. No personal secrets enter this public repository.
