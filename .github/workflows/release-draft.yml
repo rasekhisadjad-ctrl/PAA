@@ -1,6 +1,14 @@
-name: Prepare draft release
+name: Publish Windows version
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish after all full checks and asset uploads succeed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [source/VERSION]
 permissions:
   contents: read
 concurrency:
@@ -10,6 +18,8 @@ jobs:
   checks:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/sdd-quality.yml
+    with:
+      full-checks: true
   package:
     needs: checks
     if: github.ref == 'refs/heads/main'
@@ -57,4 +67,5 @@ jobs:
       - name: Prepare draft and upload allowlisted assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAA_PUBLISH_RELEASE: ${{ github.event_name == 'push' || inputs.publish == true }}
         run: python -X utf8 scripts/draft_release.py

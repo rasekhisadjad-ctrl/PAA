@@ -32,8 +32,11 @@ Node 18 ran the initial standalone JS checks; Node 24 is the CI/tooling target.
 Packaging requires a clean committed source tree, successful check/build/native
 smoke/history scan from that exact revision. It uses an explicit file allowlist,
 fixed ZIP entry times and raw file checksums. It refuses stale or failed evidence.
-Run the Draft release workflow only from main; final publication remains a
-separate owner decision. Source version is authoritative in `source/VERSION`.
+Changing `source/VERSION` on main triggers the Publish Windows version workflow.
+It requires full Windows/Linux/browser checks, builds and uploads a complete
+draft, then publishes the authorized version ZIP. Failed checks block publication.
+Manual dispatch defaults to draft-only unless its publish option is selected.
+Source version is authoritative in `source/VERSION`.
 The root manifest records release metadata, not copied historical test totals.
 
 Current browser checks are `quality/run-repository-browser.py`, real local HTTP
@@ -41,8 +44,14 @@ and disposable SQLite, both locales/themes and desktop/narrow layouts. The old
 `run-assistant-browser.py` exercises the retired email/plugin workflow and is
 retained for historical use, not represented as current UI acceptance.
 
+At the owner's request, long application checks are deferred for ordinary merges.
+The required repository gate runs SDD/Python/JavaScript/pattern checks. Run PAA
+quality manually for full Windows/Linux, browser and race checks; they remain
+mandatory for new executable releases. Existing Windows failures are listed in
+[convergence](../specs/059-github-maintenance/convergence-report.md).
+
 After the quality workflow reaches main, `scripts/paa.ps1 github-setup` enables
-the required aggregate gate without requiring a second reviewer account. The
+the required repository gate without requiring a second reviewer account. The
 agent manages routine PRs/merges after checks. No token belongs in Git or chat.
 Audit refresh is a reviewed action, never an automatic test or startup step.
 
@@ -50,3 +59,8 @@ Historical notes are preserved in [history](history/README.md). Their original
 version claims are not fresh acceptance. Missing fonts, target monorepo checks,
 real external credentials and Windows VDI acceptance must be reported honestly.
 No customer data is needed to compile or run deterministic tests.
+
+One-time existing delivery: `python scripts/package_existing.py` archives only
+the exact recorded 2.0.53 binary from the migration baseline. It refuses changed
+bytes, records binary/packaging revisions separately and asserts no fresh native
+acceptance. It cannot package a new version or satisfy the new-build release gate.

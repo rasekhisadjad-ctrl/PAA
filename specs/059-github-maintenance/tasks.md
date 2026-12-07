@@ -7,7 +7,9 @@
 - [x] T005 Implement check/build tooling and actual-result reports with deterministic fixture tests. [FR-005]
 - [x] T006 Add Windows/Linux/browser CI, an aggregate required gate, review templates and idempotent GitHub setup; correct shell containment found by the narrow-layout acceptance test. [FR-006]
 - [x] T008 Vendor the approved skills, track shared editor tasks, check ignore coverage and persist Sajad's communication preferences. [FR-008]
-- [ ] T007 Implement fail-closed allowlisted packaging, draft-only delivery and verified removal of the obsolete tracked binary. [FR-007]
+- [ ] T007 Implement fail-closed allowlisted packaging and version-triggered publication after full checks; remove obsolete tracked binary only after verified replacement. Tooling implemented, new build/replacement acceptance deferred. [FR-007]
+- [ ] T009 Publish an honestly identified archive of the existing 2.0.53 binary; lead README with download/run/guarded port recovery. [FR-009]
+- [x] T010 Persist duration estimates in owner guidance. [FR-010]
 
 Later phase tasks are appended before their implementation. Repository setting
 changes, publication and native acceptance remain explicitly recorded gates.

@@ -30,6 +30,7 @@ class SkillTests(unittest.TestCase):
 
     def test_owner_preferences_are_portable(self):
         s = (ROOT/'AGENTS.md').read_text(encoding='utf-8')
+        self.assertIn('time estimate',s)
         self.assertIn('سجاد',s)
         self.assertIn('اگه میخوای شمرده و ساده بهت توضیح بدم ماجرا رو',s)
 

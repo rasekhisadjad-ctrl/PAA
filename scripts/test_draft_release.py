@@ -1,5 +1,5 @@
 import unittest
-from draft_release import draft_payload
+from draft_release import draft_payload, publish_completed_release
 
 
 class DraftTests(unittest.TestCase):
@@ -15,6 +15,23 @@ class DraftTests(unittest.TestCase):
             draft_payload(manifest,'b'*40)
         with self.assertRaises(ValueError):
             draft_payload(manifest,'a'*40,{'draft':False})
+
+    def test_incomplete_upload_cannot_be_published(self):
+        def fake(method,path,data=None):
+            self.assertEqual(method,'GET')
+            return {'draft':True,'assets':[]}
+        with self.assertRaises(ValueError):
+            publish_completed_release(1,['package.zip'],fake)
+
+    def test_complete_draft_is_published_only_after_asset_check(self):
+        calls = []
+        def fake(method,path,data=None):
+            calls.append(method)
+            if method == 'GET':return {'draft':True,'assets':[{'name':'package.zip','size':1}]}
+            self.assertFalse(data['draft'])
+            return {'draft':False}
+        publish_completed_release(1,['package.zip'],fake)
+        self.assertEqual(calls,['GET','PATCH'])
 
 
 if __name__ == '__main__':

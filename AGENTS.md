@@ -15,13 +15,18 @@ experienced analyst with no coding, Git or VS Code background. Explain sensitive
 risks and unresolved decisions plainly; brevity is not permission to hide them
 or guess. When a subject becomes deep, offer «اگه میخوای شمرده و ساده بهت توضیح بدم ماجرا رو»
 and give a step-by-step explanation if he accepts.
+Before starting work, give an approximate time estimate; update it if the
+estimate changes. Sajad asked for this on 2026-12-07.
 
 The owner is an analyst, not a professional developer. Explain outcomes and
 acceptance steps in Persian. Make routine technical choices and execute checks;
 ask about business ambiguity. Prepare small branches and pull requests with
 evidence. The owner delegates branch management, PR review and ordinary merges
 to the agent after required checks pass; do not ask him to operate GitHub tools.
-Final executable publication and consequential product decisions remain his.
+Numbered version releases are authorized: after a source/VERSION change and
+successful full release checks, publish its Windows ZIP in Releases. Failed
+checks block a newly built release; never relabel an old EXE as a new version.
+Consequential product decisions remain his.
 For maintenance,
 read `docs/DEVELOPMENT.md`; for the owner's workflow, read
 `docs/ANALYST_GUIDE_FA.md`. Use relevant installed skills without requiring them

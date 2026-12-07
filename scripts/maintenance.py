@@ -269,7 +269,7 @@ def create_package(root, revision):
             raise ValueError('Missing or unsafe package input: '+name)
         payload[name] = file.read_bytes()
     manifest = {'version':read_version(root),'sourceRevision':revision,'target':'windows/amd64',
-                'compiler':build_info['compiler'],'status':'draft-only; final publication requires owner decision',
+                'compiler':build_info['compiler'],'status':'release candidate; publication requires successful full release workflow',
                 'files':{name:hashlib.sha256(data).hexdigest() for name,data in sorted(payload.items())},
                 'missingVisualAssets':build_info.get('missingVisualAssets',[]),
                 'acceptanceLimit':'Native startup is not Windows VDI, live AI/OAuth or target monorepo acceptance.'}

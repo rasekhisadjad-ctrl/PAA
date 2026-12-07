@@ -9,9 +9,7 @@ import urllib.request
 REPO = 'rasekhisadjad-ctrl/PAA'
 
 
-def api(method, path, data=None):
-    if not path.startswith('/repos/'+REPO+'/') and path != '/repos/'+REPO:
-        raise ValueError('GitHub request outside the configured repository')
+def credential_token():
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
     if not token:
         env = dict(os.environ,GIT_TERMINAL_PROMPT='0',GCM_INTERACTIVE='never')
@@ -22,6 +20,13 @@ def api(method, path, data=None):
         token = values.get('password')
         if result.returncode or not token:
             raise ValueError('GitHub authentication is needed in this terminal; do not paste a token into chat')
+    return token
+
+
+def api(method, path, data=None):
+    if not path.startswith('/repos/'+REPO+'/') and path != '/repos/'+REPO:
+        raise ValueError('GitHub request outside the configured repository')
+    token = credential_token()
     request = urllib.request.Request('https://api.github.com'+path,method=method,
         data=json.dumps(data).encode('utf-8') if data is not None else None,
         headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
@@ -44,11 +49,11 @@ def configure_repository(request=api):
         raise ValueError('Merge the workflow migration first; protecting main now would block the initial migration')
     request('PATCH','/repos/'+REPO,{'allow_auto_merge':False,'delete_branch_on_merge':True})
     policy = {
-        'required_status_checks':{'strict':True,'contexts':['Required quality gate']},
+        'required_status_checks':{'strict':True,'contexts':['Required repository gate']},
         'enforce_admins':True,
         'required_pull_request_reviews':{'required_approving_review_count':0,'require_code_owner_reviews':False},
         'restrictions':None,'allow_force_pushes':False,'allow_deletions':False,
         'required_conversation_resolution':True,
     }
     request('PUT','/repos/'+REPO+'/branches/main/protection',policy)
-    return {'protectedBranch':'main','requiredCheck':'Required quality gate','automaticPublication':False}
+    return {'protectedBranch':'main','requiredCheck':'Required repository gate','newVersionPublication':'requires full release checks'}

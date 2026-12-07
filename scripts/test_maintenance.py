@@ -71,7 +71,7 @@ class MaintenanceTests(unittest.TestCase):
         self.assertFalse(policy['allow_force_pushes'])
         self.assertFalse(policy['allow_deletions'])
         self.assertTrue(policy['enforce_admins'])
-        self.assertEqual(policy['required_status_checks']['contexts'],['Required quality gate'])
+        self.assertEqual(policy['required_status_checks']['contexts'],['Required repository gate'])
 
 
 if __name__ == '__main__':
