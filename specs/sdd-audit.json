@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review Windows fixture stream adapter imports",
-  "reviewedAt": "2026-12-07T22:15:01.315508+00:00",
+  "reason": "Review verified official 2.0.54 delivery and current ZIP inventory",
+  "reviewedAt": "2026-12-07T22:28:19.018625+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -16,11 +16,11 @@
     "AGENTS.md": "7b5bcf8fd5156fee6e03993ee2e59c19194d28cc4a0a772f70ba37b652a1427d",
     "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "4f843532579a3de600d5e8c02cb0ce4a6cc94c46615430f9521e43fe496e0bb6",
     "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "754e934f13e93307468976ac53bf08832cc8ee54ea6c056f4fcccaf94bb8a1a9",
-    "README.md": "89abcac24f3b9af8b180d84fa318a444afbdb4aa884a86b636026a1c21882877",
+    "README.md": "7a162a4b2fde0a5717e5088174e3336bda83eb53f387f94bd924145f380abf3c",
     "RESET_LOCAL_DATA.cmd": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
-    "WORKBOARD.md": "40612d9d7ae94e9ad762841b254366758ce77dbacccdf4decb9ad802946dadb8",
+    "WORKBOARD.md": "52410e277fd8cd7721c8acee5ad6ce5ac7f581c02df240e67e027a7db5f0310a",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",

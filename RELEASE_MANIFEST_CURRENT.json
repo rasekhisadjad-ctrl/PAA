@@ -1,15 +1,19 @@
 {
   "product": "Product Analysis Agent",
   "version": "2.0.54",
-  "status": "development-unreleased",
+  "status": "released",
   "architecture": "Windows x64",
   "edition": "PAA",
   "sddFeature": "specs/059-github-maintenance",
   "dataSchemaChanged": false,
   "fullBackupFormat": "PAABACKUP2; PAABACKUP1 restore supported",
   "limitations": [
-    "Go 1.27.4 build/native Windows/browser acceptance require actual successful runs; legacy test totals do not apply.",
-    "Some Persian font source assets are absent; inspect build.json before distribution."
+    "Windows VDI, live AI/OAuth and target monorepo acceptance remain separate.",
+    "The Vazirmatn variable font source asset is unavailable."
   ],
-  "previousRelease": "2.0.53"
+  "previousRelease": "2.0.53",
+  "sourceRevision": "60b49b0a9caa9790966a4ddccbb2283775f58b13",
+  "releaseUrl": "https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.54",
+  "workflowUrl": "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/47933166399",
+  "zipSHA256": "370332507030a8b0b93789518a1c8309e3e7c93f79e919acc45afda8bfd8187e"
 }
