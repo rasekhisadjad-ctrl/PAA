@@ -83,7 +83,7 @@ jobs:
           foreach ($log in @('go', 'vet')) {
             if (Test-Path ".artifacts/$log.log") { Get-Content ".artifacts/$log.log" -Tail 30 }
           }
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: quality-${{ matrix.os }}
@@ -123,7 +123,7 @@ jobs:
         run: |
           if (Test-Path .artifacts/browser.log) { Get-Content .artifacts/browser.log -Tail 45 }
           if (Test-Path .artifacts/browser-server.log) { Get-Content .artifacts/browser-server.log -Tail 25 }
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: browser-and-race
