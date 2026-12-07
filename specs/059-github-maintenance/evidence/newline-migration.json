@@ -1,0 +1,27 @@
+{
+  "baseline": "bdeb3c3",
+  "reproduction": "raw Git blob inventory assertion failed before implementation",
+  "files": [
+    {
+      "path": "RESET_LOCAL_DATA.cmd",
+      "oldInventory": "355fbc0b11a89caecba115ff45492721dbe4c8f3a320cf521e64a925af567a56",
+      "workingTree": "355fbc0b11a89caecba115ff45492721dbe4c8f3a320cf521e64a925af567a56",
+      "gitBlob": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
+      "sameAfterNewlineNormalization": true
+    },
+    {
+      "path": "RUN_DIAGNOSTICS.cmd",
+      "oldInventory": "e48518bccc61a1c45d6e7a460e05c7d7a470a696285664d1d05aa43876e8d49f",
+      "workingTree": "e48518bccc61a1c45d6e7a460e05c7d7a470a696285664d1d05aa43876e8d49f",
+      "gitBlob": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
+      "sameAfterNewlineNormalization": true
+    },
+    {
+      "path": "STOP_PRODUCT_ANALYSIS_AGENT.cmd",
+      "oldInventory": "fb4173f4ed0c4baa7d64f9eff831fbe42b00cd52507866f091ada3dc0eedea5e",
+      "workingTree": "fb4173f4ed0c4baa7d64f9eff831fbe42b00cd52507866f091ada3dc0eedea5e",
+      "gitBlob": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
+      "sameAfterNewlineNormalization": true
+    }
+  ]
+}

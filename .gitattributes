@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.exe -text
+*.zip -text
+*.pdf -text
+*.png -text
+*.woff -text
+*.woff2 -text
+*.ttf -text
+# Historical evidence and pinned source are byte-level records.
+specs/**/evidence/** -text
+docs/reference/spec-kit-upstream/** -text
