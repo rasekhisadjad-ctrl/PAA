@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
-import json, re, hashlib, subprocess
+import ast, json, os, re, hashlib, subprocess
+from audit_hashes import digest_file
 root=Path(__file__).resolve().parents[1]
 required=['.specify/memory/constitution.md','.specify/feature.json','.specify/templates/spec-template.md','.specify/templates/plan-template.md','.specify/templates/tasks-template.md','.specify/templates/checklist-template.md','.specify/scripts/powershell/check-prerequisites.ps1','.specify/scripts/bash/check-prerequisites.sh','AGENTS.md','source/sdd_runtime_v110.go','source/sdd_assets/constitution.md']
 for f in required:
@@ -25,17 +26,17 @@ for skill in ('constitution','specify','clarify','plan','checklist','tasks','ana
 print('PAA Spec Kit structure validated:',sum(1 for p in (root/'specs').iterdir() if p.is_dir()),'features, 9 agent skills.')
 
 # Semantics for the adopted baseline and corrective cycle, not presence-only checks.
-active=json.loads((root/'.specify/feature.json').read_text())['feature_dir']
-assert active==json.loads((root/'RELEASE_MANIFEST_CURRENT.json').read_text())['sddFeature'], 'Active feature drift'
-alltests='\n'.join(p.read_text() for p in (root/'source').glob('*_test.go'))
+active=json.loads((root/'.specify/feature.json').read_text(encoding='utf-8'))['feature_dir']
+assert active==json.loads((root/'RELEASE_MANIFEST_CURRENT.json').read_text(encoding='utf-8'))['sddFeature'], 'Active feature drift'
+alltests='\n'.join(p.read_text(encoding='utf-8') for p in (root/'source').glob('*_test.go'))
 for feature in sorted((root/'specs').iterdir()):
  if not feature.is_dir():continue
  tracepath=feature/'traceability.json'
  if not tracepath.exists():
   raise AssertionError(f'{feature.name}: missing semantic trace')
- spec=(feature/'spec.md').read_text();tasks=(feature/'tasks.md').read_text()
+ spec=(feature/'spec.md').read_text(encoding='utf-8');tasks=(feature/'tasks.md').read_text(encoding='utf-8')
  declared=set(re.findall(r'\*\*(FR-\d{3})\*\*',spec))
- rows=json.loads(tracepath.read_text())['requirements']
+ rows=json.loads(tracepath.read_text(encoding='utf-8'))['requirements']
  mapped=[r['requirement'] for r in rows]
  assert declared and set(mapped)==declared and len(mapped)==len(set(mapped)), f'{feature.name}: incomplete/duplicate FR mapping'
  taskids=re.findall(r'^- \[.\] (T\d{3})\b',tasks,re.M)
@@ -48,27 +49,39 @@ for feature in sorted((root/'specs').iterdir()):
   for file in row['code']:
    assert (root/file).is_file(), f'Missing implementation {file}'
   for test in row['tests']:
-   assert re.search(r'func '+re.escape(test)+r'\(',alltests), f'Missing test {test}'
+   if '::' in test:
+    file, symbol = test.split('::', 1)
+    testpath = (root/file).resolve()
+    assert testpath.is_relative_to(root) and testpath.suffix == '.py', f'Unsafe Python test reference {test}'
+    cls, method = symbol.split('.', 1)
+    tree = ast.parse(testpath.read_text(encoding='utf-8'))
+    assert method.startswith('test_') and any(isinstance(c, ast.ClassDef) and c.name == cls and any(isinstance(m, ast.FunctionDef) and m.name == method for m in c.body) for c in tree.body), f'Missing Python test {test}'
+   else:
+    assert re.search(r'func '+re.escape(test)+r'\(',alltests), f'Missing test {test}'
  assert 'NEEDS CLARIFICATION' not in spec, f'{feature.name}: unresolved product specification'
 print('Requirement/task/code/test trace references validated.')
-assistant=(root/'source/assistant_http.go').read_text()
+assistant=(root/'source/assistant_http.go').read_text(encoding='utf-8')
 routes=set(re.findall(r'"((?:GET|POST|PATCH|PUT|DELETE) /api/assistant/[^"\n]+)"',assistant))
-api=json.loads((root/'specs/023-tour-and-private-item-actions/contracts/openapi.json').read_text())
+api=json.loads((root/'specs/023-tour-and-private-item-actions/contracts/openapi.json').read_text(encoding='utf-8'))
 contract_routes={method.upper()+' '+path for path,ops in api['paths'].items() for method in ops}
 assert routes==contract_routes, f'Assistant HTTP route contract drift: {routes ^ contract_routes}'
-caps=(root/'source/assistant_contracts.go').read_text()
+caps=(root/'source/assistant_contracts.go').read_text(encoding='utf-8')
 caproutes=set(re.findall(r'"method": "([A-Z]+)", "path": "([^"\n]+)"',caps))
-capcontract=json.loads((root/'specs/011-codex-workspace/contracts/tool-inventory.json').read_text())
+capcontract=json.loads((root/'specs/011-codex-workspace/contracts/tool-inventory.json').read_text(encoding='utf-8'))
 assert caproutes=={(x['method'],x['path']) for x in capcontract['operations']}, 'Dynamic tool contract drift'
 upstream=root/'docs/reference/spec-kit-upstream'
-provenance=json.loads((upstream/'PROVENANCE.json').read_text())
+provenance=json.loads((upstream/'PROVENANCE.json').read_text(encoding='utf-8'))
 for path,want in provenance['sha256'].items():
  assert hashlib.sha256((upstream/path).read_bytes()).hexdigest()==want, f'Pinned upstream reference changed: {path}'
-req=subprocess.run(['bash',str(root/'.specify/scripts/bash/check-prerequisites.sh'),'--json','--require-spec','--require-tasks','--include-tasks'],capture_output=True,text=True)
+if os.name == 'nt':
+ command = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(root/'.specify/scripts/powershell/check-prerequisites.ps1'), '-Json', '-RequireSpec', '-RequireTasks', '-IncludeTasks']
+else:
+ command = ['bash',str(root/'.specify/scripts/bash/check-prerequisites.sh'),'--json','--require-spec','--require-tasks','--include-tasks']
+req=subprocess.run(command,capture_output=True,text=True,encoding='utf-8')
 assert req.returncode==0, req.stderr
 assert Path(json.loads(req.stdout)['FEATURE_DIR']).resolve()==(root/active).resolve(), 'Prerequisite selected wrong feature'
 print(f'All {len(routes)} assistant routes and active feature prerequisites validated.')
-audit=json.loads((root/'specs/sdd-audit.json').read_text())
+audit=json.loads((root/'specs/sdd-audit.json').read_text(encoding='utf-8'))
 for path,want in audit['filesSha256'].items():
- assert hashlib.sha256((root/path).read_bytes()).hexdigest()==want, f'Unreviewed SDD source/artifact drift: {path}; inspect change and refresh_sdd_audit.py with reason'
+ assert digest_file(root/path, audit.get('hashPolicy', 'raw-sha256'))==want, f'Unreviewed SDD source/artifact drift: {path}; inspect change and refresh_sdd_audit.py with reason'
 print('Reviewed source/spec/contract/test inventory hashes validated:',len(audit['filesSha256']))

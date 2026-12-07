@@ -12,7 +12,7 @@
     "Windows VDI, live AI connection and Confluence macro verification pending",
     "Live GitHub access from the application host depends on its network. The public archive was tested with a replay."
   ],
-  "sddFeature": "specs/058-analysis-verification",
+  "sddFeature": "specs/059-github-maintenance",
   "baselineReleaseTests": {
     "pass": 274,
     "skip": 27,
