@@ -145,6 +145,18 @@
       "tests": [
         "scripts/test_project_skills.py::SkillTests.test_owner_preferences_are_portable"
       ]
+    },
+    {
+      "requirement": "FR-011",
+      "task": "T011",
+      "code": [
+        "WORKBOARD.md",
+        "AGENTS.md",
+        "docs/ANALYST_GUIDE_FA.md"
+      ],
+      "tests": [
+        "scripts/test_repository_layout.py::LayoutTests.test_live_document_links_resolve"
+      ]
     }
   ]
 }
