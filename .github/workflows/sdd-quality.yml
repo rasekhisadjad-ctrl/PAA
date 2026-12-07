@@ -52,6 +52,7 @@ jobs:
             .artifacts/
             dist/build.json
           retention-days: 14
+          include-hidden-files: true
   browser:
     name: browser and race
     runs-on: ubuntu-24.04
@@ -76,12 +77,19 @@ jobs:
       - name: Controlled UI and concurrency checks
         shell: pwsh
         run: ./scripts/paa.ps1 check -Browser -Race
+      - name: Show controlled browser failure details
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path .artifacts/browser.log) { Get-Content .artifacts/browser.log -Tail 45 }
+          if (Test-Path .artifacts/browser-server.log) { Get-Content .artifacts/browser-server.log -Tail 25 }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: browser-and-race
           path: .artifacts/
           retention-days: 14
+          include-hidden-files: true
   quality-gate:
     name: Required quality gate
     if: always()

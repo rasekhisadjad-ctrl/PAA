@@ -7,6 +7,7 @@
 - [x] T005 Implement check/build tooling and actual-result reports with deterministic fixture tests. [FR-005]
 - [x] T006 Add Windows/Linux/browser CI, an aggregate required gate, review templates and idempotent GitHub setup. [FR-006]
 - [x] T008 Vendor the approved skills, track shared editor tasks, check ignore coverage and persist Sajad's communication preferences. [FR-008]
+- [ ] T007 Implement fail-closed allowlisted packaging, draft-only delivery and verified removal of the obsolete tracked binary. [FR-007]
 
 Later phase tasks are appended before their implementation. Repository setting
 changes, publication and native acceptance remain explicitly recorded gates.

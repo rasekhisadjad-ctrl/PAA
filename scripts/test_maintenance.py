@@ -25,7 +25,9 @@ class MaintenanceTests(unittest.TestCase):
                          {'pass':1,'fail':1,'skip':1})
 
     def test_failed_or_stale_checks_cannot_authorize_package(self):
-        good = {'revision':'a'*40,'dirty':False,'success':True,'checks':[{'name':'go','returncode':0}]}
+        checks = [{'name':n,'returncode':0} for n in ['sdd','python','toolchain','go','vet','javascript','public-scan']]
+        next(c for c in checks if c['name']=='go')['tests'] = {'pass':1}
+        good = {'revision':'a'*40,'dirty':False,'success':True,'checks':checks}
         require_checks(good,'a'*40)
         for change in [{'revision':'b'*40},{'dirty':True},{'success':False},
                        {'checks':[{'name':'go','returncode':1}]}]:

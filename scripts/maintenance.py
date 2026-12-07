@@ -53,9 +53,12 @@ def go_test_counts(output):
 
 
 def require_checks(report, revision):
+    required = {'sdd','python','toolchain','go','vet','javascript','public-scan'}
     if (report.get('revision') != revision or report.get('dirty') is not False
             or report.get('success') is not True or not report.get('checks')
-            or any(c.get('returncode') != 0 for c in report['checks'])):
+            or any(c.get('returncode') != 0 for c in report['checks'])
+            or not required.issubset({c['name'] for c in report['checks']})
+            or not any(c['name']=='go' and c.get('tests',{}).get('pass',0)>0 for c in report['checks'])):
         raise ValueError('Successful checks for this exact clean revision are required')
 
 
@@ -113,7 +116,8 @@ def scan(root=ROOT, history=False):
                 archive_count += 1
             except (OSError,ValueError,zipfile.BadZipFile,RuntimeError,subprocess.CalledProcessError) as error:
                 gaps.append({'path':name+'@'+sha[:12],'reason':type(error).__name__})
-    report = {'scope':'current tracked/unignored files and historical ZIPs' if history else 'current tracked/unignored files',
+    report = {'revision':git('rev-parse','HEAD',root=root),'dirty':bool(git('status','--porcelain',root=root)),
+              'history':history,'scope':'current tracked/unignored files and historical ZIPs' if history else 'current tracked/unignored files',
               'scannedFiles':len(paths),'historicalArchives':archive_count,'findings':findings,'coverageGaps':gaps,
               'manualReview':'Ownership, organizational material and licenses require owner review; pattern scanning cannot determine these rights.',
               'success':not findings and not gaps}
@@ -233,9 +237,56 @@ def smoke():
             write_json(ROOT/'.artifacts/native-smoke.json',report)
 
 
+def create_package(root, revision):
+    def load(name):
+        return json.loads((root/name).read_text(encoding='utf-8'))
+    require_checks(load('.artifacts/checks.json'),revision)
+    build_info = load('dist/build.json')
+    binary = root/'dist/ProductAnalysisAgent.exe'
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+    if (build_info.get('revision') != revision or build_info.get('dirty') is not False
+            or build_info.get('version') != read_version(root) or build_info.get('sha256') != digest
+            or not re.search(r'\bgo'+re.escape(GO_VERSION)+r'\b',build_info.get('compiler',''))):
+        raise ValueError('Build metadata/binary does not match this clean revision and pinned compiler')
+    native = load('.artifacts/native-smoke.json')
+    if native.get('revision') != revision or native.get('success') is not True or native.get('exeSHA256') != digest:
+        raise ValueError('Successful native startup evidence for this exact executable is required')
+    public = load('.artifacts/public-scan.json')
+    if public.get('revision') != revision or public.get('dirty') is not False or public.get('history') is not True or public.get('success') is not True:
+        raise ValueError('Successful current/history scan for this clean revision is required')
+    files = {'ProductAnalysisAgent.exe':binary}
+    for name in ['START_PRODUCT_ANALYSIS_AGENT.cmd','STOP_PRODUCT_ANALYSIS_AGENT.cmd','START_PAA_SILENT.vbs',
+                 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','LICENSE',
+                 'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
+        files[Path(name).name] = root/name
+    payload = {}
+    for name,file in files.items():
+        if file.is_symlink() or not file.resolve().is_relative_to(root.resolve()) or not file.is_file():
+            raise ValueError('Missing or unsafe package input: '+name)
+        payload[name] = file.read_bytes()
+    manifest = {'version':read_version(root),'sourceRevision':revision,'target':'windows/amd64',
+                'compiler':build_info['compiler'],'status':'draft-only; final publication requires owner decision',
+                'files':{name:hashlib.sha256(data).hexdigest() for name,data in sorted(payload.items())},
+                'missingVisualAssets':build_info.get('missingVisualAssets',[]),
+                'acceptanceLimit':'Native startup is not Windows VDI, live AI/OAuth or target monorepo acceptance.'}
+    payload['release-manifest.json'] = (json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+    archive = root/'dist'/('PAA-'+read_version(root)+'-windows-x64.zip')
+    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as output:
+        for name,data in sorted(payload.items()):
+            info = zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            output.writestr(info,data)
+    write_json(root/'dist/release-manifest.json',manifest)
+    sums = ''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'
+                   for p in [archive,root/'dist/release-manifest.json'])
+    (root/'dist/SHA256SUMS.txt').write_text(sums,encoding='ascii',newline='\n')
+    return archive
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['check','build','scan','smoke','github-setup'])
+    parser.add_argument('command',choices=['check','build','scan','smoke','github-setup','package'])
     parser.add_argument('--browser',action='store_true')
     parser.add_argument('--race',action='store_true')
     parser.add_argument('--history',action='store_true')
@@ -246,6 +297,10 @@ def main():
         build();return 0
     if args.command == 'smoke':
         smoke();return 0
+    if args.command == 'package':
+        if git('status','--porcelain'):
+            raise ValueError('Commit source changes before packaging; installation data is not a source input')
+        print(create_package(ROOT,git('rev-parse','HEAD')));return 0
     if args.command == 'github-setup':
         from github_maintenance import configure_repository
         write_json(ROOT/'.artifacts/github-settings.json',configure_repository());return 0

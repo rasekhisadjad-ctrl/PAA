@@ -86,6 +86,23 @@
       ]
     },
     {
+      "requirement": "FR-007",
+      "task": "T007",
+      "code": [
+        "scripts/maintenance.py",
+        "scripts/draft_release.py",
+        ".github/workflows/release-draft.yml",
+        "docs/INSTALLATION_FA.md"
+      ],
+      "tests": [
+        "scripts/test_package.py::PackageTests.test_only_allowlisted_files_and_verifiable_checksums",
+        "scripts/test_package.py::PackageTests.test_changed_binary_and_stale_evidence_block_packaging",
+        "scripts/test_package.py::PackageTests.test_dirty_and_failed_checks_block_packaging",
+        "scripts/test_draft_release.py::DraftTests.test_release_is_always_a_draft_from_the_built_revision",
+        "scripts/test_draft_release.py::DraftTests.test_stale_manifest_and_published_release_are_rejected"
+      ]
+    },
+    {
       "requirement": "FR-008",
       "task": "T008",
       "code": [

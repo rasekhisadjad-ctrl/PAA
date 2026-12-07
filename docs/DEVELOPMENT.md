@@ -16,6 +16,8 @@ Run the same maintenance commands locally and in CI:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paa.ps1 check
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paa.ps1 build
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paa.ps1 scan -History
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paa.ps1 smoke
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/paa.ps1 package
 ```
 
 On Linux use `pwsh -File scripts/paa.ps1 check -Race -Browser`. Browser checks
@@ -26,6 +28,22 @@ The checked-in Go language baseline remains 1.23, with compiler go1.27.4 pinned
 by the `toolchain` directive and enforced by the build tool. The initial local
 host had no Go compiler, so its original Go baseline could not be executed.
 Node 18 ran the initial standalone JS checks; Node 24 is the CI/tooling target.
+
+Packaging requires a clean committed source tree, successful check/build/native
+smoke/history scan from that exact revision. It uses an explicit file allowlist,
+fixed ZIP entry times and raw file checksums. It refuses stale or failed evidence.
+Run the Draft release workflow only from main; final publication remains a
+separate owner decision. Source version is authoritative in `source/VERSION`.
+The root manifest records release metadata, not copied historical test totals.
+
+Current browser checks are `quality/run-repository-browser.py`, real local HTTP
+and disposable SQLite, both locales/themes and desktop/narrow layouts. The old
+`run-assistant-browser.py` exercises the retired email/plugin workflow and is
+retained for historical use, not represented as current UI acceptance.
+
+After the quality workflow reaches main, `scripts/paa.ps1 github-setup` enables
+the required aggregate gate without requiring a second reviewer account. The
+agent manages routine PRs/merges after checks. No token belongs in Git or chat.
 Audit refresh is a reviewed action, never an automatic test or startup step.
 
 Historical notes are preserved in [history](history/README.md). Their original
