@@ -1,10 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed final release publication and explicit deferral evidence; retained Windows failures and existing binary provenance without claiming native acceptance",
-  "reviewedAt": "2026-12-07T11:54:40.771653+00:00",
+  "reason": "Reviewed trusted GitHub-hosted upload fallback for unchanged baseline binary after local uploads host returned 403; preserve exact version and verify server asset digests",
+  "reviewedAt": "2026-12-07T11:59:37.707315+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
+    ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
     ".gitignore": "2342a9e75b9f3d364c91b6cb0a1bf7362a34108620f61769ead675ac727f279c",
@@ -29,6 +30,7 @@
     "scripts/maintenance.py": "137a8b8af51074bef4a5c285e3de622e8012edc51ad1edb0923e388fc67b265d",
     "scripts/paa.ps1": "ff8b57106ff5dacc7162cc702f2e05ac58b94f96c754d4d8e0bacde7fd1e7515",
     "scripts/package_existing.py": "067a7a348cca0fbb020eb08cfc3d358027240073839ffcba3c3a34d445e15ce2",
+    "scripts/publish_existing.py": "e4dfb6845f0c830c86e7adb04809d4bdf1d9e92725defe2586b6edf11c41bb35",
     "scripts/test_audit_hashes.py": "6da88a1bcd413443c0d72d48def82e77de80dc6f2741536349f97f52d8480b9e",
     "scripts/test_draft_release.py": "1d25bbce14052322f2892687cdf1fac929a911fabb17b1f5c352fc6820b45f8f",
     "scripts/test_existing_package.py": "62bbe411f8656449a117b976bb5a8c93bf08061847ab395f1a4b825d2f39ce71",
@@ -601,6 +603,6 @@
     "specs/059-github-maintenance/plan.md": "76161fb7a406abac49be038bb0a286e8a87ce67bfeb601a688555612353c3b0f",
     "specs/059-github-maintenance/spec.md": "57e35b699a74ee93dfebad9dd27823fd280de252e6ac2b9937860eb1cc1b3646",
     "specs/059-github-maintenance/tasks.md": "6d94d127bb13fba72f464d68017a9389012e1406e8bb43ed4c51910f3225d27a",
-    "specs/059-github-maintenance/traceability.json": "c2230bdbba94beb685d982996cb85e72705d640ddd9ab9fea56faef32eeb706d"
+    "specs/059-github-maintenance/traceability.json": "ba77172eb0f14b3aa373697d88786d7756b6cf580980c3a405380ab1c7b68651"
   }
 }

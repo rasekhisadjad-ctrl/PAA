@@ -1,0 +1,31 @@
+name: Deliver existing 2.0.53 binary
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-existing-2.0.53
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Scan tracked files and historical archives
+        run: python -X utf8 scripts/maintenance.py scan --history
+      - name: Package exact existing binary and verify archive hashes
+        run: python -X utf8 scripts/package_existing.py
+      - name: Upload complete draft and publish existing version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -X utf8 scripts/publish_existing.py
