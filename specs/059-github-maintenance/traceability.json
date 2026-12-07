@@ -68,6 +68,37 @@
         "scripts/test_maintenance.py::MaintenanceTests.test_failed_or_stale_checks_cannot_authorize_package",
         "scripts/test_maintenance.py::MaintenanceTests.test_scanner_reports_locations_without_secret_values"
       ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        ".github/workflows/sdd-quality.yml",
+        "scripts/github_maintenance.py",
+        "source/repository_browser_test.go",
+        "quality/repository-ui.browser.cjs",
+        "quality/run-repository-browser.py"
+      ],
+      "tests": [
+        "scripts/test_maintenance.py::MaintenanceTests.test_github_setup_refuses_to_lock_out_initial_migration",
+        "scripts/test_maintenance.py::MaintenanceTests.test_github_policy_allows_solo_review_without_force_push",
+        "TestRepositoryBrowserFixture"
+      ]
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T008",
+      "code": [
+        ".agents/skills-inventory.json",
+        ".vscode/tasks.json",
+        "AGENTS.md",
+        ".gitignore"
+      ],
+      "tests": [
+        "scripts/test_project_skills.py::SkillTests.test_complete_portable_skill_inventory",
+        "scripts/test_project_skills.py::SkillTests.test_shared_tasks_not_ignored",
+        "scripts/test_project_skills.py::SkillTests.test_owner_preferences_are_portable"
+      ]
     }
   ]
 }

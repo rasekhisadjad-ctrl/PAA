@@ -9,7 +9,10 @@ import re
 import shutil
 import subprocess
 import sys
+import socket
+import tempfile
 import time
+import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,7 +170,7 @@ def check(browser=False, race=False):
         if race:
             run_logged('race',['go','test','-race','-json','-count=1','-run','TestSDD|TestAssistantEdit|TestAssistantPersisted','./...'],report,cwd=ROOT/'source')
         if browser:
-            run_logged('browser',[sys.executable,'-X','utf8','quality/run-assistant-browser.py'],report)
+            run_logged('browser',[sys.executable,'-X','utf8','quality/run-repository-browser.py'],report)
         report['success'] = all(c['returncode'] == 0 for c in report['checks'])
     finally:
         write_json(ROOT/'.artifacts/checks.json',report)
@@ -191,9 +194,48 @@ def build():
     print('Built '+str(binary),flush=True)
 
 
+def smoke():
+    if os.name != 'nt':
+        raise ValueError('Native smoke requires Windows; cross-compilation is not native execution')
+    with socket.socket() as existing:
+        if existing.connect_ex(('127.0.0.1',8765)) == 0:
+            raise ValueError('Close the running PAA instance before the isolated native smoke test')
+    revision = git('rev-parse','HEAD')
+    binary = ROOT/'dist/ProductAnalysisAgent.exe'
+    report = {'revision':revision,'version':read_version(),'success':False,
+              'scope':'native Windows startup/SQLite/health only; not VDI, UI or live provider acceptance'}
+    with tempfile.TemporaryDirectory(prefix='paa-native-') as temporary:
+        root = Path(temporary)
+        shutil.copyfile(binary,root/binary.name)
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0));port = sock.getsockname()[1]
+        env = dict(os.environ,PAA_DATA_HOME=str(root/'disposable-data'),
+                   PAA_BIND='127.0.0.1:'+str(port),PAA_SWAGGER_AUTO='0')
+        process = subprocess.Popen([str(root/binary.name),'--background'],env=env,cwd=root)
+        try:
+            for _ in range(100):
+                if process.poll() is not None:
+                    raise ValueError('Native application exited before health was ready')
+                try:
+                    with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/api/health',timeout=.5) as response:
+                        health = json.load(response)
+                    if health.get('version') != read_version() or not (root/'disposable-data/paa.db').is_file():
+                        raise ValueError('Native health/version/SQLite check failed')
+                    report['success'] = True
+                    report['exeSHA256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
+                    return
+                except OSError:
+                    time.sleep(.15)
+            raise ValueError('Native health readiness timed out')
+        finally:
+            if process.poll() is None:
+                process.terminate();process.wait(timeout=10)
+            write_json(ROOT/'.artifacts/native-smoke.json',report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['check','build','scan'])
+    parser.add_argument('command',choices=['check','build','scan','smoke','github-setup'])
     parser.add_argument('--browser',action='store_true')
     parser.add_argument('--race',action='store_true')
     parser.add_argument('--history',action='store_true')
@@ -202,6 +244,11 @@ def main():
         return 0 if check(args.browser,args.race) else 1
     if args.command == 'build':
         build();return 0
+    if args.command == 'smoke':
+        smoke();return 0
+    if args.command == 'github-setup':
+        from github_maintenance import configure_repository
+        write_json(ROOT/'.artifacts/github-settings.json',configure_repository());return 0
     report = scan(history=args.history)
     print(json.dumps({k:report[k] for k in ('scannedFiles','historicalArchives','findings','coverageGaps')},ensure_ascii=False))
     return 0 if report['success'] else 1

@@ -12,5 +12,5 @@ assert(html.includes('headings_v192.js'));
 assert(read('swagger_monitor.js').includes('paaSwaggerPollNotifications()},12000)')); // visible-only bounded background polling
 assert(read('swagger_monitor.js').includes('paaSwaggerPolling=true'));
 // The active UI now polls every 12 seconds only when visible; the old 120s timer was retired.
-assert(read('swagger_monitor.js').includes('if(!document.hidden)')); 
+assert(read('swagger_monitor.js').includes('if(!document.hidden)'));
 console.log('PASS session, Swagger export, adaptive notifications, font and navigation static regression');

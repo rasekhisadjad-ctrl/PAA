@@ -39,6 +39,34 @@ class MaintenanceTests(unittest.TestCase):
         self.assertNotIn(secret,json.dumps(findings))
         self.assertEqual(public_findings('readme.txt',b'No real token here.'),[])
 
+    def test_github_setup_refuses_to_lock_out_initial_migration(self):
+        import base64
+        from github_maintenance import configure_repository
+        calls = []
+        def fake_api(method,path,data=None):
+            calls.append(method)
+            return {'content':base64.b64encode(b'old workflow without aggregate').decode()}
+        with self.assertRaises(ValueError):
+            configure_repository(fake_api)
+        self.assertEqual(calls,['GET'])
+
+    def test_github_policy_allows_solo_review_without_force_push(self):
+        import base64
+        from github_maintenance import configure_repository
+        writes = []
+        def fake_api(method,path,data=None):
+            if method == 'GET':
+                return {'content':base64.b64encode(b'  quality-gate:\n').decode()}
+            writes.append((method,path,data))
+            return {}
+        configure_repository(fake_api)
+        policy = next(data for method,path,data in writes if method == 'PUT')
+        self.assertEqual(policy['required_pull_request_reviews']['required_approving_review_count'],0)
+        self.assertFalse(policy['allow_force_pushes'])
+        self.assertFalse(policy['allow_deletions'])
+        self.assertTrue(policy['enforce_admins'])
+        self.assertEqual(policy['required_status_checks']['contexts'],['Required quality gate'])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

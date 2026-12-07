@@ -9,6 +9,7 @@
 *.woff2 -text
 *.ttf -text
 # Historical evidence and pinned source are byte-level records.
-specs/**/evidence/** -text
+specs/**/evidence/** -text whitespace=cr-at-eol
 docs/reference/spec-kit-upstream/** -text
-docs/history/** -text
+docs/history/** -text whitespace=cr-at-eol
+.agents/skills/** -text whitespace=cr-at-eol
