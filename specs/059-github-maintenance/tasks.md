@@ -10,7 +10,7 @@
 - [ ] T007 Implement fail-closed allowlisted packaging and version-triggered publication after full checks; remove obsolete tracked binary only after verified replacement. Tooling implemented, new build/replacement acceptance deferred. [FR-007]
 - [x] T009 Publish an honestly identified archive of the existing 2.0.53 binary; lead README with download/run/guarded port recovery. Verified public release and server asset digests in delivery receipt. [FR-009]
 - [x] T010 Persist duration estimates in owner guidance. [FR-010]
-- [ ] T011 Add and seed the shared workboard, Eisenhower rules, cross-session handoff and concise progress checklists; verify its source links and publish to main. [FR-011]
+- [x] T011 Add and seed the shared workboard, Eisenhower rules, cross-session handoff and concise progress checklists; verify its source links and publish to main. PR 11 merged after successful repository checks; long application acceptance remains deferred. [FR-011]
 
 Later phase tasks are appended before their implementation. Repository setting
 changes, publication and native acceptance remain explicitly recorded gates.

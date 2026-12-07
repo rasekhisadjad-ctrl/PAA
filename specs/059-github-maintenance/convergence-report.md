@@ -64,3 +64,14 @@ is public, not a draft. The ZIP is 5,418,177 bytes, SHA-256
 `ccff687f2bd3c303f3c0f76996d13d6d9b52242f37e8bb22b5d5c7da6d0d487a`.
 See `evidence/delivery-receipt.json` for exact revision, assets and check links.
 This delivery does not close the new-build/native acceptance gates above.
+
+## Shared work continuity on 2026-12-07
+
+WORKBOARD.md and session/checklist guidance reached main at a538d24 via PR 11.
+The queue records deferred application acceptance, release dependencies, asset
+review, tool update PRs and three historically unchecked spec tasks (035 T002,
+035 T003, 036 T004) as needing reconciliation rather than asserted live defects.
+Four local layout/link tests passed; the required repository workflow passed
+on both push and PR (47817355229 / 47817494025). No long application tests were
+resumed. Project access and an up-to-date clone are required for another session
+to read this shared state; no out-of-session reminder service was installed.
