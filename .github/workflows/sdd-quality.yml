@@ -44,6 +44,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/paa.ps1 smoke
+      - name: Show check failure details
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($log in @('go', 'vet')) {
+            if (Test-Path ".artifacts/$log.log") { Get-Content ".artifacts/$log.log" -Tail 30 }
+          }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

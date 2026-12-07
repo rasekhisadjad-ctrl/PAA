@@ -40,8 +40,12 @@ const {chromium} = require('playwright');
       assert(await page.locator('.empty').count() > 0, 'dashboard empty state');
       for (const width of [1440, 390]) {
         await page.setViewportSize({width, height: 900});
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'horizontal containment');
         await page.screenshot({path: path.join(out, `ui-${locale}-${theme}-${width}.png`)});
+        const overflow = await page.evaluate(() => ({width: innerWidth, scroll: document.documentElement.scrollWidth,
+          elements: [...document.querySelectorAll('body *')].map(el => ({tag: el.tagName, class: el.className,
+            left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right}))
+            .filter(el => el.right > innerWidth + 1 || el.left < -1).slice(0, 12)}));
+        assert(overflow.scroll <= width, `horizontal containment ${locale}/${theme}/${width}: ${JSON.stringify(overflow)}`);
       }
       await page.locator('.logout').focus();
       assert.equal(await page.locator('.logout').evaluate(el => el === document.activeElement), true);
