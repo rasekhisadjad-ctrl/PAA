@@ -10,3 +10,5 @@ POST /api/businesses/{id}/analysis-hint takes an optional hint field and up to e
 A new analysis accepts a language preference for generated prose.
 
 POST /api/businesses/{id}/code-repository with github=true, an ordinary public repository URL and no token does not require Git. Empty branch means HEAD; an explicit ref is preserved. Repository archives share the 100 MiB download and existing indexing limits. A failed transfer never activates a partial source. Private/token and directory/file imports keep their existing Git path.
+
+Public repository archives use the GitHub zipball API and retry through codeload when that API is unreachable, forbidden, missing or returns a server failure. Rate limits and capacity failures are not retried. Only a single HTTPS redirect to codeload.github.com is followed; no authorization header is sent.
