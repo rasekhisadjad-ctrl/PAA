@@ -1809,6 +1809,9 @@ const paaEnglishLabels = Object.freeze({
   "حداقل یکی از منابع ثبت‌شده یا اتصال هوش مصنوعی این تحلیل در دسترس نیست.": "At least one of this run\u2019s pinned sources or AI connection is unavailable.",
   "در صفحهٔ بیزنس منابع و در تنظیمات هوش مصنوعی اتصال را بررسی کنید.": "Check the business sources and the connection in AI settings.",
   "ساخت فایل خروجی کامل نشد": "The output file could not be generated",
+  "فضای دیسک کافی نیست": "Not enough disk space",
+  "فضای ذخیره‌سازی دستگاهی که برنامه روی آن اجرا می‌شود برای ذخیرهٔ فایل کافی نیست.": "The computer running the application does not have enough disk space to save the file.",
+  "روی دستگاه میزبان فضای خالی ایجاد کنید؛ پوشهٔ داده‌های برنامه را حذف نکنید. سپس عملیات ناموفق را دوباره بررسی کنید.": "Free space on the application host without deleting the application data folder. Then revisit the failed operation.",
   "سامانه نتوانست مستند یا فایل قابل دانلود را تولید کند.": "The document or downloadable file could not be generated.",
   "دوباره برای دریافت خروجی تلاش کنید. اگر خطا تکرار شد، گزارش فنی را به پشتیبانی بدهید.": "Try generating the output again. If the error recurs, share the technical report with support.",
   "ثبت ساختار بیزنس ناموفق بود. دوباره تلاش کنید.": "Could not save the business structure. Please try again.",
@@ -1885,6 +1888,7 @@ const paaIssueCopy = {
  ANALYSIS_SCOPE: ["دامنهٔ انتخاب‌شده پیدا نشد", "بخش یا سرویس انتخاب‌شده در نسخهٔ منبعِ این تحلیل پیدا نشد.", "سرویس‌ها را دوباره از منبع فعال بررسی کنید و دامنهٔ تحلیل را انتخاب کنید."],
  ANALYSIS_PREREQUISITE: ["پیش‌نیازهای تحلیل در دسترس نیستند", "حداقل یکی از منابع ثبت‌شده یا اتصال هوش مصنوعی این تحلیل در دسترس نیست.", "در صفحهٔ بیزنس منابع و در تنظیمات هوش مصنوعی اتصال را بررسی کنید."],
  OUTPUT_GENERATION: ["ساخت فایل خروجی کامل نشد", "سامانه نتوانست مستند یا فایل قابل دانلود را تولید کند.", "دوباره برای دریافت خروجی تلاش کنید. اگر خطا تکرار شد، گزارش فنی را به پشتیبانی بدهید."],
+ STORAGE_FULL: ['فضای دیسک کافی نیست','فضای ذخیره‌سازی دستگاهی که برنامه روی آن اجرا می‌شود برای ذخیرهٔ فایل کافی نیست.','روی دستگاه میزبان فضای خالی ایجاد کنید؛ پوشهٔ داده‌های برنامه را حذف نکنید. سپس عملیات ناموفق را دوباره بررسی کنید.'],
  UNCLASSIFIED: ['علت خطا نیاز به بررسی دارد','سامانه نتوانست علت دقیق توقف را از اطلاعات موجود تشخیص دهد.','گزارش فنی را دریافت کنید و برای بررسی به پشتیبانی بدهید.'],
 };
 
@@ -1892,6 +1896,7 @@ function paaIssueCode(raw) {
  const text=String(raw??'').trim();
  const stable=text.split(/[ ·]/,1)[0];
  if(Object.hasOwn(paaIssueCopy,stable))return stable;
+ if(/there is not enough space on the disk|the disk is full|no space left on device/i.test(text))return 'STORAGE_FULL';
  const oauth=/chatgpt token refresh|\/oauth\/token/i.test(text);
  const timeout=/timeout|timed out|deadline exceeded|مهلت پاسخ|http (408|504)/i.test(text);
  const refused=/connection refused|actively refused/i.test(text);

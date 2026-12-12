@@ -15,6 +15,8 @@ func publicIssue(detail string) string {
 	tls := hasIssueText(text, "x509:", "certificate signed by", "tls handshake", "certificate verify failed")
 	network := refused || dns || tls || hasIssueText(text, "dial tcp", "connectex:", "network is unreachable", "connection reset", "transport_or_timeout", "خطا در شبکه")
 	switch {
+	case hasIssueText(text, "there is not enough space on the disk", "the disk is full", "no space left on device"):
+		return "STORAGE_FULL"
 	case oauth && timeout:
 		return "AI_OAUTH_TIMEOUT"
 	case oauth && network:
