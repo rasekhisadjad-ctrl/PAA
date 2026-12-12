@@ -166,6 +166,22 @@ func githubCodeZIPResponse(ctx context.Context, client *http.Client, target gith
 			return nil, err
 		}
 		request.Header.Set("Accept", "application/vnd.github+json")
+		response, err := public.Do(request)
+		if err == nil && response.StatusCode != 403 && response.StatusCode != 404 && response.StatusCode < 500 {
+			return response, nil
+		}
+		if response != nil {
+			response.Body.Close()
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		// Some managed networks deny API archives but allow direct downloads.
+		endpoint = url.URL{Scheme: "https", Host: "codeload.github.com", Path: "/" + target.repo + "/zip/" + target.ref}
+		request, err = http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
+		if err != nil {
+			return nil, err
+		}
 		return public.Do(request)
 	}
 	if token == "" && !strings.Contains(target.ref, "/") {

@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review public archive redirect allowlist regression tests",
-  "reviewedAt": "2026-12-12T12:50:37.173578+00:00",
+  "reason": "Review alternate public archive endpoint after local API 403 and codeload 200 evidence",
+  "reviewedAt": "2026-12-12T12:52:48.307011+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -109,8 +109,8 @@
     "source/field_notes.go": "c68e4e1e0dd45aa6585d465b9625438f67b4b2e72bc71817e1c2aa1bc7f01426",
     "source/field_notes_test.go": "f45f586fbe492f8c09eb407389bf759f53e053c7f9e917d218bae6f0640ed2dd",
     "source/formal_analysis_notes.go": "cda4b6c5976d03fd6c7d42d097994b8d6e159508c22fd467936ff31a50858768",
-    "source/github_code_zip.go": "3c3de3b0bb64d881c8745e14c2f077620834bc648737af2c75c10d78a522fd56",
-    "source/github_code_zip_test.go": "38b9262d62ea71fc33ca49d7233426b386d3647a4f35ae9ad65ec9e4447a2fc2",
+    "source/github_code_zip.go": "2c8e9b9ff5f71bc681c575bcfdd2447597df2cfc958852245101f61d8eac982e",
+    "source/github_code_zip_test.go": "5a00f1da5905f8888381080e61399c0d9afa8903be4936aa0e7629806b283413",
     "source/go.mod": "c806eca92a50dfdf55c1450c56932cd34423efef9b98f664fc492a799493da78",
     "source/image_attribution.go": "e833696403d5e66e0f19062c1b4ad2501e531977efbf314f4f340623f5453805",
     "source/interface_polish_test.go": "c6db8c0ff0df42bd0a8eaf42bd9f0eb470f469e6ca3dd469a604e08845a58516",

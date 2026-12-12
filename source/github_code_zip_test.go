@@ -17,10 +17,11 @@ import (
 func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
 	for _, tc := range []struct {
 		name, branch, ref string
-		status int
+		status            int
 	}{
 		{"default", "", "HEAD", 200},
 		{"branch", "release/v2", "release/v2", 200},
+		{"alternate", "", "HEAD", 200},
 		{"failed", "", "HEAD", 403},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -31,33 +32,60 @@ func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
 			var archive bytes.Buffer
 			writer := zip.NewWriter(&archive)
 			part, err := writer.Create("project-commit/src/Card.java")
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			fmt.Fprintln(part, `@GetMapping("/cards")`)
-			if err := writer.Close(); err != nil { t.Fatal(err) }
+			if err := writer.Close(); err != nil {
+				t.Fatal(err)
+			}
 			oldTransport := http.DefaultTransport
 			t.Cleanup(func() { http.DefaultTransport = oldTransport })
 			requests := 0
 			http.DefaultTransport = githubZIPTransport(func(req *http.Request) (*http.Response, error) {
 				requests++
-				if req.URL.Scheme != "https" || req.URL.Host != "api.github.com" || req.URL.Path != "/repos/acme/project/zipball/"+tc.ref || req.Header.Get("Authorization") != "" {
+				host, path := "api.github.com", "/repos/acme/project/zipball/"+tc.ref
+				if requests == 2 {
+					host, path = "codeload.github.com", "/acme/project/zip/"+tc.ref
+				}
+				if req.URL.Scheme != "https" || req.URL.Host != host || req.URL.Path != path || req.Header.Get("Authorization") != "" {
 					t.Fatalf("unexpected public archive request: %s", req.URL)
 				}
-				return &http.Response{StatusCode: tc.status, ContentLength: int64(archive.Len()), Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(archive.Bytes()))}, nil
+				status := tc.status
+				if tc.name == "alternate" && requests == 1 {
+					status = 403
+				}
+				return &http.Response{StatusCode: status, ContentLength: int64(archive.Len()), Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(archive.Bytes()))}, nil
 			})
 			body, err := json.Marshal(map[string]any{"name": "https://github.com/acme/project.git", "github": true, "branch": tc.branch})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			request := httptest.NewRequest("POST", "/api/businesses/30/code-repository", bytes.NewReader(body))
 			request.SetPathValue("id", "30")
 			response := httptest.NewRecorder()
 			app.importRepository(response, request, &s.state.Users[0])
-			if requests != 1 { t.Fatalf("archive requests=%d; response=%d %s", requests, response.Code, response.Body.String()) }
+			wantRequests := 1
+			if tc.name == "alternate" || tc.name == "failed" {
+				wantRequests = 2
+			}
+			if requests != wantRequests {
+				t.Fatalf("archive requests=%d
+				response=%d %s", requests, response.Code, response.Body.String())
+			}
 			if tc.status != 200 {
-				if response.Code < 400 || len(s.state.Sources) != 1 || !s.state.Sources[0].IsCurrent { t.Fatal("failed transfer replaced prior source") }
+				if response.Code < 400 || len(s.state.Sources) != 1 || !s.state.Sources[0].IsCurrent {
+					t.Fatal("failed transfer replaced prior source")
+				}
 				return
 			}
-			if response.Code != 200 || len(s.state.Sources) != 2 || s.state.Sources[0].IsCurrent || !s.state.Sources[1].IsCurrent { t.Fatalf("import failed: %d %s", response.Code, response.Body.String()) }
+			if response.Code != 200 || len(s.state.Sources) != 2 || s.state.Sources[0].IsCurrent || !s.state.Sources[1].IsCurrent {
+				t.Fatalf("import failed: %d %s", response.Code, response.Body.String())
+			}
 			index, err := os.ReadFile(s.state.Sources[1].Path)
-			if err != nil || !strings.Contains(string(index), "/cards") { t.Fatalf("missing imported source: %v", err) }
+			if err != nil || !strings.Contains(string(index), "/cards") {
+				t.Fatalf("missing imported source: %v", err)
+			}
 		})
 	}
 }
@@ -74,17 +102,28 @@ func TestGitHubPublicRepositoryRedirects(t *testing.T) {
 			requests := 0
 			client := githubCodeZIPClient(githubZIPTransport(func(req *http.Request) (*http.Response, error) {
 				requests++
-				if req.Header.Get("Authorization") != "" { t.Fatal("public archive sent authorization") }
+				if req.Header.Get("Authorization") != "" {
+					t.Fatal("public archive sent authorization")
+				}
 				status, headers := 200, make(http.Header)
-				if requests == 1 { status = 302; headers.Set("Location", target) }
+				if requests == 1 {
+					status = 302
+					headers.Set("Location", target)
+				}
 				return &http.Response{StatusCode: status, Header: headers, Body: io.NopCloser(strings.NewReader(""))}, nil
 			}))
 			response, err := githubCodeZIPResponse(context.Background(), client, githubCodeZIP{repo: "acme/project", ref: "HEAD"}, "")
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			defer response.Body.Close()
 			want := 1
-			if target == "https://codeload.github.com/acme/project/legacy.zip/HEAD" { want = 2 }
-			if requests != want { t.Fatalf("followed unsafe redirect: requests=%d want=%d", requests, want) }
+			if target == "https://codeload.github.com/acme/project/legacy.zip/HEAD" {
+				want = 2
+			}
+			if requests != want {
+				t.Fatalf("followed unsafe redirect: requests=%d want=%d", requests, want)
+			}
 		})
 	}
 }
