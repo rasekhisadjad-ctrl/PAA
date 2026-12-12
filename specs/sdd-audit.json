@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review corrected WORKBOARD diagnostic isolation handoff",
-  "reviewedAt": "2026-12-12T07:03:56.088053+00:00",
+  "reason": "Review spec and failing no-Git repository import regression",
+  "reviewedAt": "2026-12-12T12:46:11.638707+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -110,7 +110,7 @@
     "source/field_notes_test.go": "f45f586fbe492f8c09eb407389bf759f53e053c7f9e917d218bae6f0640ed2dd",
     "source/formal_analysis_notes.go": "cda4b6c5976d03fd6c7d42d097994b8d6e159508c22fd467936ff31a50858768",
     "source/github_code_zip.go": "9143d8c8dfa660b8b2d4a0b0061c461475ad88bb94950a95a72b06542387f98c",
-    "source/github_code_zip_test.go": "b4de7fb67c5050f549ae697639deaf4c27e161fc4f6881fa9311319232bb0758",
+    "source/github_code_zip_test.go": "591e7f85a35ba05474275e562db9570b4881118a2e0303077043a0ba2bd719b6",
     "source/go.mod": "c806eca92a50dfdf55c1450c56932cd34423efef9b98f664fc492a799493da78",
     "source/image_attribution.go": "e833696403d5e66e0f19062c1b4ad2501e531977efbf314f4f340623f5453805",
     "source/interface_polish_test.go": "c6db8c0ff0df42bd0a8eaf42bd9f0eb470f469e6ca3dd469a604e08845a58516",
@@ -612,10 +612,10 @@
     "specs/059-github-maintenance/tasks.md": "fda8753e0f5f2f7975cbc55ef6ea7c13e019b205465cd4136a90e2d22908c512",
     "specs/059-github-maintenance/traceability.json": "943c7638857651a18e1a8004d860f8b674502de10d8e31ab0e507e3410eda4e8",
     "specs/060-source-intake-and-response-scope/checklists/requirements.md": "e6e139e3fd1e64715d47f39832dacfadab3a863fd6a931dcd8d552228e2fcb46",
-    "specs/060-source-intake-and-response-scope/contracts/contract.md": "f46526267abf42ec818dcbe2c3838ca5cc242e81c1e599c54f27075ea618a203",
-    "specs/060-source-intake-and-response-scope/plan.md": "ffa86b3676bd9a5acc4bc31f637aaca59f4738cbd65bb87192cbffc1d0a0c135",
-    "specs/060-source-intake-and-response-scope/spec.md": "3126b9a0c12d05c0df375fc5f71523d2e531cb38bf15d985bbc6fa63c95b331f",
-    "specs/060-source-intake-and-response-scope/tasks.md": "92c9eef72a7766e0524cb844ff55235f794ddad69b4a21cbd6f07b2657c3687b",
-    "specs/060-source-intake-and-response-scope/traceability.json": "5dc1ad7b470e70d49d38a97e0819cadeb0641ecbdd6148f37d1f4ffaffc73e04"
+    "specs/060-source-intake-and-response-scope/contracts/contract.md": "4018a08ff97c7e7ebc88d3154064a20133a8290b110047d299e6426c8145078f",
+    "specs/060-source-intake-and-response-scope/plan.md": "d7723e8eb82f7c92d972aefb2876f55c19df9541ce1ff938495de6e4843ed9c1",
+    "specs/060-source-intake-and-response-scope/spec.md": "499d02cfded48fec51edbef18af9be3f259094dd3b15be55707870e7cf259e7a",
+    "specs/060-source-intake-and-response-scope/tasks.md": "a5b4884c97ee0b157bb750ec57666ee606f4d59b6ccd708023cfa38077678693",
+    "specs/060-source-intake-and-response-scope/traceability.json": "31030be8c2195d56d4855bbd55adb5d737352d029719b398fdf0f1d9f22fbffd"
   }
 }

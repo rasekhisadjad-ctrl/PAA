@@ -4,12 +4,63 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
+
+func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
+	for _, tc := range []struct {
+		name, branch, ref string
+		status int
+	}{
+		{"default", "", "HEAD", 200},
+		{"branch", "release/v2", "release/v2", 200},
+		{"failed", "", "HEAD", 403},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, app, _ := v190Fixture(t)
+			s.state.Businesses = []BusinessNode{{ID: 30, TeamID: 10, Name: "fixture"}}
+			s.state.Sources = []BusinessSource{{ID: 40, BusinessID: 30, SourceType: "BACKEND_CODE", IsCurrent: true}}
+			t.Setenv("PATH", t.TempDir())
+			var archive bytes.Buffer
+			writer := zip.NewWriter(&archive)
+			part, err := writer.Create("project-commit/src/Card.java")
+			if err != nil { t.Fatal(err) }
+			fmt.Fprintln(part, `@GetMapping("/cards")`)
+			if err := writer.Close(); err != nil { t.Fatal(err) }
+			oldTransport := http.DefaultTransport
+			t.Cleanup(func() { http.DefaultTransport = oldTransport })
+			requests := 0
+			http.DefaultTransport = githubZIPTransport(func(req *http.Request) (*http.Response, error) {
+				requests++
+				if req.URL.Scheme != "https" || req.URL.Host != "api.github.com" || req.URL.Path != "/repos/acme/project/zipball/"+tc.ref || req.Header.Get("Authorization") != "" {
+					t.Fatalf("unexpected public archive request: %s", req.URL)
+				}
+				return &http.Response{StatusCode: tc.status, ContentLength: int64(archive.Len()), Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(archive.Bytes()))}, nil
+			})
+			body, err := json.Marshal(map[string]any{"name": "https://github.com/acme/project.git", "github": true, "branch": tc.branch})
+			if err != nil { t.Fatal(err) }
+			request := httptest.NewRequest("POST", "/api/businesses/30/code-repository", bytes.NewReader(body))
+			request.SetPathValue("id", "30")
+			response := httptest.NewRecorder()
+			app.importRepository(response, request, &s.state.Users[0])
+			if requests != 1 { t.Fatalf("archive requests=%d; response=%d %s", requests, response.Code, response.Body.String()) }
+			if tc.status != 200 {
+				if response.Code < 400 || len(s.state.Sources) != 1 || !s.state.Sources[0].IsCurrent { t.Fatal("failed transfer replaced prior source") }
+				return
+			}
+			if response.Code != 200 || len(s.state.Sources) != 2 || s.state.Sources[0].IsCurrent || !s.state.Sources[1].IsCurrent { t.Fatalf("import failed: %d %s", response.Code, response.Body.String()) }
+			index, err := os.ReadFile(s.state.Sources[1].Path)
+			if err != nil || !strings.Contains(string(index), "/cards") { t.Fatalf("missing imported source: %v", err) }
+		})
+	}
+}
 
 func TestGitHubCodeZIPLink(t *testing.T) {
 	for _, tc := range []struct {
