@@ -6,3 +6,4 @@
 - [x] T004 [FR-004] Validate the shared dismissible foreground error dialog.
 - [x] T005 [FR-005] Generalize file import and GitHub source selection.
 - [x] T006 [FR-006] Store combined hints and use formal locale-aware report prose.
+- [x] T007 [FR-007] Reproduce public repository import without Git, reuse bounded archive ingestion and verify source preservation and redirect restrictions.

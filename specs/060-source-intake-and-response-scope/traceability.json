@@ -80,6 +80,18 @@
         "TestSaveCombinedTextAndHintFiles",
         "TestFormalSwaggerReportNotes"
       ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T007",
+      "code": [
+        "source/code_repositories.go",
+        "source/github_code_zip.go"
+      ],
+      "tests": [
+        "TestGitHubPublicRepositoryWithoutGit",
+        "TestGitHubPublicRepositoryRedirects"
+      ]
     }
   ]
 }

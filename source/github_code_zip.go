@@ -126,7 +126,14 @@ func readGitHubCodeZIP(ctx context.Context, client *http.Client, target githubCo
 		return "", githubZIPProblem{413, githubZIPTooLarge}
 	}
 
-	index, err := indexSourceAsset(ctx, archive, target.file)
+	name := target.file
+	if name == "" {
+		name = "source.zip"
+	}
+	index, err := indexSourceAsset(ctx, archive, name)
+	if target.file == "" && errors.Is(err, errCodeIndexEmpty) {
+		index, err = indexSinglePackagedSource(ctx, archive)
+	}
 	switch {
 	case errors.Is(err, errCodeIndexEmpty):
 		return "", githubZIPProblem{422, githubZIPNoCode}
@@ -140,6 +147,43 @@ func readGitHubCodeZIP(ctx context.Context, client *http.Client, target githubCo
 }
 
 func githubCodeZIPResponse(ctx context.Context, client *http.Client, target githubCodeZIP, token string) (*http.Response, error) {
+	if target.file == "" {
+		// This branch handles public snapshots only; tokens never reach redirects.
+		if token != "" {
+			return nil, errors.New(githubZIPTokenError)
+		}
+		public := *client
+		public.CheckRedirect = func(req *http.Request, previous []*http.Request) error {
+			if len(previous) != 1 || req.URL.Scheme != "https" || req.URL.Host != "codeload.github.com" || req.URL.User != nil {
+				return http.ErrUseLastResponse
+			}
+			req.Header.Del("Authorization")
+			return nil
+		}
+		endpoint := url.URL{Scheme: "https", Host: "api.github.com", Path: "/repos/" + target.repo + "/zipball/" + target.ref}
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
+		if err != nil {
+			return nil, err
+		}
+		request.Header.Set("Accept", "application/vnd.github+json")
+		response, err := public.Do(request)
+		if err == nil && response.StatusCode != 403 && response.StatusCode != 404 && response.StatusCode < 500 {
+			return response, nil
+		}
+		if response != nil {
+			response.Body.Close()
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		// Some managed networks deny API archives but allow direct downloads.
+		endpoint = url.URL{Scheme: "https", Host: "codeload.github.com", Path: "/" + target.repo + "/zip/" + target.ref}
+		request, err = http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
+		if err != nil {
+			return nil, err
+		}
+		return public.Do(request)
+	}
 	if token == "" && !strings.Contains(target.ref, "/") {
 		raw := url.URL{Scheme: "https", Host: "raw.githubusercontent.com", Path: "/" + target.repo + "/" + target.ref + "/" + target.file}
 		request, err := http.NewRequestWithContext(ctx, http.MethodGet, raw.String(), nil)
