@@ -15,12 +15,18 @@ func TestPublicFailureClassification(t *testing.T) {
 		{"AI Provider is not usable: authorization failed", "AI_CONNECTION"},
 		{"دریافت مدل‌های AI ناموفق بود: HTTP 429 with SECRET_FIXTURE", "RATE_LIMIT"},
 		{"Documentation rendering failed: private/path", "OUTPUT_GENERATION"},
+		{`Export rendering failed: write C:\private\SECRET_FIXTURE.html: There is not enough space on the disk.`, "STORAGE_FULL"},
+		{"write /private/SECRET_FIXTURE: no space left on device", "STORAGE_FULL"},
+		{"AI provider output: The disk is full.", "STORAGE_FULL"},
 		{"دامنهٔ بخش در مستند مبنا پیدا نشد.", "ANALYSIS_SCOPE"},
 		{"بارگذاری فایل الزامی است", ""},
 	} {
 		if issue := publicIssue(tc.raw); issue != tc.code {
 			t.Errorf("%q: got %q want %q", tc.raw, issue, tc.code)
 		}
+	}
+	if got := publicDiagnostic(`Export rendering failed: C:\private\SECRET_FIXTURE: There is not enough space on the disk.`); got != "STORAGE_FULL" {
+		t.Fatalf("disk-full diagnostic must be safe: %q", got)
 	}
 	w := httptest.NewRecorder()
 	localizedErrorResponse(w, 400, `اتصال OpenAI ناموفق بود: dial tcp 192.0.2.1:443: connect: connection refused SECRET_FIXTURE`)

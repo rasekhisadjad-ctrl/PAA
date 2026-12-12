@@ -24,6 +24,18 @@
       "tests": [
         "TestReadableErrorPresentation"
       ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/localization_errors.go",
+        "source/web/messages.js"
+      ],
+      "tests": [
+        "TestPublicFailureClassification",
+        "TestReadableErrorPresentation"
+      ]
     }
   ]
 }

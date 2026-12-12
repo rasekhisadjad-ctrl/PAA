@@ -10,6 +10,20 @@ function load(english) {
  vm.runInContext(scripts('messages.js')+'\n'+app.slice(app.indexOf('function bidiError'),app.indexOf('const icon='))+app.slice(app.indexOf('function renderAnalysisNotices'),app.indexOf('function paaAIDisplay')),ctx);
  return ctx;
 }
+test('disk-full failures explain storage and redact paths in both locales', () => {
+ for (const english of [false,true]) {
+  const ctx=load(english);
+  for (const reason of ['There is not enough space on the disk.','The disk is full.','no space left on device']) {
+   const raw='Export rendering failed: write C:\\private\\SECRET_FIXTURE.html: '+reason;
+   assert.equal(ctx.paaIssueCode(raw),'STORAGE_FULL');
+   const info=ctx.paaIssueInfo(raw);
+   assert.match(info.title,english?/disk space/i:/فضای دیسک/);
+   assert.doesNotMatch(JSON.stringify(info),/SECRET_FIXTURE|C:\\private/);
+   if(english)assert.doesNotMatch(JSON.stringify(info),/[\u0600-\u06ff]/);
+   assert.equal(ctx.paaIssueInfo('STORAGE_FULL').code,'STORAGE_FULL');
+  }
+ }
+});
 test('legacy OAuth refusal is actionable and diagnostic codes remain LTR', () => {
  for (const english of [false,true]) {
   const ctx = load(english);
