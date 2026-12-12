@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review spec and failing no-Git repository import regression",
-  "reviewedAt": "2026-12-12T12:46:11.638707+00:00",
+  "reason": "Review bounded public repository archive import after exact no-Git reproduction",
+  "reviewedAt": "2026-12-12T12:50:02.701647+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -88,7 +88,7 @@
     "source/bills_source.go": "f3c7bee2f8daab0e0b3b9651688c8e1c6765d0d78305d27c9bbadd648f2690c3",
     "source/bills_source_test.go": "aec3ace07fcc85b5b05a561b33433ec6d19b59243c245841a19bf5402d55b979",
     "source/canonical_services_v198.go": "78334bfcababe27d0250f5e6549d88abf269fab3f5d57a26fa5f5e0e9f8e869a",
-    "source/code_repositories.go": "cc26f418f2d86ef081f322d0465558169dc897eb66f897d23df72c508701e12e",
+    "source/code_repositories.go": "870947d4e4013f4bd9ecdef5fc2ae7887a8a7998a3745b8d7e60a25450aa9ae0",
     "source/confluence_route_test.go": "f6787f76f8ec75bfa7350510298ff1af39238a6a7b8dd473229250e3dd9caec4",
     "source/confluence_v161.go": "0bc04a456c7ecf85c32d847f88064865e4aad1c683dbb5a10524033f6caae075",
     "source/dashboard_perf_regression_test.go": "e339ec45b62df690d01aed28dd2852f363040399d0bfdacc924ea463bff0851d",
@@ -109,7 +109,7 @@
     "source/field_notes.go": "c68e4e1e0dd45aa6585d465b9625438f67b4b2e72bc71817e1c2aa1bc7f01426",
     "source/field_notes_test.go": "f45f586fbe492f8c09eb407389bf759f53e053c7f9e917d218bae6f0640ed2dd",
     "source/formal_analysis_notes.go": "cda4b6c5976d03fd6c7d42d097994b8d6e159508c22fd467936ff31a50858768",
-    "source/github_code_zip.go": "9143d8c8dfa660b8b2d4a0b0061c461475ad88bb94950a95a72b06542387f98c",
+    "source/github_code_zip.go": "3c3de3b0bb64d881c8745e14c2f077620834bc648737af2c75c10d78a522fd56",
     "source/github_code_zip_test.go": "591e7f85a35ba05474275e562db9570b4881118a2e0303077043a0ba2bd719b6",
     "source/go.mod": "c806eca92a50dfdf55c1450c56932cd34423efef9b98f664fc492a799493da78",
     "source/image_attribution.go": "e833696403d5e66e0f19062c1b4ad2501e531977efbf314f4f340623f5453805",

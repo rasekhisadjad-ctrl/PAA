@@ -105,6 +105,29 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		}
 		repo = codeRepository{Name: name, Location: "https://github.com/" + name + ".git"}
 		subpath, in.Branch = folder, ref
+		// Public repository roots must work on portable installations without Git.
+		if subpath == "" && in.Token == "" {
+			if ref == "" {
+				ref = "HEAD"
+			}
+			if !validCodePath(ref) || strings.ContainsAny(ref, " ~^:?*[\t") {
+				jsonError(w, 400, "Invalid branch")
+				return
+			}
+			dir, err := os.MkdirTemp("", "paa-github-repository-")
+			if err != nil {
+				jsonError(w, 500, githubZIPStorage)
+				return
+			}
+			defer os.RemoveAll(dir)
+			index, problem := readGitHubCodeZIP(r.Context(), githubCodeZIPClient(nil), githubCodeZIP{repo: name, ref: ref}, "", dir)
+			if problem.status != 0 {
+				jsonError(w, problem.status, problem.message)
+				return
+			}
+			a.saveCodeIndex(w, u, id, name+" @ "+ref, index)
+			return
+		}
 	}
 	if repo.Name == "" {
 		jsonError(w, 404, "Repository unavailable")
