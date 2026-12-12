@@ -17,7 +17,7 @@ import (
 func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
 	for _, tc := range []struct {
 		name, branch, ref string
-		status            int
+		status           int
 	}{
 		{"default", "", "HEAD", 200},
 		{"branch", "release/v2", "release/v2", 200},
@@ -70,8 +70,7 @@ func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
 				wantRequests = 2
 			}
 			if requests != wantRequests {
-				t.Fatalf("archive requests=%d
-				response=%d %s", requests, response.Code, response.Body.String())
+				t.Fatalf("archive requests=%d; response=%d %s", requests, response.Code, response.Body.String())
 			}
 			if tc.status != 200 {
 				if response.Code < 400 || len(s.state.Sources) != 1 || !s.state.Sources[0].IsCurrent {
