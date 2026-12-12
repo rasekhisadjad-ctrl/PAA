@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review portability correction and truthful handoff before full checks",
-  "reviewedAt": "2026-12-12T12:53:44.106191+00:00",
+  "reason": "Preserve working Git transport after direct GET was also denied by local network",
+  "reviewedAt": "2026-12-12T12:55:10.260186+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -88,7 +88,7 @@
     "source/bills_source.go": "f3c7bee2f8daab0e0b3b9651688c8e1c6765d0d78305d27c9bbadd648f2690c3",
     "source/bills_source_test.go": "aec3ace07fcc85b5b05a561b33433ec6d19b59243c245841a19bf5402d55b979",
     "source/canonical_services_v198.go": "78334bfcababe27d0250f5e6549d88abf269fab3f5d57a26fa5f5e0e9f8e869a",
-    "source/code_repositories.go": "870947d4e4013f4bd9ecdef5fc2ae7887a8a7998a3745b8d7e60a25450aa9ae0",
+    "source/code_repositories.go": "737e989e1ef16d7fd5771dc4ae982bd524a07df2c616c741834a561c7c9f1553",
     "source/confluence_route_test.go": "f6787f76f8ec75bfa7350510298ff1af39238a6a7b8dd473229250e3dd9caec4",
     "source/confluence_v161.go": "0bc04a456c7ecf85c32d847f88064865e4aad1c683dbb5a10524033f6caae075",
     "source/dashboard_perf_regression_test.go": "e339ec45b62df690d01aed28dd2852f363040399d0bfdacc924ea463bff0851d",

@@ -70,6 +70,7 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 	}
 	var repo codeRepository
 	var subpath string
+	var importPublicArchive func()
 	branchProvided := in.Branch != ""
 	for _, p := range codeRepositories() {
 		if p.Name == in.Name && p.UserID == u.ID {
@@ -107,26 +108,33 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 		subpath, in.Branch = folder, ref
 		// Public repository roots must work on portable installations without Git.
 		if subpath == "" && in.Token == "" {
-			if ref == "" {
-				ref = "HEAD"
+			importPublicArchive = func() {
+				if ref == "" {
+					ref = "HEAD"
+				}
+				if !validCodePath(ref) || strings.ContainsAny(ref, " ~^:?*[\t") {
+					jsonError(w, 400, "Invalid branch")
+					return
+				}
+				dir, err := os.MkdirTemp("", "paa-github-repository-")
+				if err != nil {
+					jsonError(w, 500, githubZIPStorage)
+					return
+				}
+				defer os.RemoveAll(dir)
+				archiveContext, cancelArchive := context.WithTimeout(r.Context(), 2*time.Minute)
+				defer cancelArchive()
+				index, problem := readGitHubCodeZIP(archiveContext, githubCodeZIPClient(nil), githubCodeZIP{repo: name, ref: ref}, "", dir)
+				if problem.status != 0 {
+					jsonError(w, problem.status, problem.message)
+					return
+				}
+				a.saveCodeIndex(w, u, id, name+" @ "+ref, index)
 			}
-			if !validCodePath(ref) || strings.ContainsAny(ref, " ~^:?*[\t") {
-				jsonError(w, 400, "Invalid branch")
+			if _, gitErr := exec.LookPath("git"); gitErr != nil {
+				importPublicArchive()
 				return
 			}
-			dir, err := os.MkdirTemp("", "paa-github-repository-")
-			if err != nil {
-				jsonError(w, 500, githubZIPStorage)
-				return
-			}
-			defer os.RemoveAll(dir)
-			index, problem := readGitHubCodeZIP(r.Context(), githubCodeZIPClient(nil), githubCodeZIP{repo: name, ref: ref}, "", dir)
-			if problem.status != 0 {
-				jsonError(w, problem.status, problem.message)
-				return
-			}
-			a.saveCodeIndex(w, u, id, name+" @ "+ref, index)
-			return
 		}
 	}
 	if repo.Name == "" {
@@ -231,6 +239,10 @@ func (a *App) importRepository(w http.ResponseWriter, r *http.Request, u *User) 
 			_, e = git(args...)
 		}
 		if e != nil {
+			if ctx.Err() == nil && importPublicArchive != nil {
+				importPublicArchive()
+				return
+			}
 			if ctx.Err() != nil {
 				jsonError(w, 504, "مهلت خواندن مخزن تمام شد. دسترسی شبکه و اندازهٔ مخزن را بررسی کنید.")
 			} else {
