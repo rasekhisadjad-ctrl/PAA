@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review final transport policy and correct HEAD versus GET network evidence",
-  "reviewedAt": "2026-12-12T12:55:58.620560+00:00",
+  "reason": "Record passing final GitHub portability checks and preserve remaining external acceptance",
+  "reviewedAt": "2026-12-12T13:00:06.810844+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -20,7 +20,7 @@
     "RESET_LOCAL_DATA.cmd": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
-    "WORKBOARD.md": "0142f2c59da6aa9eba48a38b92b4393b05037c0306c93c03a1447edb7aac774c",
+    "WORKBOARD.md": "b597b34aa8073721875f78c8bd5d530193500962f64fb2eebb1359dfbc06636b",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",
@@ -615,7 +615,7 @@
     "specs/060-source-intake-and-response-scope/contracts/contract.md": "57fe071b6474c72b1f3ce4b84993fb49b5158441b4c71471a604f8c84a116ddc",
     "specs/060-source-intake-and-response-scope/plan.md": "d7723e8eb82f7c92d972aefb2876f55c19df9541ce1ff938495de6e4843ed9c1",
     "specs/060-source-intake-and-response-scope/spec.md": "499d02cfded48fec51edbef18af9be3f259094dd3b15be55707870e7cf259e7a",
-    "specs/060-source-intake-and-response-scope/tasks.md": "a5b4884c97ee0b157bb750ec57666ee606f4d59b6ccd708023cfa38077678693",
+    "specs/060-source-intake-and-response-scope/tasks.md": "fcb42550d77ed54c197177c1a86ee419c69a5ad842651b7f23c825d9aebab894",
     "specs/060-source-intake-and-response-scope/traceability.json": "64377e589b59950dc851f6b41ec61547796c46e66b7629ce5953f564bc345456"
   }
 }
