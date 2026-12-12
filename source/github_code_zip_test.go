@@ -62,6 +62,33 @@ func TestGitHubPublicRepositoryWithoutGit(t *testing.T) {
 	}
 }
 
+func TestGitHubPublicRepositoryRedirects(t *testing.T) {
+	for _, target := range []string{
+		"https://codeload.github.com/acme/project/legacy.zip/HEAD",
+		"https://example.test/archive.zip",
+		"http://codeload.github.com/archive.zip",
+		"https://name@codeload.github.com/archive.zip",
+		"https://codeload.github.com.example.test/archive.zip",
+	} {
+		t.Run(target, func(t *testing.T) {
+			requests := 0
+			client := githubCodeZIPClient(githubZIPTransport(func(req *http.Request) (*http.Response, error) {
+				requests++
+				if req.Header.Get("Authorization") != "" { t.Fatal("public archive sent authorization") }
+				status, headers := 200, make(http.Header)
+				if requests == 1 { status = 302; headers.Set("Location", target) }
+				return &http.Response{StatusCode: status, Header: headers, Body: io.NopCloser(strings.NewReader(""))}, nil
+			}))
+			response, err := githubCodeZIPResponse(context.Background(), client, githubCodeZIP{repo: "acme/project", ref: "HEAD"}, "")
+			if err != nil { t.Fatal(err) }
+			defer response.Body.Close()
+			want := 1
+			if target == "https://codeload.github.com/acme/project/legacy.zip/HEAD" { want = 2 }
+			if requests != want { t.Fatalf("followed unsafe redirect: requests=%d want=%d", requests, want) }
+		})
+	}
+}
+
 func TestGitHubCodeZIPLink(t *testing.T) {
 	for _, tc := range []struct {
 		link, branch, ref, file string

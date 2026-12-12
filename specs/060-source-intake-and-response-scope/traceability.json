@@ -89,7 +89,8 @@
         "source/github_code_zip.go"
       ],
       "tests": [
-        "TestGitHubPublicRepositoryWithoutGit"
+        "TestGitHubPublicRepositoryWithoutGit",
+        "TestGitHubPublicRepositoryRedirects"
       ]
     }
   ]
