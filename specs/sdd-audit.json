@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed disk-full classification and diagnostic evidence without private content",
-  "reviewedAt": "2026-12-12T06:57:31.264789+00:00",
+  "reason": "Record passing disk-full checks and correct diagnostic isolation evidence",
+  "reviewedAt": "2026-12-12T07:03:01.347557+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -537,7 +537,7 @@
     "specs/047-readable-errors/contracts/contract.md": "a62d7a68dbbd0f9a62b6a3eb9132f4267fb0a47e020326828aa99347cdf7463b",
     "specs/047-readable-errors/plan.md": "1a6d4e508966845dc2e82d43dc83eb3a3a355e9fef5fd53c14afaae25b399858",
     "specs/047-readable-errors/spec.md": "0feca3dc9a907ba56f66c5bccbe0213d3ac3da6256ed75706ae824a618347d2b",
-    "specs/047-readable-errors/tasks.md": "627d7ae3333d972b858868801f489f24119a6a055ecbff96307c7a9843a02b4b",
+    "specs/047-readable-errors/tasks.md": "6dca9d51a56936959e8a6ad3fdf0c22f6acd9e42d9dae880ba65cb7e85ca9839",
     "specs/047-readable-errors/traceability.json": "c6db16a7254932f17e2850a73caf4b51719c26a1dcf1ced589a158ff1d749b20",
     "specs/048-source-decisions/checklists/requirements.md": "1f5e663f6141ecac9f11e6acb5088cf744ae9647945a76aa65c8e48964299ab5",
     "specs/048-source-decisions/contracts/contract.md": "138f1fbb59a910e16a44c075ff745a2279a4507a26dea3ef69e951067a17c9b3",
