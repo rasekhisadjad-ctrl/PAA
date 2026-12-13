@@ -1,0 +1,27 @@
+{
+  "version": "2.0.55",
+  "sourceRevision": "70cc48c6eaac3e8a04783904eeac0295d53c17a0",
+  "zipSHA256": "029544ba0a34547b0666f70141ad10d1b132d828e8d5053fa874aec30ae26543",
+  "exeSHA256": "b9da9dba7f0d7d55f1827a30846f77c205e0176c244beeff6209770d6ba72976",
+  "zipBytes": 10495760,
+  "packageEntries": [
+    "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd",
+    "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd",
+    "INSTALLATION_FA.md",
+    "LICENSE",
+    "NotoSans-LICENSE.txt",
+    "ProductAnalysisAgent.exe",
+    "SOURCE_ASSET_NOTICE_FA.md",
+    "START_PAA_SILENT.vbs",
+    "START_PRODUCT_ANALYSIS_AGENT.cmd",
+    "STOP_PRODUCT_ANALYSIS_AGENT.cmd",
+    "release-manifest.json"
+  ],
+  "compiler": "go version go1.27.4 windows/amd64",
+  "workflowUrl": "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/49087851422",
+  "releaseUrl": "https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.55",
+  "verified": "published ZIP digest matches downloaded workflow package; internal file hashes and allowlist passed",
+  "publishedAt": "2026-12-13T08:40:37Z",
+  "published": true,
+  "acceptanceLimit": "CI native startup and controlled browser checks passed; live AI/VDI and completed analysis 678 are not claimed."
+}
