@@ -1,5 +1,9 @@
 # Convergence and explicit deferrals
 
+## 2026-12-13 executable delivery
+
+Version 2.0.55 was freshly built from 70cc48c and published by [release workflow 49087851422](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/49087851422). All full Linux/Windows, browser/race, native Windows startup, history scan and package checks passed. The published ZIP digest matches the downloaded workflow package; ZIP CRC, exact 11-entry allowlist and every internal file hash passed local verification. See [delivery receipt](delivery-2.0.55.json). No installed customer application was started or stopped for this verification. Historical failures below are preserved; they are not the current release verdict. Live AI/VDI and completion of the owner's partial analysis remain unverified.
+
 Implemented portable text/binary hashes, preserved historical documents,
 analyst guides, one-product policy, single version/toolchain, shared editor
 tasks and 46 complete repository skills. PRs 1, 2 and 3 were merged after their
