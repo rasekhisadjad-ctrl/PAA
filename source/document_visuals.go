@@ -99,7 +99,7 @@ func extractDocumentVisuals(ctx context.Context, path, docsDir string) []any {
 		draw.BiLinear.Scale(canvas, canvas.Bounds(), img, img.Bounds(), draw.Over, nil)
 		var encoded bytes.Buffer
 		err = jpeg.Encode(&encoded, canvas, &jpeg.Options{Quality: 85})
-		if err != nil || encoded.Len() > 900<<10 {
+		if err != nil || encoded.Len() > 900<<10 || total+encoded.Len() > 64<<20 {
 			v["status"] = "LIMITED"
 			return
 		}
