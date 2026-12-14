@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"time"
@@ -13,6 +14,37 @@ type semanticTask struct {
 	stage, recoveryStage string
 	payload              map[string]any
 	recovery             func() []map[string]any
+	retryDelay           time.Duration
+}
+
+func semanticRetryDelay(err error) time.Duration {
+	var transient transientAIError
+	delay := time.Second
+	if errors.As(err, &transient) && transient.retryAfter > delay {
+		delay = transient.retryAfter
+	}
+	if delay > 20*time.Second {
+		delay = 20 * time.Second
+	}
+	return delay
+}
+
+func waitSemanticRecovery(delay time.Duration, meters ...*UsageMeter) bool {
+	if delay <= 0 {
+		return true
+	}
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	if meter := pickMeter(meters); meter != nil && meter.ctx != nil {
+		select {
+		case <-timer.C:
+			return true
+		case <-meter.ctx.Done():
+			return false
+		}
+	}
+	<-timer.C
+	return true
 }
 
 // The scheduler owns retries. A timeout must not secretly multiply into three

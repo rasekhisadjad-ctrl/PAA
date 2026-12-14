@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 )
 
@@ -167,6 +168,12 @@ func TestSemanticSingleAttemptStats(t *testing.T) {
 	_, err = callSemanticOnce("test", "model", "instructions", payload, "DOC:0", base, &UsageMeter{ctx: ctx})
 	if err == nil || calls != 1 {
 		t.Fatal("cancelled call reached transport")
+	}
+	if semanticRetryDelay(transientAIError{retryAfter: 3 * time.Second}) != 3*time.Second || semanticRetryDelay(transientAIError{retryAfter: 90 * time.Second}) != 20*time.Second {
+		t.Fatal("Retry-After bounds changed")
+	}
+	if waitSemanticRecovery(time.Hour, &UsageMeter{ctx: ctx}) {
+		t.Fatal("cancel did not interrupt recovery backoff")
 	}
 }
 

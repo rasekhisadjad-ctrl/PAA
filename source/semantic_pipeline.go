@@ -140,6 +140,7 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 		} else {
 			recordAIChunkFailure(base, runID, task.key, err, time.Since(started))
 			if isAutoRetryableAIError(err) {
+				task.retryDelay = semanticRetryDelay(err)
 				pending = append(pending, task)
 			} else {
 				issues = append(issues, fmt.Sprintf("تحلیل بخش %s تکمیل نشد [%s]: %s", task.key, aiFailureClass(err), publicAISummary(err)))
@@ -154,6 +155,9 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 		plan := task.recovery()
 		children := recoveryState(base, task, plan)
 		persist(task.recoveryStage)
+		if !waitSemanticRecovery(task.retryDelay, meters...) {
+			return issues
+		}
 		failed := false
 		for i, payload := range plan {
 			if a.runHalted(runID) {
@@ -173,6 +177,10 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 				failed = true
 				recordAIChunkFailure(base, runID, task.key, err, time.Since(started))
 				issues = append(issues, fmt.Sprintf("بازیابی بخش %s، زیربخش %d تکمیل نشد [%s]: %s", task.key, i+1, aiFailureClass(err), publicAISummary(err)))
+				if isAutoRetryableAIError(err) && i+1 < len(plan) && !waitSemanticRecovery(semanticRetryDelay(err), meters...) {
+					persist(task.recoveryStage)
+					return issues
+				}
 			} else {
 				mergePart(part)
 				children[child] = true
