@@ -9,10 +9,8 @@ import (
 )
 
 func TestDocumentVisualAnalysisResume(t *testing.T) {
-	images := extractDocumentVisuals(context.Background(), visualFixtureDOCX(t), t.TempDir())
-	// Re-extract into the directory used for the request.
 	dir := t.TempDir()
-	images = extractDocumentVisuals(context.Background(), visualFixtureDOCX(t), dir)
+	images := extractDocumentVisuals(context.Background(), visualFixtureDOCX(t), dir)
 	old := enterpriseEndpoint
 	defer func() { enterpriseEndpoint = old }()
 	requests := 0

@@ -24,7 +24,7 @@ On Linux use `pwsh -File scripts/paa.ps1 check -Race -Browser`. Browser checks
 need `npm ci` and `npx --no-install playwright install --with-deps chromium` first.
 Reports and pass/fail/skip counts go to `.artifacts/checks.json`; builds go to
 `dist/`. Compilation never substitutes the previously checked-in executable.
-The checked-in Go language baseline remains 1.23, with compiler go1.27.4 pinned
+The Go language baseline is 1.26 for the pinned portable PDF image reader, with compiler go1.27.4 pinned
 by the `toolchain` directive and enforced by the build tool. The initial local
 host had no Go compiler, so its original Go baseline could not be executed.
 Node 18 ran the initial standalone JS checks; Node 24 is the CI/tooling target.

@@ -4,7 +4,9 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"fmt"
 	"image"
+	"image/jpeg"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -49,6 +51,31 @@ func TestDocumentVisualExtraction(t *testing.T) {
 	}
 	if pending != 1 || unsupported != 1 {
 		t.Fatalf("small portrait dropped or unsupported omitted: %v", images)
+	}
+	var jpegBytes bytes.Buffer
+	jpeg.Encode(&jpegBytes, image.NewRGBA(image.Rect(0, 0, 50, 100)), nil)
+	var pdf bytes.Buffer
+	pdf.WriteString("%PDF-1.4\n")
+	objects := []string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>", fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 50 /Height 100 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream", jpegBytes.Len(), jpegBytes.String()), "<< /Length 30 >>\nstream\nq 50 0 0 100 0 0 cm /Im1 Do Q\nendstream"}
+	offsets := []int{0}
+	for i, obj := range objects {
+		offsets = append(offsets, pdf.Len())
+		fmt.Fprintf(&pdf, "%d 0 obj\n%s\nendobj\n", i+1, obj)
+	}
+	xref := pdf.Len()
+	fmt.Fprintf(&pdf, "xref\n0 6\n0000000000 65535 f \n")
+	for _, offset := range offsets[1:] {
+		fmt.Fprintf(&pdf, "%010d 00000 n \n", offset)
+	}
+	fmt.Fprintf(&pdf, "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", xref)
+	path := filepath.Join(t.TempDir(), "synthetic.pdf")
+	os.WriteFile(path, pdf.Bytes(), 0600)
+	visuals := extractDocumentVisuals(context.Background(), path, t.TempDir())
+	if len(visuals) != 1 || pstr(anyMap(visuals[0]), "status") != "PENDING" || !strings.Contains(pstr(anyMap(visuals[0]), "source"), "page 1") {
+		t.Fatalf("portable PDF images unavailable: %v", visuals)
+	}
+	if text, err := extractAPIDocText(path); err != nil || strings.TrimSpace(text) != "" {
+		t.Fatalf("image-only intake: %q %v", text, err)
 	}
 }
 func TestVisualEvidenceCompleteness(t *testing.T) {

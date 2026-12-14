@@ -63,6 +63,12 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;direction:rtl}th,td
 	b.WriteString(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش تحلیل محصول</title>` + css + `</head><body><main>`)
 	b.WriteString(`<section class="cover"><h1>گزارش جامع تحلیل محصول و سرویس</h1><p>خروجی ساختاریافته دستیار تحلیل محصول</p><div class="meta">نسخه مدل تحلیل: ` + html.EscapeString(pstr(a, "analysisModelVersion")) + `</div></section>`)
 	sum := anyMap(a["analysisSummary"])
+	if caption := visualCoverageCaption(a); caption != "" {
+		b.WriteString(`<div class="note warning">` + html.EscapeString(caption) + `</div>`)
+		for _, issue := range asSlice(a["analysisWarnings"]) {
+			b.WriteString(`<p class="note warning">` + html.EscapeString(asString(issue)) + `</p>`)
+		}
+	}
 	sources := "Swagger + API Doc"
 	switch pstr(a, "sourceKind") {
 	case "SWAGGER":
@@ -382,6 +388,12 @@ func docxStyles() string {
 func buildDOCXXML(a map[string]any) string {
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`)
+	if caption := visualCoverageCaption(a); caption != "" {
+		b.WriteString(docxP(caption, "", false, false))
+		for _, issue := range asSlice(a["analysisWarnings"]) {
+			b.WriteString(docxP(asString(issue), "", false, false))
+		}
+	}
 	b.WriteString(docxP("گزارش جامع تحلیل محصول و سرویس", "", true, true))
 	b.WriteString(docxP("خروجی ساختاریافته دستیار تحلیل محصول", "", true, false))
 	b.WriteString(`<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>`)

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 func visualCoverage(images []any) map[string]int {
@@ -20,6 +21,29 @@ func visualCoverage(images []any) map[string]int {
 		}
 	}
 	return counts
+}
+
+func visualCoverageCaption(a map[string]any) string {
+	images := asSlice(a["documentVisuals"])
+	if len(images) == 0 {
+		return ""
+	}
+	c := visualCoverage(images)
+	if pstr(a, "documentLanguage") == "en" {
+		return fmt.Sprintf("API document images: %d total; %d fully reviewed; %d incomplete. Visual observations require review and do not override Swagger.", c["total"], c["reviewed"], c["incomplete"])
+	}
+	return fmt.Sprintf("تصاویر مستند API: مجموع %d؛ بررسی کامل %d؛ بررسی ناقص %d. برداشت تصویری نیازمند بازبینی است و جایگزین قرارداد Swagger نمی‌شود.", c["total"], c["reviewed"], c["incomplete"])
+}
+
+func filterVisualWarnings(warnings []any) []any {
+	out := []any{}
+	for _, v := range warnings {
+		s := asString(v)
+		if !strings.HasPrefix(s, "تصویر مستند VIS-") && !strings.HasPrefix(s, "Document image VIS-") {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 func visualEvidenceText(images []any, english bool) (string, []any) {
 	var b strings.Builder
@@ -99,7 +123,9 @@ func (a *App) prepareRunVisuals(ctx context.Context, run AnalysisRun, sourcePath
 		b, _ := json.Marshal(old)
 		_ = json.Unmarshal(b, &images)
 	} else if sourcePath != "" {
-		images = extractDocumentVisuals(ctx, sourcePath, docsDir)
+		extractCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		images = extractDocumentVisuals(extractCtx, sourcePath, docsDir)
+		cancel()
 	}
 	persist := func() {
 		b, _ := json.Marshal(images)

@@ -1,19 +1,16 @@
 {
   "product": "Product Analysis Agent",
-  "version": "2.0.55",
-  "status": "released",
+  "version": "2.0.56",
+  "status": "pending-full-checks",
   "architecture": "Windows x64",
   "edition": "PAA",
-  "sddFeature": "specs/059-github-maintenance",
+  "sddFeature": "specs/062-enterprise-quality-and-visual-evidence",
   "dataSchemaChanged": false,
   "fullBackupFormat": "PAABACKUP2; PAABACKUP1 restore supported",
   "limitations": [
     "Windows VDI, live AI/OAuth and target monorepo acceptance remain separate.",
     "The Vazirmatn variable font source asset is unavailable."
   ],
-  "previousRelease": "2.0.54",
-  "releaseUrl": "https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.55",
-  "sourceRevision": "70cc48c6eaac3e8a04783904eeac0295d53c17a0",
-  "workflowUrl": "https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/49087851422",
-  "zipSHA256": "029544ba0a34547b0666f70141ad10d1b132d828e8d5053fa874aec30ae26543"
+  "previousRelease": "2.0.55",
+  "releaseUrl": "https://github.com/rasekhisadjad-ctrl/PAA/releases/tag/v2.0.56"
 }

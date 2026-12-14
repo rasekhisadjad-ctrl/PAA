@@ -68,6 +68,9 @@ func servicePageHTML(base map[string]any, svc map[string]any) string {
 		b.WriteString(`<div class="note fact">مغایرتی در شواهد بررسی‌شده ثبت نشده است.</div>`)
 	}
 	b.WriteString(`<h2>وضعیت تکمیل تحلیل</h2>`)
+	if caption := visualCoverageCaption(base); caption != "" {
+		b.WriteString(`<div class="note caution">` + htmlEscape(caption) + `</div>`)
+	}
 	if len(asSlice(base["analysisWarnings"])) > 0 {
 		b.WriteString(`<div class="note caution">تحلیل دارای هشدارهای اجرایی یا محدودیت شواهد است. برای استفاده نهایی، هشدارهای گزارش جامع و Review بررسی شوند.</div>`)
 	} else {

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
@@ -58,6 +59,7 @@ func extractDocumentVisuals(ctx context.Context, path, docsDir string) []any {
 		digest := sha256.Sum256(b)
 		if prior := seen[digest]; prior != nil {
 			prior["occurrences"] = append(asSlice(prior["occurrences"]), origin)
+			prior["originalMediaFiles"] = append(asSlice(prior["originalMediaFiles"]), original)
 			return
 		}
 		if len(result) >= visualMaxImages || total > 64<<20 || len(b) > visualMaxBytes {
@@ -65,6 +67,7 @@ func extractDocumentVisuals(ctx context.Context, path, docsDir string) []any {
 			return
 		}
 		v := map[string]any{"id": fmt.Sprintf("VIS-%d", len(result)+1), "source": origin, "originalMediaFile": original, "occurrences": []any{origin}, "status": "PENDING"}
+		v["originalMediaFiles"] = []any{original}
 		result = append(result, v)
 		seen[digest] = v
 		config, _, err := image.DecodeConfig(bytes.NewReader(b))
@@ -134,6 +137,10 @@ func extractDocumentVisuals(ctx context.Context, path, docsDir string) []any {
 		conf.Limits.MaxImagePixels = 16_000_000
 		conf.Limits.MaxImageBytes = 64 << 20
 		err = api.ExtractImages(ctx, f, nil, func(img model.Image, _ bool, _ int) error {
+			if len(result) >= visualMaxImages {
+				issue("API_DOC additional PDF images", "LIMITED")
+				return errors.New("visual resource limit")
+			}
 			origin := fmt.Sprintf("API_DOC PDF page %d object %d", img.PageNr, img.ObjNr)
 			if img.Reader == nil {
 				issue(origin, "UNSUPPORTED")

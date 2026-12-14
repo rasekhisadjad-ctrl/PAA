@@ -630,6 +630,9 @@ func confluenceDOCXBody(a, s map[string]any) string {
 	c := anyMap(s["effectiveContract"])
 	var b strings.Builder
 	b.WriteString(docxTitle(pstr(s, "businessName", "technicalName")))
+	if caption := visualCoverageCaption(a); caption != "" {
+		b.WriteString(docxP(caption, "", false, false))
+	}
 	b.WriteString(docxTable([]string{"نگارنده", "شرح"}, [][]string{{docAuthorName(a, s), docUsecaseService(a, s)}}))
 	b.WriteString(docxP(confluenceSectionOrder[0], "Heading1", false, true))
 	b.WriteString(docxTable([]string{"شرح"}, [][]string{{docShortSummary(a, s)}}))

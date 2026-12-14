@@ -540,6 +540,17 @@ func (a *App) runAnalysis(runID int) {
 		"services": services, "scenarios": []any{}, "uiFields": []any{}, "uiModels": []any{}, "businessRules": []any{}, "fieldMappings": []any{}, "transformations": []any{}, "dependencies": []any{}, "aggregateCandidates": []any{}, "conflicts": conflicts, "traceability": []any{},
 	}
 	base["documentVisuals"] = visualImages
+	if run.SelectedServiceKey != "" {
+		docText = strings.ReplaceAll(docText, visualText, "")
+		scopedImages := []any{}
+		for _, x := range assignDOCXImageOwners(srcc.Path, visualImages, base) {
+			if len(asSlice(anyMap(x)["serviceRefs"])) > 0 {
+				scopedImages = append(scopedImages, x)
+			}
+		}
+		scopedText, _ := visualEvidenceText(scopedImages, run.DocumentLanguage == "en")
+		docText += scopedText
+	}
 	base["visualCoverage"] = visualCoverage(visualImages)
 	base["documentLanguage"] = run.DocumentLanguage
 	base["hasAPIDoc"] = src != nil
@@ -569,6 +580,11 @@ func (a *App) runAnalysis(runID int) {
 	// An interrupted run is resumed from its last completed semantic chunks.
 	// Its source version / Swagger / selected service are fixed by AnalysisRun.
 	resumingAI := asBool(run.Analysis["aiResumePending"])
+	// Newly recovered image evidence changes semantic input; reuse prior results only
+	// when the visual evidence set has not grown.
+	if visualCoverage(visualImages)["reviewed"] > visualCoverage(asSlice(run.Analysis["documentVisuals"]))["reviewed"] {
+		resumingAI = false
+	}
 	if resumingAI {
 		previous := run.Analysis
 		for _, key := range []string{"services", "scenarios", "uiFields", "uiModels", "businessRules", "fieldMappings", "transformations", "dependencies", "aggregateCandidates", "traceability", "aiSemanticCheckpoint", "aiSemanticRecoveryCheckpoint", "aiSemanticRequestStats", "aiChunkDiagnostics", "aiSemanticTotalParts", "aiProviderSwitchHistory"} {
@@ -640,7 +656,7 @@ func (a *App) runAnalysis(runID int) {
 	}
 	semanticWarnings := a.analyzeSemanticInChunks(runID, token, model, docText, base, run.BusinessID, hintText, meter)
 	semanticWarnings = append(semanticWarnings, visualIssues...)
-	base["analysisWarnings"] = append(asSlice(base["analysisWarnings"]), visualIssues...)
+	base["analysisWarnings"] = append(filterVisualWarnings(asSlice(base["analysisWarnings"])), visualIssues...)
 	if a.runHalted(runID) {
 		return
 	}

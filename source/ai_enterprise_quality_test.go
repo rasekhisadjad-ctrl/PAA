@@ -89,3 +89,39 @@ func TestEnterpriseQualitySettingsMarkup(t *testing.T) {
 		}
 	}
 }
+
+func TestEnterpriseQualityPersonalPersistence(t *testing.T) {
+	old := enterpriseEndpoint
+	defer func() { enterpriseEndpoint = old }()
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"choices":[{"message":{"content":"OK"},"finish_reason":"stop"}]}`))
+	}))
+	defer provider.Close()
+	enterpriseEndpoint = provider.URL
+	store, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := &App{store: store}
+	for _, role := range []string{"ANALYST", "VIEWER"} {
+		uid := 1
+		if role == "VIEWER" {
+			uid = 2
+		}
+		recorder := httptest.NewRecorder()
+		app.handleEnterpriseSave(recorder, httptest.NewRequest("POST", "/api/ai/enterprise", strings.NewReader(`{"token":"synthetic-only","maxTokens":4096,"temperature":0,"profile":"custom"}`)), &User{ID: uid, Role: role})
+		if recorder.Code != 200 {
+			t.Fatalf("ordinary role %s cannot save: %d", role, recorder.Code)
+		}
+	}
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	if len(store.state.AIConnections) != 2 {
+		t.Fatal("connections not independent")
+	}
+	for _, c := range store.state.AIConnections {
+		if c.EnterpriseMaxTokens != 4096 || c.EnterpriseTemperature == nil || *c.EnterpriseTemperature != 0 {
+			t.Fatal("personal fields not persisted")
+		}
+	}
+}

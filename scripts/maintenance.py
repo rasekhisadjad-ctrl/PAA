@@ -260,7 +260,7 @@ def create_package(root, revision):
         raise ValueError('Successful current/history scan for this clean revision is required')
     files = {'ProductAnalysisAgent.exe':binary}
     for name in ['START_PRODUCT_ANALYSIS_AGENT.cmd','STOP_PRODUCT_ANALYSIS_AGENT.cmd','START_PAA_SILENT.vbs',
-                 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','LICENSE',
+                 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','LICENSE','THIRD_PARTY_NOTICES.txt',
                  'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
         files[Path(name).name] = root/name
     payload = {}

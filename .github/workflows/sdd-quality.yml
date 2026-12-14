@@ -14,36 +14,6 @@ concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  prepare-vision-module:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/enterprise-quality-vision'
-    runs-on: windows-2022
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
-        with:
-          go-version: '1.27.4'
-          cache: false
-      - name: Resolve the pinned portable PDF image reader
-        shell: pwsh
-        run: |
-          Set-Location source
-          go get github.com/pdfcpu/pdfcpu/pkg/api@v0.16.4
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          New-Item -ItemType Directory -Force ../.artifacts/module | Out-Null
-          Get-Content go.mod
-          Get-Content go.sum
-          Copy-Item go.mod,go.sum ../.artifacts/module/
-          Copy-Item ((go env GOROOT) + '/bin/gofmt.exe') ../.artifacts/module/
-          go test -run 'TestEnterpriseQuality|TestDocumentVisual|TestVisual' -count=1 .
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: reviewed-vision-module
-          path: .artifacts/module/
-          retention-days: 7
   repository:
     name: Repository checks
     runs-on: ubuntu-24.04
