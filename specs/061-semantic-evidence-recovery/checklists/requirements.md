@@ -4,4 +4,4 @@
 - [x] Exact enterprise cap field explicitly excluded pending authoritative contract.
 - [x] Full document coverage retained and local retrieval labelled partial.
 - [x] Checkpoint, cancellation and credential boundaries included in tests.
-- [ ] Full CI and convergence evidence recorded before completion.
+- [x] Full CI and convergence evidence recorded; final gate confirmation precedes merge.
