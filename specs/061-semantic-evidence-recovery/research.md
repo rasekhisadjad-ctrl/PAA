@@ -1,0 +1,3 @@
+# Research and clarification
+
+Read the current upstream Context Mode snapshot c2cc3fafe45cf28cd3cbe707b96c59efe148126e before implementation. See docs/research/context-mode-output-cap-followup-2026-12-14.md. Its byte limits are tool-output controls and do not establish AIFA's output-token JSON field. Reuse the local bounded retrieval idea independently without importing upstream code. Existing PAA retries the same heavy request inside callBoundedAI and again during recovery. A per-semantic one-attempt boundary avoids that multiplication. No claim is made that the observed 300-second timeout proves a million-token input.

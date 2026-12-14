@@ -14,26 +14,25 @@ import (
 // deterministic parsing or a prior successfully analyzed segment.
 func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, base map[string]any, businessID int, analystHint string, meters ...*UsageMeter) []any {
 	services := asSlice(base["services"])
-	// Explicitly labeled business scenarios and rules remain available even if
-	// the external AI provider is temporarily unavailable.
 	appendSemanticBatch(base, explicitDocumentEvidence(docText), businessID)
 	fragments := splitEvidenceText(docText, 9500)
-	var issues []any
-	var transientDocumentParts []int
-	var transientServiceParts []int
-	// Completion checkpoint is persisted after every successful part. Re-tries
-	// re-process only failed parts and keep existing semantic decisions intact.
+	index := indexSemanticEvidence(docText)
 	checkpoint := anyMap(base["aiSemanticCheckpoint"])
 	if checkpoint == nil {
 		checkpoint = map[string]any{}
 	}
 	base["aiSemanticCheckpoint"] = checkpoint
-	successes := len(checkpoint)
 	total := len(fragments) + (len(services)+2)/3
 	base["aiSemanticTotalParts"] = total
-	step := 0
-	completePart := func(key, stage string, part map[string]any) {
-		// Local provenance markers must only come from the document parser.
+	var issues []any
+	persist := func(stage string) {
+		a.updateRun(runID, func(r *AnalysisRun) {
+			r.Stage = stage
+			r.Progress = semanticCheckpointProgress(len(checkpoint), total)
+			r.Analysis = base
+		}, true)
+	}
+	mergePart := func(part map[string]any) {
 		for _, raw := range asSlice(part["scenarios"]) {
 			scenario := anyMap(raw)
 			delete(scenario, "documentedScenarioTitle")
@@ -42,16 +41,11 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 			}
 		}
 		appendSemanticBatch(base, part, businessID)
+	}
+	completeRoot := func(key string) {
 		checkpoint[key] = true
-		if diagnostics := anyMap(base["aiChunkDiagnostics"]); diagnostics != nil {
-			delete(diagnostics, key)
-		}
-		successes++
-		a.updateRun(runID, func(r *AnalysisRun) {
-			r.Stage = stage
-			r.Progress = semanticCheckpointProgress(len(checkpoint), total)
-			r.Analysis = base
-		}, true)
+		delete(anyMap(base["aiChunkDiagnostics"]), key)
+		delete(anyMap(base["aiSemanticRecoveryCheckpoint"]), key)
 	}
 	reportStyle := "\nWrite formal Persian for all descriptions, rule statements, validation conditions, and UI controls, even when evidence is English."
 	if pstr(base, "documentLanguage") == "en" {
@@ -65,183 +59,136 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 		s := anyMap(v)
 		serviceOutline = append(serviceOutline, map[string]any{"serviceRef": s["serviceId"], "operation": s["technicalName"], "businessName": s["businessName"]})
 	}
-	// Keep entire operation registry out of each prompt, even if the user uploads
-	// a swagger containing thousands of unrelated operations.
-	for i, fragment := range fragments {
-		if a.runHalted(runID) {
-			return issues
-		}
-		step++
-		partKey := fmt.Sprintf("DOC:%d", i)
-		if checkpoint[partKey] == true {
-			continue
-		}
-		a.updateRun(runID, func(r *AnalysisRun) {
-			r.Stage = fmt.Sprintf("استخراج سناریوها و قوانین، بخش %d از %d", i+1, len(fragments))
-			r.Progress = semanticCheckpointProgress(len(checkpoint), total)
-		})
-		payload := map[string]any{"businessId": businessID, "evidencePart": i + 1, "evidenceParts": len(fragments), "documentExcerpt": fragment, "knownServices": serviceOutline}
-		if i == 0 && analystHint != "" {
-			payload["analystHint"] = analystHint
-		}
-		// Limit the registry only when massive; service-specific prompts below
-		// handle the full selected service set individually.
-		if len(serviceOutline) > 45 {
-			payload["knownServices"] = serviceOutline[:45]
-		}
-		b, _ := json.Marshal(payload)
-		startedAt := time.Now()
-		response, err := callBoundedAI(token, model, docInstructions, "INPUT:\n"+string(b), 8500, meters...)
-		elapsed := time.Since(startedAt)
-		if a.runHalted(runID) {
-			return issues
-		}
-		if err == nil {
-			var parsed map[string]any
-			parsed, err = extractJSONObject(response)
-			if err == nil {
-				completePart(partKey, "سناریوها و قوانین استخراج شد", parsed)
-				continue
-			}
-		}
-		recordAIChunkFailure(base, runID, partKey, err, elapsed)
-		if isAutoRetryableAIError(err) {
-			transientDocumentParts = append(transientDocumentParts, i)
-		} else {
-			issues = append(issues, fmt.Sprintf("تحلیل سناریوها و قوانین در بخش %d از %d تکمیل نشد [%s]: %s", i+1, len(fragments), aiFailureClass(err), publicAISummary(err)))
-		}
-	}
 	svcInstructions := rulebookInstructions + reportStyle + `\nFOCUS: Only analyze the 1-3 given service contracts. Extract UI fields, proven input/output mappings and dependencies with explicit purpose/result and source evidence. A self-referential mapping must be omitted unless source evidence proves a meaningful transformation. Extract evidenced ordered scenario journeys with start, steps, terminal outcome. Respect Swagger contract. Never invent relations, UI controls or schemas. Use ONLY documented serviceId references.`
-	for i := 0; i < len(services); i += 3 {
-		if a.runHalted(runID) {
-			return issues
-		}
-		step++
-		partKey := fmt.Sprintf("SERVICE:%d", i/3)
-		if checkpoint[partKey] == true {
-			continue
-		}
-		until := minInt(i+3, len(services))
-		a.updateRun(runID, func(r *AnalysisRun) {
-			r.Stage = fmt.Sprintf("بررسی ارتباطات سرویس‌ها، گروه %d از %d", i/3+1, (len(services)+2)/3)
-			r.Progress = semanticCheckpointProgress(len(checkpoint), total)
-		})
-		contracts := make([]any, 0, until-i)
-		for _, v := range services[i:until] {
-			m := anyMap(v)
-			contracts = append(contracts, map[string]any{
-				"serviceRef": m["serviceId"], "name": m["businessName"], "swaggerEffectiveContract": m["effectiveContract"],
-				"requestFields":  fieldEvidenceSample(m["requestFields"], 70),
-				"responseFields": fieldEvidenceSample(m["responseFields"], 70),
-			})
-		}
-		payload := map[string]any{"sourceDocumentEvidence": relevantDocumentExcerpt(docText, services[i:until], 5600), "serviceContracts": contracts}
-		b, _ := json.Marshal(payload)
-		startedAt := time.Now()
-		response, err := callBoundedAI(token, model, svcInstructions, "INPUT:\n"+string(b), 8500, meters...)
-		elapsed := time.Since(startedAt)
-		if a.runHalted(runID) {
-			return issues
-		}
-		if err == nil {
-			var parsed map[string]any
-			parsed, err = extractJSONObject(response)
-			if err == nil {
-				completePart(partKey, "ارتباطات و جزئیات سرویس‌ها استخراج شد", parsed)
-				continue
-			}
-		}
-		recordAIChunkFailure(base, runID, partKey, err, elapsed)
-		if isAutoRetryableAIError(err) {
-			transientServiceParts = append(transientServiceParts, i)
-		} else {
-			issues = append(issues, fmt.Sprintf("تحلیل ارتباطات سرویس‌ها در گروه %d تکمیل نشد [%s]: %s", i/3+1, aiFailureClass(err), publicAISummary(err)))
-		}
+	if len(serviceOutline) > 45 {
+		serviceOutline = serviceOutline[:45]
 	}
-	// One delayed, bounded recovery pass for transport/429/5xx failures only.
-	// Keep the same run and its pinned source versions; never duplicate successes.
-	// Do NOT retry invalid JSON, authorization failures, or token-cap errors here.
-	for _, i := range transientDocumentParts {
-		if a.runHalted(runID) {
-			return issues
-		}
-		key := fmt.Sprintf("DOC:%d", i)
-		if checkpoint[key] == true {
+	var tasks []semanticTask
+	for i, fragment := range fragments {
+		if checkpoint[fmt.Sprintf("DOC:%d", i)] == true {
 			continue
 		}
-		a.updateRun(runID, func(r *AnalysisRun) {
-			r.Stage = fmt.Sprintf("بازیابی خودکار سناریوها، بخش %d از %d", i+1, len(fragments))
-		})
-		payload := map[string]any{"businessId": businessID, "evidencePart": i + 1, "evidenceParts": len(fragments), "documentExcerpt": fragments[i], "knownServices": serviceOutline}
-		if i == 0 && analystHint != "" {
-			payload["analystHint"] = analystHint
-		}
-		if len(serviceOutline) > 45 {
-			payload["knownServices"] = serviceOutline[:45]
-		}
-		b, _ := json.Marshal(payload)
-		startedAt := time.Now()
-		response, err := callBoundedAI(token, model, docInstructions, "INPUT:\n"+string(b), 8500, meters...)
-		if a.runHalted(runID) {
-			return issues
-		}
-		if err == nil {
-			var part map[string]any
-			part, err = extractJSONObject(response)
-			if err == nil {
-				completePart(key, "بازیابی سناریوها تکمیل شد", part)
-				continue
+		payload := func(excerpt string) map[string]any {
+			p := map[string]any{"businessId": businessID, "evidencePart": i + 1, "evidenceParts": len(fragments), "documentExcerpt": excerpt, "knownServices": serviceOutline}
+			if i == 0 && analystHint != "" {
+				p["analystHint"] = analystHint
 			}
+			return p
 		}
-		recordAIChunkFailure(base, runID, key, err, time.Since(startedAt))
-		issues = append(issues, fmt.Sprintf("تحلیل سناریوها و قوانین در بخش %d از %d تکمیل نشد [%s]: %s", i+1, len(fragments), aiFailureClass(err), publicAISummary(err)))
+		task := semanticTask{key: fmt.Sprintf("DOC:%d", i), instructions: docInstructions, payload: payload(fragment)}
+		task.stage = fmt.Sprintf("استخراج سناریوها و قوانین، بخش %d از %d", i+1, len(fragments))
+		task.recoveryStage = fmt.Sprintf("بازیابی خودکار سناریوها، بخش %d از %d", i+1, len(fragments))
+		task.recovery = func() []map[string]any {
+			var plan []map[string]any
+			for _, smaller := range splitEvidenceText(fragment, 3200) {
+				plan = append(plan, payload(smaller))
+			}
+			return plan
+		}
+		tasks = append(tasks, task)
 	}
-	for _, i := range transientServiceParts {
-		if a.runHalted(runID) {
-			return issues
-		}
-		key := fmt.Sprintf("SERVICE:%d", i/3)
-		if checkpoint[key] == true {
-			continue
-		}
-		a.updateRun(runID, func(r *AnalysisRun) {
-			r.Stage = fmt.Sprintf("بازیابی خودکار ارتباطات، گروه %d", i/3+1)
-		})
-		until := minInt(i+3, len(services))
-		contracts := make([]any, 0, until-i)
-		for _, v := range services[i:until] {
-			m := anyMap(v)
+	servicePayload := func(group []any, budget int) map[string]any {
+		contracts := make([]any, 0, len(group))
+		for _, raw := range group {
+			m := anyMap(raw)
 			contracts = append(contracts, map[string]any{
 				"serviceRef": m["serviceId"], "name": m["businessName"], "swaggerEffectiveContract": m["effectiveContract"],
 				"requestFields": fieldEvidenceSample(m["requestFields"], 70), "responseFields": fieldEvidenceSample(m["responseFields"], 70),
 			})
 		}
-		payload := map[string]any{"sourceDocumentEvidence": relevantDocumentExcerpt(docText, services[i:until], 5600), "serviceContracts": contracts}
-		b, _ := json.Marshal(payload)
-		startedAt := time.Now()
-		response, err := callBoundedAI(token, model, svcInstructions, "INPUT:\n"+string(b), 8500, meters...)
+		return map[string]any{"sourceDocumentEvidence": index.excerpt(group, budget), "serviceContracts": contracts}
+	}
+	for i := 0; i < len(services); i += 3 {
+		if checkpoint[fmt.Sprintf("SERVICE:%d", i/3)] == true {
+			continue
+		}
+		group := services[i:minInt(i+3, len(services))]
+		task := semanticTask{key: fmt.Sprintf("SERVICE:%d", i/3), instructions: svcInstructions, payload: servicePayload(group, 5600)}
+		task.stage = fmt.Sprintf("بررسی ارتباطات سرویس‌ها، گروه %d از %d", i/3+1, (len(services)+2)/3)
+		task.recoveryStage = fmt.Sprintf("بازیابی خودکار ارتباطات، گروه %d", i/3+1)
+		task.recovery = func() []map[string]any {
+			var plan []map[string]any
+			for _, service := range group {
+				plan = append(plan, servicePayload([]any{service}, 2800))
+			}
+			return plan
+		}
+		tasks = append(tasks, task)
+	}
+	var pending []semanticTask
+	for _, task := range tasks {
 		if a.runHalted(runID) {
 			return issues
 		}
+		if checkpoint[task.key] == true {
+			continue
+		}
+		if len(anyMap(anyMap(base["aiSemanticRecoveryCheckpoint"])[task.key])) > 0 {
+			pending = append(pending, task)
+			continue
+		}
+		persist(task.stage)
+		started := time.Now()
+		part, err := callSemanticOnce(token, model, task.instructions, task.payload, task.key, base, meters...)
+		if a.runHalted(runID) {
+			persist("Stopped by user")
+			return issues
+		}
 		if err == nil {
-			var part map[string]any
-			part, err = extractJSONObject(response)
-			if err == nil {
-				completePart(key, "بازیابی ارتباطات تکمیل شد", part)
-				continue
+			mergePart(part)
+			completeRoot(task.key)
+		} else {
+			recordAIChunkFailure(base, runID, task.key, err, time.Since(started))
+			if isAutoRetryableAIError(err) {
+				pending = append(pending, task)
+			} else {
+				issues = append(issues, fmt.Sprintf("تحلیل بخش %s تکمیل نشد [%s]: %s", task.key, aiFailureClass(err), publicAISummary(err)))
 			}
 		}
-		recordAIChunkFailure(base, runID, key, err, time.Since(startedAt))
-		issues = append(issues, fmt.Sprintf("تحلیل ارتباطات سرویس‌ها در گروه %d تکمیل نشد [%s]: %s", i/3+1, aiFailureClass(err), publicAISummary(err)))
+		persist(task.stage)
 	}
-	if successes == 0 {
-		issues = append(issues, "هیچ بخش تحلیل معنایی از سرویس هوش مصنوعی پاسخ معتبر دریافت نکرد. اطلاعات فنی معتبر حفظ شدند؛ پس از بررسی اتصال، تحلیل مجدد امکان‌پذیر است.")
+	for _, task := range pending {
+		if a.runHalted(runID) {
+			return issues
+		}
+		plan := task.recovery()
+		children := recoveryState(base, task, plan)
+		persist(task.recoveryStage)
+		failed := false
+		for i, payload := range plan {
+			if a.runHalted(runID) {
+				return issues
+			}
+			child := fmt.Sprint(i)
+			if children[child] == true {
+				continue
+			}
+			started := time.Now()
+			part, err := callSemanticOnce(token, model, task.instructions, payload, task.key, base, meters...)
+			if a.runHalted(runID) {
+				persist("Stopped by user")
+				return issues
+			}
+			if err != nil {
+				failed = true
+				recordAIChunkFailure(base, runID, task.key, err, time.Since(started))
+				issues = append(issues, fmt.Sprintf("بازیابی بخش %s، زیربخش %d تکمیل نشد [%s]: %s", task.key, i+1, aiFailureClass(err), publicAISummary(err)))
+			} else {
+				mergePart(part)
+				children[child] = true
+			}
+			persist(task.recoveryStage)
+		}
+		if !failed {
+			completeRoot(task.key)
+			persist(task.recoveryStage)
+		}
+	}
+	if len(checkpoint) == 0 {
+		issues = append(issues, "هیچ بخش کامل تحلیل معنایی دریافت نشد؛ اطلاعات فنی و زیربخش‌های موفق حفظ شدند. پس از بررسی اتصال، ادامهٔ تحلیل امکان‌پذیر است.")
 	}
 	base["analysisSummary"] = summaryFromAnalysis(base)
-	a.updateRun(runID, func(r *AnalysisRun) {
-		r.Analysis = base
-		r.Progress = semanticCheckpointProgress(len(checkpoint), total)
-	})
+	persist("AI semantic analysis")
 	return issues
 }
 
@@ -310,41 +257,6 @@ func splitEvidenceText(source string, maxRunes int) []string {
 		start = next
 	}
 	return out
-}
-
-func relevantDocumentExcerpt(doc string, ss []any, maxRunes int) string {
-	lines := strings.Split(doc, "\n")
-	hints := make([]string, 0, 8)
-	for _, v := range ss {
-		s := anyMap(v)
-		c := anyMap(s["effectiveContract"])
-		for _, key := range []string{pstr(c, "operationId"), pstr(c, "endpoint"), pstr(s, "businessName")} {
-			if len([]rune(key)) >= 6 {
-				hints = append(hints, strings.ToLower(key))
-			}
-		}
-	}
-	var hits []string
-	for i, line := range lines {
-		low := strings.ToLower(line)
-		for _, hint := range hints {
-			if strings.Contains(low, hint) {
-				from := maxInt(0, i-2)
-				to := minInt(len(lines), i+5)
-				hits = append(hits, strings.Join(lines[from:to], "\n"))
-				break
-			}
-		}
-	}
-	if len(hits) == 0 {
-		return string([]rune(doc)[:minInt(maxRunes, len([]rune(doc)))])
-	}
-	text := strings.Join(hits, "\n…\n")
-	r := []rune(text)
-	if len(r) > maxRunes {
-		return string(r[:maxRunes])
-	}
-	return text
 }
 
 // Concatenate independent segments rather than overwriting earlier scenarios,

@@ -556,7 +556,7 @@ func (a *App) runAnalysis(runID int) {
 	resumingAI := asBool(run.Analysis["aiResumePending"])
 	if resumingAI {
 		previous := run.Analysis
-		for _, key := range []string{"services", "scenarios", "uiFields", "uiModels", "businessRules", "fieldMappings", "transformations", "dependencies", "aggregateCandidates", "traceability", "aiSemanticCheckpoint", "aiChunkDiagnostics", "aiSemanticTotalParts", "aiProviderSwitchHistory"} {
+		for _, key := range []string{"services", "scenarios", "uiFields", "uiModels", "businessRules", "fieldMappings", "transformations", "dependencies", "aggregateCandidates", "traceability", "aiSemanticCheckpoint", "aiSemanticRecoveryCheckpoint", "aiSemanticRequestStats", "aiChunkDiagnostics", "aiSemanticTotalParts", "aiProviderSwitchHistory"} {
 			if val, ok := previous[key]; ok {
 				base[key] = val
 			}

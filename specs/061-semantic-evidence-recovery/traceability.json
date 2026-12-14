@@ -1,0 +1,51 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/semantic_evidence.go"
+      ],
+      "tests": [
+        "TestSemanticEvidenceSelection"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/semantic_pipeline.go",
+        "source/semantic_recovery.go",
+        "source/analysis.go"
+      ],
+      "tests": [
+        "TestSemanticAdaptiveRecoveryResume"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/semantic_recovery.go",
+        "source/analysis_controls_v175.go"
+      ],
+      "tests": [
+        "TestSemanticSingleAttemptStats",
+        "TestSemanticStatsPrivacy"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/semantic_pipeline.go",
+        "source/ai_compatible.go"
+      ],
+      "tests": [
+        "TestV172RecoverOnlyFailedSemanticChunks",
+        "TestEnterpriseHeadersModelsAndUsage",
+        "TestBoundedSemanticPreservesScenariosAndDoesNotSendHugeSwagger"
+      ]
+    }
+  ]
+}

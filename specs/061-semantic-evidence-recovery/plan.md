@@ -1,0 +1,3 @@
+# Implementation plan
+
+Constitution reviewed before implementation. Keep the existing root partition sizes and keys. A separate recovery checkpoint records child success; the document and service recovery plans are deterministic. Initial and recovery requests share a one-attempt helper with bounded numeric metadata. The existing full-document extraction remains exhaustive. Build an in-memory normalized line index once, select windows fairly by service, and retain original source line numbers. No new dependency, schema migration, public endpoint or UI flow. Review call sites, resume copying and diagnostic exports together. Test using isolated stores and httptest only; Go checks run in GitHub CI because the local Go toolchain is unavailable.
