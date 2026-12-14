@@ -1,13 +1,13 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Record authorized enterprise settings visual-analysis release work and isolated module preparation",
-  "reviewedAt": "2026-12-14T09:39:53.931996+00:00",
+  "reason": "Review temporary isolated module resolver within existing manually dispatched workflow; remove before final merge",
+  "reviewedAt": "2026-12-14T09:40:31.041634+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
-    ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
+    ".github/workflows/sdd-quality.yml": "18dc4c24822a168efc1ac4760ecb76c725764b6e2164cf7d1448813259f4d1dd",
     ".gitignore": "2342a9e75b9f3d364c91b6cb0a1bf7362a34108620f61769ead675ac727f279c",
     ".specify/feature.json": "f87c4d2fa8f580f596d7c6465e1071968b05e2c72cf0414e7fb2a4d6cb270ec7",
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
