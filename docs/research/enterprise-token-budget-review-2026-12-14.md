@@ -1,5 +1,7 @@
 # Enterprise AI settings and timeout review — 2026-12-14
 
+**Correction after the owner's later comprehensive reference:** the provider explicitly documents `max_tokens`; its name is no longer unconfirmed. PAA still omits an explicit enterprise output cap, which is not proof of unlimited server generation. The original short-PDF search also missed wrapped thinking/reasoning names. See the [updated decision](aifa-llm-settings-review-decision-2026-12-14.md) and [code inventory](aifa-llm-settings-code-inventory-2026-12-14.md). The historical implementation observations below retain their stated source baseline; the original follow-up requests must not be used to ask the owner again for a field name now established by the new reference.
+
 ## Result and scope
 
 Read-only review of PAA 2.0.55 source at `4a7d5385e2ed227c25d7d4f2e79ba998100daea3`, the locally supplied General Chatbot v13 PDF, historical integration notes and a locally supplied failure log. No customer documents, raw logs, credentials or private contract text are reproduced here. No live enterprise request, installation, setting change or application behavior change was performed. The new owner-relayed administrator advice is evidence that output budgeting should be investigated; it does not specify a tested JSON field, accepted range or per-model reasoning semantics.
@@ -14,7 +16,7 @@ Read-only review of PAA 2.0.55 source at `4a7d5385e2ed227c25d7d4f2e79ba998100dae
 - [Settings UI](../../source/web/enterprise_ui.js): advanced thinking, reasoning, timeout and streaming controls; no output-token budget field.
 - [Existing wire regression](../../source/ai_enterprise_v1612_test.go): `TestEnterpriseHeadersModelsAndUsage` checks thinking/reasoning and rejects the unconfirmed `max_tokens` parameter. This review inspected the test; it did not rerun Go or a live provider.
 - [Historical integration note](../history/quality/RELEASE_NOTES_v1_7_0_FA.md): settings and the unresolved `max_tokens` / `max_completion_tokens` contract are recorded. The imported source baseline commit `3229a3e` already contains the omission and settings; this is not evidence of when the original implementation was first authored.
-- Local General Chatbot v13: all 14 pages contain extractable text. Text/JSON-key inspection found no `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `enable_thinking`, `reasoning_effort` or `temperature` parameter. This is a bounded document finding, not proof that the service rejects these fields. Two images on page 4 were not visually audited. Subsequent administrator confirmations recorded in PAA are additional evidence distinct from the original PDF.
+- Local General Chatbot v13: all 14 pages contain extractable text. The original exact-key inspection missed wrapped `enable_thinking` and `reasoning_effort` names; the later page-by-page review confirmed their presence on pages 7–8. The two page-4 images were subsequently inspected: a business-key panel and a blank image, not an LLM settings table. The short document did not establish the output-cap field; the owner's later comprehensive reference does. Private document text, images and credentials are not published here.
 
 ## Current effective settings
 
@@ -24,7 +26,7 @@ Read-only review of PAA 2.0.55 source at `4a7d5385e2ed227c25d7d4f2e79ba998100dae
 | Reasoning effort | Stored as `EnterpriseReasoning`; sent as `reasoning_effort` | Implemented; default `medium`; local validator accepts `low`, `medium`, `high`, `xhigh`, `max`, `xmax`. Provider acceptance of every level was not retested. |
 | Timeout | Stored as `EnterpriseTimeout`; used by HTTP client | Settings API accepts 60–300 seconds, default 300. Connection probe overrides to 30. A timeout is a wall-clock deadline, not a token budget. |
 | Streaming | Stored as `EnterpriseStreaming`; sent as `stream` and optional usage options | Implemented SSE reader; false when unset. Streaming alone does not impose an output/reasoning limit or remove the total HTTP deadline. |
-| Output maximum | No enterprise UI, persisted setting or wire field | Missing effective cap. Internal `max_output_tokens` values are intentionally dropped for enterprise. |
+| Output maximum | No enterprise UI, persisted setting or wire field | No explicit request cap. Internal `max_output_tokens` values are intentionally dropped for enterprise; this does not establish the server's default or unlimited generation. |
 | Temperature / explicit thinking-token budget | No dedicated enterprise settings in the inspected path | Not implemented here; support in the provider contract is unconfirmed. |
 | Context capacity | One-million-token constant and 2 MiB serialized-body guard | Not a provider-tokenizer count. The constant is not used as a dynamic input+output budget check. |
 
