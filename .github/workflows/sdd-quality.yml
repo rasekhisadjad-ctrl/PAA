@@ -33,6 +33,8 @@ jobs:
           go get github.com/pdfcpu/pdfcpu/pkg/api@v0.16.4
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force ../.artifacts/module | Out-Null
+          Get-Content go.mod
+          Get-Content go.sum
           Copy-Item go.mod,go.sum ../.artifacts/module/
           Copy-Item ((go env GOROOT) + '/bin/gofmt.exe') ../.artifacts/module/
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

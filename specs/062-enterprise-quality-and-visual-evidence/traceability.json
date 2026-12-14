@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/ai_enterprise_settings.go",
+        "source/ai_enterprise_handlers.go",
+        "source/types.go",
+        "source/server.go"
+      ],
+      "tests": [
+        "TestEnterpriseQualitySettingsValidation"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/web/enterprise_ui.js",
+        "source/web/messages.js"
+      ],
+      "tests": [
+        "TestEnterpriseQualitySettingsMarkup"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/ai_enterprise_settings.go",
+        "source/ai_compatible.go",
+        "source/ai_tools_v170.go"
+      ],
+      "tests": [
+        "TestEnterpriseQualityWireSettings"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/document_visuals.go"
+      ],
+      "tests": [
+        "TestDocumentVisualExtraction"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/analysis_visuals.go",
+        "source/analysis.go"
+      ],
+      "tests": [
+        "TestDocumentVisualAnalysisResume"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/semantic_pipeline.go",
+        "source/analysis_visuals.go"
+      ],
+      "tests": [
+        "TestVisualEvidenceCompleteness"
+      ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T007",
+      "code": [
+        "source/analysis_controls_v175.go",
+        "source/document_visuals.go"
+      ],
+      "tests": [
+        "TestVisualDiagnosticsPrivacy"
+      ]
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T008",
+      "code": [
+        "scripts/maintenance.py",
+        "source/VERSION"
+      ],
+      "tests": [
+        "TestSDDArchiveAtomicAndProtectedEndpoints"
+      ]
+    }
+  ]
+}

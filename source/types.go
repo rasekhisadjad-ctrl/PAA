@@ -128,6 +128,9 @@ type AIConnection struct {
 	EnterpriseReasoning          string `json:"enterpriseReasoning,omitempty"`
 	EnterpriseDevModel           string `json:"enterpriseDevModel,omitempty"`
 	EnterpriseTimeout            int    `json:"enterpriseTimeout,omitempty"`
+	EnterpriseMaxTokens          int    `json:"enterpriseMaxTokens,omitempty"`
+	EnterpriseTemperature        *float64 `json:"enterpriseTemperature,omitempty"`
+	EnterpriseProfile            string `json:"enterpriseProfile,omitempty"`
 	EnterpriseUseJSON            bool   `json:"enterpriseUseJSON,omitempty"`
 	EnterpriseStreaming          bool   `json:"enterpriseStreaming,omitempty"`
 	EnterpriseDevVerifiedAt      string `json:"enterpriseDevVerifiedAt,omitempty"`

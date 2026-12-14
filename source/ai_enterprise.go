@@ -25,6 +25,8 @@ type enterpriseCallConfig struct {
 	Reasoning string `json:"reasoning"`
 	Timeout   int    `json:"timeout"`
 	Streaming bool   `json:"streaming"`
+	MaxTokens int `json:"maxTokens,omitempty"`
+	Temperature *float64 `json:"temperature,omitempty"`
 }
 
 func validEnterpriseModel(m string) bool { return m == "assistance-model" || m == "developer-model" }
@@ -40,6 +42,7 @@ func makeEnterpriseToken(key string, c AIConnection, userID int, sessionID strin
 		return "", errors.New("اطلاعات اتصال سازمانی کامل نیست")
 	}
 	cfg := enterpriseCallConfig{Key: key, UserID: userID, SessionID: sessionID, Thinking: c.EnterpriseThinking, Reasoning: c.EnterpriseReasoning, Timeout: c.EnterpriseTimeout, Streaming: c.EnterpriseStreaming}
+	cfg.MaxTokens, cfg.Temperature = c.EnterpriseMaxTokens, c.EnterpriseTemperature
 	if cfg.Reasoning == "" {
 		cfg.Reasoning = "medium"
 	}
