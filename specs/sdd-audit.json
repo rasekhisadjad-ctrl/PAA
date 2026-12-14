@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed converged settings and vision source; record full CI evidence and final localized profile guidance",
-  "reviewedAt": "2026-12-14T13:06:27.389440+00:00",
+  "reason": "Record successful 2.0.56 publication and verified public provenance; retain blocked Downloads handoff honestly",
+  "reviewedAt": "2026-12-14T13:16:19.262767+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -17,12 +17,12 @@
     "DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "4f843532579a3de600d5e8c02cb0ce4a6cc94c46615430f9521e43fe496e0bb6",
     "ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd": "754e934f13e93307468976ac53bf08832cc8ee54ea6c056f4fcccaf94bb8a1a9",
     "README.md": "1b663b04f32dd1015cdfe042b886edc836b90436b4b74486f9b465c9dd65f5cf",
-    "RELEASE_MANIFEST_CURRENT.json": "f7f68f8fcb0a28d88653d0a18b12c77f94538a58f60e25fa4572cd571bb6671a",
+    "RELEASE_MANIFEST_CURRENT.json": "df8bc9a528ab08a572da52fa9de167e0758e19a07886afa0c7436d4051fcbad8",
     "RESET_LOCAL_DATA.cmd": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "f2a2b777cba6fefbbdbb8a69c27e2389283c1df0e9bb68f33283ed7e5dcb5918",
-    "WORKBOARD.md": "1650e1ae4ffafb3626d5ba2e0cba3d57a9a6f8f9e0f82eefb99cb619da52185b",
+    "WORKBOARD.md": "42df68c9a74138a722f0d8d52ab50713d2b31de1c50a38c1280bb0444c8c1a81",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",
@@ -641,11 +641,11 @@
     "specs/061-semantic-evidence-recovery/spec.md": "4c393bbea07134c0c2ada7395e1f77ada04816d6a9c92ecdc8419ad8fc1ca715",
     "specs/061-semantic-evidence-recovery/tasks.md": "f8b74f8369bb22fc1284418b5051905c27f24e8e471355c9abc88ec9d43f9564",
     "specs/061-semantic-evidence-recovery/traceability.json": "134e4ad6ba5b3075f0de3712d0e179b38ce35039caef6272d1ab94a891141ff4",
-    "specs/062-enterprise-quality-and-visual-evidence/checklists/requirements.md": "c5a553c9a46df24b4c87fa2577072a39ab5168aab3e5d9e6722d0549c3fe633b",
+    "specs/062-enterprise-quality-and-visual-evidence/checklists/requirements.md": "d79c544c8f3fab43e46ad5307b9bc743c6271caab7321517f4d333b81cf15475",
     "specs/062-enterprise-quality-and-visual-evidence/contracts/contract.md": "bef503d31ca3611b5730e4bfe9747fc5e832ecc3f94408fb411c24ce236dc7db",
     "specs/062-enterprise-quality-and-visual-evidence/plan.md": "b86729b234a0acd987642549fed022b8db5a60b014b4f363cea62a1797460b17",
     "specs/062-enterprise-quality-and-visual-evidence/spec.md": "cb583cca8e11c060025a66cdbbeb87a70f7e8a7c92d5f4fd6bf2545c79036c83",
-    "specs/062-enterprise-quality-and-visual-evidence/tasks.md": "337411ee120ded71b23cbd70c7463556c3ae87417e2a1bab5a3acb17f4f60469",
+    "specs/062-enterprise-quality-and-visual-evidence/tasks.md": "c497f3e9c02b203f7abc210139e1e0ff4a8c9bb0a7123edb6eeb0a9f02764c47",
     "specs/062-enterprise-quality-and-visual-evidence/traceability.json": "cb7f157d0fc31b5351130973e7f9383a514aab5bd7f2696913b543c8f46e2f03"
   }
 }
