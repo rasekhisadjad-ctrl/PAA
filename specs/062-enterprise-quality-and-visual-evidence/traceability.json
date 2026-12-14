@@ -10,7 +10,8 @@
         "source/server.go"
       ],
       "tests": [
-        "TestEnterpriseQualitySettingsValidation"
+        "TestEnterpriseQualitySettingsValidation",
+        "TestEnterpriseQualityPersonalPersistence"
       ]
     },
     {
@@ -40,7 +41,9 @@
       "requirement": "FR-004",
       "task": "T004",
       "code": [
-        "source/document_visuals.go"
+        "source/document_visuals.go",
+        "source/parser.go",
+        "source/server.go"
       ],
       "tests": [
         "TestDocumentVisualExtraction"
@@ -51,7 +54,8 @@
       "task": "T005",
       "code": [
         "source/analysis_visuals.go",
-        "source/analysis.go"
+        "source/analysis.go",
+        "source/image_attribution.go"
       ],
       "tests": [
         "TestDocumentVisualAnalysisResume"
@@ -62,10 +66,14 @@
       "task": "T006",
       "code": [
         "source/semantic_pipeline.go",
-        "source/analysis_visuals.go"
+        "source/analysis_visuals.go",
+        "source/export.go",
+        "source/confluence_v161.go",
+        "source/service_pages.go"
       ],
       "tests": [
-        "TestVisualEvidenceCompleteness"
+        "TestVisualEvidenceCompleteness",
+        "TestVisualOutputCapRecovery"
       ]
     },
     {
@@ -84,10 +92,13 @@
       "task": "T008",
       "code": [
         "scripts/maintenance.py",
-        "source/VERSION"
+        "source/VERSION",
+        "THIRD_PARTY_NOTICES.txt",
+        "RELEASE_MANIFEST_CURRENT.json"
       ],
       "tests": [
-        "TestSDDArchiveAtomicAndProtectedEndpoints"
+        "scripts/test_package.py::PackageTests.test_only_allowlisted_files_and_verifiable_checksums",
+        "scripts/test_package.py::PackageTests.test_changed_binary_and_stale_evidence_block_packaging"
       ]
     }
   ]

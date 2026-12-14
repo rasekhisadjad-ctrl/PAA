@@ -352,6 +352,7 @@ func (a *App) runAnalysis(runID int) {
 	}
 
 	docsDir := filepath.Join(a.store.DataDir(), "storage", "analysis", fmt.Sprintf("%d", runID), "documentation")
+	previousVisualReviewed := visualCoverage(asSlice(run.Analysis["documentVisuals"]))["reviewed"]
 	visualImages := a.prepareRunVisuals(ctx, run, srcc.Path, token, model, docsDir, meter)
 	visualText, visualIssues := visualEvidenceText(visualImages, run.DocumentLanguage == "en")
 	if a.runHalted(runID) {
@@ -380,7 +381,7 @@ func (a *App) runAnalysis(runID int) {
 			return
 		}
 		docText, err = extractAPIDocText(srcc.Path)
-		if err == nil {
+		if err == nil && run.SelectedServiceKey == "" {
 			docText += visualText
 		}
 		if err != nil {
@@ -582,7 +583,7 @@ func (a *App) runAnalysis(runID int) {
 	resumingAI := asBool(run.Analysis["aiResumePending"])
 	// Newly recovered image evidence changes semantic input; reuse prior results only
 	// when the visual evidence set has not grown.
-	if visualCoverage(visualImages)["reviewed"] > visualCoverage(asSlice(run.Analysis["documentVisuals"]))["reviewed"] {
+	if visualCoverage(visualImages)["reviewed"] > previousVisualReviewed {
 		resumingAI = false
 	}
 	if resumingAI {

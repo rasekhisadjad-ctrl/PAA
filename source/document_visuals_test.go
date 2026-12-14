@@ -84,6 +84,13 @@ func TestVisualEvidenceCompleteness(t *testing.T) {
 	if !strings.Contains(text, "VIS-1") || !strings.Contains(text, "fixture observation") || len(issues) != 1 {
 		t.Fatal("coverage not explicit")
 	}
+	for _, language := range []string{"fa", "en"} {
+		a := map[string]any{"documentVisuals": images, "documentLanguage": language, "analysisWarnings": issues}
+		caption := visualCoverageCaption(a)
+		if caption == "" || !strings.Contains(buildFullReportHTML(a), caption) || !strings.Contains(buildDOCXXML(a), caption) {
+			t.Fatalf("coverage absent from %s exports", language)
+		}
+	}
 }
 func TestVisualDiagnosticsPrivacy(t *testing.T) {
 	counts := visualCoverage([]any{map[string]any{"status": "REVIEWED", "text": "private document", "path": "private/path"}, map[string]any{"status": "FAILED"}})

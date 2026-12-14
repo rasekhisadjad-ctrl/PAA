@@ -19,7 +19,7 @@ class PackageTests(unittest.TestCase):
         (self.root/'source/VERSION').write_text('2.0.54\n',encoding='utf-8')
         for name in ['START_PRODUCT_ANALYSIS_AGENT.cmd','STOP_PRODUCT_ANALYSIS_AGENT.cmd','START_PAA_SILENT.vbs',
                      'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
-                     'LICENSE','docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
+                     'LICENSE','THIRD_PARTY_NOTICES.txt','docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
             (self.root/name).write_text('synthetic packaging fixture\n',encoding='utf-8')
         (self.root/'dist/ProductAnalysisAgent.exe').write_bytes(b'MZ-test-only')
         self.digest = hashlib.sha256(b'MZ-test-only').hexdigest()
@@ -43,7 +43,7 @@ class PackageTests(unittest.TestCase):
                 'ProductAnalysisAgent.exe', 'START_PRODUCT_ANALYSIS_AGENT.cmd',
                 'STOP_PRODUCT_ANALYSIS_AGENT.cmd', 'START_PAA_SILENT.vbs',
                 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd', 'DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
-                'LICENSE', 'INSTALLATION_FA.md', 'SOURCE_ASSET_NOTICE_FA.md',
+                'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'INSTALLATION_FA.md', 'SOURCE_ASSET_NOTICE_FA.md',
                 'NotoSans-LICENSE.txt', 'release-manifest.json',
             })
             self.assertNotIn('.env',z.namelist())
