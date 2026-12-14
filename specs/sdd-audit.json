@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Reviewed 061 implementation and synthetic regression tests; preserve locale stage labels and legacy checkpoints; CI validation pending",
-  "reviewedAt": "2026-12-14T06:51:28.504941+00:00",
+  "reason": "Include newly tracked feature 061 source, tests, contracts and reviewed upstream report in audit inventory",
+  "reviewedAt": "2026-12-14T06:51:44.413135+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
