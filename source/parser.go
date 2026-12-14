@@ -117,7 +117,7 @@ func extractAPIDocText(path string) (string, error) {
 		if len(text) < 40 {
 			if ocr, oerr := extractPDFTextWithLocalOCR(path); oerr == nil {
 				text = ocr
-			} else if text == "" {
+			} else if text == "" && !documentHasVisuals(path) {
 				return "", oerr
 			}
 		}

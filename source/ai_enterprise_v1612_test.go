@@ -49,8 +49,8 @@ func TestEnterpriseHeadersModelsAndUsage(t *testing.T) {
 		if body["stream"] != false {
 			t.Error("unexpected streaming")
 		}
-		if _, ok := body["max_tokens"]; ok {
-			t.Error("unverified max_tokens sent")
+		if asInt(body["max_tokens"]) != 8500 {
+			t.Error("documented output budget not sent")
 		}
 		if _, ok := body["tools"]; ok {
 			t.Error("tool calls sent without approval")

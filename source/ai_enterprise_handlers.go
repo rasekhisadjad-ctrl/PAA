@@ -12,18 +12,34 @@ import (
 // token pooling or cross-user lookup. A failed connection test never replaces
 // a working credential. Sensitive headers/response bodies are not logged.
 type enterpriseSaveInput struct {
-	Token     string `json:"token"`
-	Label     string `json:"label"`
-	Model     string `json:"model"`
-	DevModel  string `json:"devModel"`
-	Thinking  bool   `json:"thinking"`
-	Reasoning string `json:"reasoning"`
-	Timeout   int    `json:"timeout"`
-	Streaming bool   `json:"streaming"`
-	ReplaceID int    `json:"replaceId"`
+	Token       string   `json:"token"`
+	Label       string   `json:"label"`
+	Model       string   `json:"model"`
+	DevModel    string   `json:"devModel"`
+	Thinking    bool     `json:"thinking"`
+	Reasoning   string   `json:"reasoning"`
+	Timeout     int      `json:"timeout"`
+	Streaming   bool     `json:"streaming"`
+	ReplaceID   int      `json:"replaceId"`
+	MaxTokens   int      `json:"maxTokens"`
+	Temperature *float64 `json:"temperature"`
+	Profile     string   `json:"profile"`
 }
 
 func enterpriseInputValid(in *enterpriseSaveInput) bool {
+	if in.MaxTokens == 0 {
+		in.MaxTokens = enterpriseDefaultMaxTokens
+	}
+	if in.Temperature == nil {
+		v := 0.1
+		in.Temperature = &v
+	}
+	if in.Profile == "" {
+		in.Profile = "balanced"
+	}
+	if !validEnterpriseQuality(in.MaxTokens, in.Temperature, in.Profile) {
+		return false
+	}
 	in.Token = strings.TrimSpace(in.Token)
 	in.Label = strings.TrimSpace(in.Label)
 	if in.Model == "" {
@@ -57,7 +73,7 @@ func enterpriseConnectionConfig(in enterpriseSaveInput) AIConnection {
 	if label == "" {
 		label = "هوش مصنوعی سازمانی"
 	}
-	return AIConnection{Provider: enterpriseProvider, Mode: "ENTERPRISE_CHAT", Label: label, Model: in.Model, EnterpriseDevModel: in.DevModel, EnterpriseThinking: in.Thinking, EnterpriseReasoning: in.Reasoning, EnterpriseTimeout: in.Timeout, EnterpriseStreaming: in.Streaming, Status: "CONNECTED"}
+	return AIConnection{EnterpriseMaxTokens: in.MaxTokens, EnterpriseTemperature: in.Temperature, EnterpriseProfile: in.Profile, Provider: enterpriseProvider, Mode: "ENTERPRISE_CHAT", Label: label, Model: in.Model, EnterpriseDevModel: in.DevModel, EnterpriseThinking: in.Thinking, EnterpriseReasoning: in.Reasoning, EnterpriseTimeout: in.Timeout, EnterpriseStreaming: in.Streaming, Status: "CONNECTED"}
 }
 func enterpriseCheck(key string, c AIConnection, userID int) (bool, error) {
 	return enterpriseCheckModel(key, c, userID, c.Model)

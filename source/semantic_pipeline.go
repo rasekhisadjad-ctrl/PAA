@@ -139,7 +139,7 @@ func (a *App) analyzeSemanticInChunks(runID int, token, model, docText string, b
 			completeRoot(task.key)
 		} else {
 			recordAIChunkFailure(base, runID, task.key, err, time.Since(started))
-			if isAutoRetryableAIError(err) {
+			if isAutoRetryableAIError(err) || aiFailureClass(err) == "INCOMPLETE_OUTPUT" {
 				task.retryDelay = semanticRetryDelay(err)
 				pending = append(pending, task)
 			} else {

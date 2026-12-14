@@ -1071,7 +1071,7 @@ func (a *App) handleBusinessSourceUpload(w http.ResponseWriter, r *http.Request,
 			jsonError(w, 400, "API Doc قابل تحلیل نیست: "+perr.Error())
 			return
 		}
-		if len(strings.TrimSpace(text)) < 40 {
+		if len(strings.TrimSpace(text)) < 40 && !documentHasVisuals(path) {
 			_ = os.Remove(path)
 			jsonError(w, 400, "API Doc متن قابل تحلیل کافی ندارد؛ فایل DOCX اصلی یا PDF را بارگذاری کنید")
 			return
@@ -1111,7 +1111,7 @@ func (a *App) handleBusinessSourceUpload(w http.ResponseWriter, r *http.Request,
 }
 
 func publicAI(c AIConnection) map[string]any {
-	return map[string]any{"id": c.ID, "provider": c.Provider, "mode": c.Mode, "label": c.Label, "model": c.Model, "accountEmail": c.AccountEmail, "status": c.Status, "disabled": c.Disabled, "isDefault": c.IsDefault, "updatedAt": c.UpdatedAt, "enterpriseThinking": c.EnterpriseThinking, "enterpriseReasoning": c.EnterpriseReasoning, "enterpriseDevModel": c.EnterpriseDevModel, "enterpriseTimeout": c.EnterpriseTimeout, "enterpriseStreaming": c.EnterpriseStreaming, "enterpriseDevVerifiedAt": c.EnterpriseDevVerifiedAt, "enterpriseAnalysisVerifiedAt": c.EnterpriseAnalysisVerifiedAt}
+	return map[string]any{"id": c.ID, "provider": c.Provider, "mode": c.Mode, "label": c.Label, "model": c.Model, "accountEmail": c.AccountEmail, "status": c.Status, "disabled": c.Disabled, "isDefault": c.IsDefault, "updatedAt": c.UpdatedAt, "enterpriseThinking": c.EnterpriseThinking, "enterpriseReasoning": c.EnterpriseReasoning, "enterpriseDevModel": c.EnterpriseDevModel, "enterpriseTimeout": c.EnterpriseTimeout, "enterpriseMaxTokens": c.EnterpriseMaxTokens, "enterpriseTemperature": c.EnterpriseTemperature, "enterpriseProfile": c.EnterpriseProfile, "enterpriseStreaming": c.EnterpriseStreaming, "enterpriseDevVerifiedAt": c.EnterpriseDevVerifiedAt, "enterpriseAnalysisVerifiedAt": c.EnterpriseAnalysisVerifiedAt}
 }
 func (a *App) handleAIConnections(w http.ResponseWriter, r *http.Request, u *User) {
 	a.store.mu.RLock()

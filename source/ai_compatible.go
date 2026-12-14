@@ -106,9 +106,6 @@ func compatibleChat(token string, body map[string]any, meters ...*UsageMeter) (s
 					prompt += val + "\n"
 					parts = append(parts, map[string]any{"type": "text", "text": val})
 				case "input_image":
-					if entOK {
-						continue
-					} // Organization guide does not document image inputs.
 					url := asString(item["image_url"])
 					if strings.HasPrefix(url, "data:image/") || strings.HasPrefix(url, "https://") {
 						parts = append(parts, map[string]any{"type": "image_url", "image_url": map[string]any{"url": url}})
@@ -156,15 +153,7 @@ func compatibleChat(token string, body map[string]any, meters ...*UsageMeter) (s
 	req.Header.Set("Content-Type", "application/json")
 	timeout := 240 * time.Second
 	if entOK {
-		chat["enable_thinking"] = enterprise.Thinking
-		if enterprise.Reasoning != "" {
-			chat["reasoning_effort"] = enterprise.Reasoning
-		}
-		chat["stream"] = enterprise.Streaming
-		if enterprise.Streaming {
-			chat["stream_options"] = map[string]any{"include_usage": true}
-		}
-		// Never use unverified /models or max_tokens for this company API.
+		applyEnterpriseSettings(chat, enterprise, max, true)
 		raw, e = json.Marshal(chat)
 		if e != nil {
 			return "", e
@@ -183,8 +172,7 @@ func compatibleChat(token string, body map[string]any, meters ...*UsageMeter) (s
 		}
 	}
 	if entOK {
-		// Provider confirms both models accept up to one million combined tokens;
-		// enforce a conservative size guard, do not assume an output-token field.
+		// Keep normalized image and text requests bounded independently of output tokens.
 		if len(raw) > 2<<20 {
 			return "", errors.New("درخواست سازمانی از سقف محافظه‌کارانه حجم متن عبور کرد؛ باید به بخش‌های کوچک‌تر تقسیم شود")
 		}
@@ -256,11 +244,11 @@ func compatibleChat(token string, body map[string]any, meters ...*UsageMeter) (s
 		usage, ok := usageFromPayload(result.Usage)
 		m.Record(usage, ok)
 	}
+	if len(result.Choices) > 0 && result.Choices[0].FinishReason == "length" {
+		return "", incompleteAIError{reason: "max_output_tokens"}
+	}
 	if len(result.Choices) == 0 || strings.TrimSpace(result.Choices[0].Message.Content) == "" {
 		return "", errors.New("پاسخ مدل خالی بود یا مدل به‌جای پاسخ متنی، درخواست ابزار ارسال کرد")
-	}
-	if result.Choices[0].FinishReason == "length" {
-		return "", incompleteAIError{reason: "max_output_tokens"}
 	}
 	return strings.TrimSpace(result.Choices[0].Message.Content), nil
 }

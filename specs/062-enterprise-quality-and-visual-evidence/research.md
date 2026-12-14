@@ -1,0 +1,5 @@
+# Evidence and decisions
+
+The owner-supplied comprehensive AIFA reference was reviewed locally; pages 23-25 establish max_tokens, temperature, streaming and image_url input. No private reference text, screenshots, example credentials or internal URLs are copied into this repository. Current source drops enterprise input_image and max_tokens; the tool path separately ignores saved settings; source images were collected after semantic analysis. These gaps explain the chosen seams but do not establish the cause of every historical timeout.
+
+A dedicated portable PDF parser is necessary for object-stream/page/image-resource handling; a regex-based PDF image parser cannot reliably satisfy coverage. Reviewed the primary pdfcpu v0.16.4 API and Apache-2.0 license. Extraction supports context cancellation, explicit resource limits and unsupported-resource reporting. Temporary module-resolution tooling is removed before convergence. No SDK or external service is installed in the product for monitoring or retrieval without an explicit configured deployment.

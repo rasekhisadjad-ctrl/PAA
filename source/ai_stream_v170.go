@@ -18,6 +18,12 @@ func readEnterpriseSSE(reader io.Reader, meter *UsageMeter) (string, error) {
 	stopReason := ""
 	finishedStream := false
 	var usage map[string]any
+	defer func() {
+		if meter != nil {
+			u, ok := usageFromPayload(usage)
+			meter.Record(u, ok)
+		}
+	}()
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if !strings.HasPrefix(line, "data:") {
@@ -75,10 +81,6 @@ func readEnterpriseSSE(reader io.Reader, meter *UsageMeter) (string, error) {
 	}
 	if !seen {
 		return "", errors.New("جریان پاسخ مدل خالی است")
-	}
-	if meter != nil {
-		u, ok := usageFromPayload(usage)
-		meter.Record(u, ok)
 	}
 	return strings.TrimSpace(output.String()), nil
 }

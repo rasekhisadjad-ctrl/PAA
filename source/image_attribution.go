@@ -215,6 +215,21 @@ func assignDOCXImageOwners(path string, images []any, analysis map[string]any) [
 	}
 	for _, raw := range images {
 		m := anyMap(raw)
+		if aliases := asSlice(m["originalMediaFiles"]); len(aliases) > 0 {
+			refs := []any{}
+			seen := map[string]bool{}
+			for _, alias := range aliases {
+				if ref := owners[asString(alias)]; ref != "" && !seen[ref] {
+					refs = append(refs, ref)
+					seen[ref] = true
+				}
+			}
+			if len(refs) > 0 {
+				m["serviceRefs"] = refs
+				m["attribution"] = "DOCX_HEADING_1_SECTION"
+			}
+			continue
+		}
 		if filename := pstr(m, "originalMediaFile"); filename != "" {
 			if ref := owners[filename]; ref != "" {
 				m["serviceRefs"] = []any{ref}

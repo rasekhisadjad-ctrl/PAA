@@ -54,6 +54,40 @@ const {chromium} = require('playwright');
             .filter(el => el.right > innerWidth + 1 || el.left < -1).slice(0, 12)}));
         assert(overflow.scroll <= width, `horizontal containment ${locale}/${theme}/${width}: ${JSON.stringify(overflow)}`);
       }
+      await page.evaluate(() => paaEnterpriseEditor());
+      await page.locator('.ent-editor-advanced summary').click();
+      assert.equal(await page.locator('#ent-max-tokens').inputValue(), '8500');
+      await page.locator('#ent-profile').selectOption('fast');
+      assert.equal(await page.locator('#ent-max-tokens').inputValue(), '4096');
+      assert.equal(await page.locator('#ent-setting-help').isVisible(), true);
+      await page.locator('.ent-info').first().focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#ent-setting-help').isVisible(), true);
+      await page.locator('#ent-setting-help button').click();
+      assert.equal(await page.locator('#ent-setting-help').isVisible(), false);
+      await page.locator('#ent-profile').selectOption('balanced');
+      await page.locator('#ent-temperature').selectOption('0');
+      assert.equal(await page.locator('#ent-profile').inputValue(), 'custom');
+      if (locale === 'en') assert.match(await page.locator('.ent-editor-advanced').innerText(), /Maximum response per request/);
+      for (const width of [1440,390]) {
+        await page.setViewportSize({width,height:900});
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'settings fit narrow layout');
+        await page.screenshot({path:path.join(out,`enterprise-${locale}-${theme}-${width}.png`)});
+      }
+      let saveRequest;
+      await page.route('**/api/ai/enterprise',async route => {
+        saveRequest=route.request().postDataJSON();
+        await route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'Fixture connection unavailable'})});
+      });
+      await page.locator('#ent-token').fill('synthetic-fixture-token');
+      await page.locator('#ent-save').click();
+      await page.waitForFunction(() => document.getElementById('ent-save')?.disabled === false);
+      assert.equal(saveRequest.maxTokens,8500);
+      assert.equal(saveRequest.temperature,0);
+      assert.equal(saveRequest.profile,'custom');
+      assert(await page.locator('#ent-form-status').innerText());
+      await page.evaluate(() => closeModal());
+      await page.unroute('**/api/ai/enterprise');
       await page.locator('.logout').focus();
       assert.equal(await page.locator('.logout').evaluate(el => el === document.activeElement), true);
       await page.keyboard.press('Enter');
