@@ -1,0 +1,5 @@
+# Semantic transport and recovery contract
+
+Initial roots retain 9500-rune document pieces and groups of three services. Recovery splits a failed document at 3200 runes with overlap; failed service groups become individual contracts with smaller evidence windows. Child keys are deterministic within the unchanged pinned source. Successful children merge and persist before moving on; pending children alone are retried on resume. A root only succeeds when all children succeed. Each helper request is a single Responses/compatible transport attempt. The caller's existing output budget remains internal; enterprise transport still omits unconfirmed cap fields. Stats count serialized semantic input payload bytes, not total HTTP wire bytes or billable tokens. The existing technical-log authorization and unsuccessful-status restriction remain intact.
+
+Recovery retains the bounded retry delay from the previous transport policy: at least one second, honoring a longer reported Retry-After up to 20 seconds, with cooperative cancellation during that wait. There are no hidden nested transport retries.

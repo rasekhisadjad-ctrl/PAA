@@ -159,10 +159,12 @@ func (a *App) handleAnalysisTechnicalLog(w http.ResponseWriter, req *http.Reques
 		"status": run.Status, "progress": run.Progress, "stage": run.Stage, "error": publicDiagnostic(run.Error),
 		"provider": run.AIProvider, "mode": run.AIMode, "model": run.AIModel, "modelHistory": run.AIModelHistory,
 		"stageHistory": run.StageHistory, "aiChunkDiagnostics": diagnoses,
-		"recoveryIssues":     recovery,
-		"totalSemanticParts": run.Analysis["aiSemanticTotalParts"],
-		"successPartCount":   len(anyMap(run.Analysis["aiSemanticCheckpoint"])),
-		"disclaimer":         "Only diagnostic metadata persisted by PAA is available; raw network traffic is not retained. Credentials and document content are excluded.",
+		"semanticRequestStats": semanticStatsForLog(run.Analysis),
+		"semanticStatsUnits":   "inputBytes counts serialized semantic payload bytes, not tokens or total HTTP bytes; elapsedMs includes transport wait",
+		"recoveryIssues":       recovery,
+		"totalSemanticParts":   run.Analysis["aiSemanticTotalParts"],
+		"successPartCount":     len(anyMap(run.Analysis["aiSemanticCheckpoint"])),
+		"disclaimer":           "Only diagnostic metadata persisted by PAA is available; raw network traffic is not retained. Credentials and document content are excluded.",
 	}
 	a.store.mu.RUnlock()
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
