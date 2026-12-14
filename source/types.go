@@ -109,36 +109,36 @@ type BusinessSource struct {
 }
 
 type AIConnection struct {
-	ExplicitDefault              bool   `json:"explicitDefault,omitempty"`
-	Disabled                     bool   `json:"disabled,omitempty"`
-	ID                           int    `json:"id"`
-	UserID                       int    `json:"userId"`
-	Provider                     string `json:"provider"`
-	Mode                         string `json:"mode"`
-	Label                        string `json:"label"`
-	Model                        string `json:"model,omitempty"`
-	AccountEmail                 string `json:"accountEmail,omitempty"`
-	ClientID                     string `json:"clientId,omitempty"`
-	EncAccess                    string `json:"encAccess,omitempty"`
-	EncRefresh                   string `json:"encRefresh,omitempty"`
-	EncIDToken                   string `json:"encIdToken,omitempty"`
-	Scopes                       string `json:"scopes,omitempty"`
-	AccessExpiresAt              string `json:"accessExpiresAt,omitempty"`
-	EnterpriseThinking           bool   `json:"enterpriseThinking,omitempty"`
-	EnterpriseReasoning          string `json:"enterpriseReasoning,omitempty"`
-	EnterpriseDevModel           string `json:"enterpriseDevModel,omitempty"`
-	EnterpriseTimeout            int    `json:"enterpriseTimeout,omitempty"`
-	EnterpriseMaxTokens          int    `json:"enterpriseMaxTokens,omitempty"`
+	ExplicitDefault              bool     `json:"explicitDefault,omitempty"`
+	Disabled                     bool     `json:"disabled,omitempty"`
+	ID                           int      `json:"id"`
+	UserID                       int      `json:"userId"`
+	Provider                     string   `json:"provider"`
+	Mode                         string   `json:"mode"`
+	Label                        string   `json:"label"`
+	Model                        string   `json:"model,omitempty"`
+	AccountEmail                 string   `json:"accountEmail,omitempty"`
+	ClientID                     string   `json:"clientId,omitempty"`
+	EncAccess                    string   `json:"encAccess,omitempty"`
+	EncRefresh                   string   `json:"encRefresh,omitempty"`
+	EncIDToken                   string   `json:"encIdToken,omitempty"`
+	Scopes                       string   `json:"scopes,omitempty"`
+	AccessExpiresAt              string   `json:"accessExpiresAt,omitempty"`
+	EnterpriseThinking           bool     `json:"enterpriseThinking,omitempty"`
+	EnterpriseReasoning          string   `json:"enterpriseReasoning,omitempty"`
+	EnterpriseDevModel           string   `json:"enterpriseDevModel,omitempty"`
+	EnterpriseTimeout            int      `json:"enterpriseTimeout,omitempty"`
+	EnterpriseMaxTokens          int      `json:"enterpriseMaxTokens,omitempty"`
 	EnterpriseTemperature        *float64 `json:"enterpriseTemperature,omitempty"`
-	EnterpriseProfile            string `json:"enterpriseProfile,omitempty"`
-	EnterpriseUseJSON            bool   `json:"enterpriseUseJSON,omitempty"`
-	EnterpriseStreaming          bool   `json:"enterpriseStreaming,omitempty"`
-	EnterpriseDevVerifiedAt      string `json:"enterpriseDevVerifiedAt,omitempty"`
-	EnterpriseAnalysisVerifiedAt string `json:"enterpriseAnalysisVerifiedAt,omitempty"`
-	Status                       string `json:"status"`
-	IsDefault                    bool   `json:"isDefault"`
-	CreatedAt                    string `json:"createdAt"`
-	UpdatedAt                    string `json:"updatedAt"`
+	EnterpriseProfile            string   `json:"enterpriseProfile,omitempty"`
+	EnterpriseUseJSON            bool     `json:"enterpriseUseJSON,omitempty"`
+	EnterpriseStreaming          bool     `json:"enterpriseStreaming,omitempty"`
+	EnterpriseDevVerifiedAt      string   `json:"enterpriseDevVerifiedAt,omitempty"`
+	EnterpriseAnalysisVerifiedAt string   `json:"enterpriseAnalysisVerifiedAt,omitempty"`
+	Status                       string   `json:"status"`
+	IsDefault                    bool     `json:"isDefault"`
+	CreatedAt                    string   `json:"createdAt"`
+	UpdatedAt                    string   `json:"updatedAt"`
 }
 
 type OAuthSession struct {

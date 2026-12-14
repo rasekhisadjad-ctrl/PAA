@@ -244,7 +244,7 @@ func compatibleChat(token string, body map[string]any, meters ...*UsageMeter) (s
 		usage, ok := usageFromPayload(result.Usage)
 		m.Record(usage, ok)
 	}
-	if len(result.Choices)>0 && result.Choices[0].FinishReason == "length" {
+	if len(result.Choices) > 0 && result.Choices[0].FinishReason == "length" {
 		return "", incompleteAIError{reason: "max_output_tokens"}
 	}
 	if len(result.Choices) == 0 || strings.TrimSpace(result.Choices[0].Message.Content) == "" {

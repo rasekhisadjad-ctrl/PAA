@@ -37,6 +37,8 @@ jobs:
           Get-Content go.sum
           Copy-Item go.mod,go.sum ../.artifacts/module/
           Copy-Item ((go env GOROOT) + '/bin/gofmt.exe') ../.artifacts/module/
+          go test -run 'TestEnterpriseQuality|TestDocumentVisual|TestVisual' -count=1 .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: reviewed-vision-module

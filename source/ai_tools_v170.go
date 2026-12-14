@@ -73,7 +73,7 @@ func enterpriseToolDialogue(token, model, question string, analysis map[string]a
 	for step := 0; step < 3; step++ {
 		payload := map[string]any{"model": model, "messages": messages, "tools": aiToolCatalog(), "tool_choice": "auto", "stream": false}
 		// Tool selection uses complete JSON messages; ordinary answer streaming remains user controlled.
-		applyEnterpriseSettings(payload,cfg,4096,false)
+		applyEnterpriseSettings(payload, cfg, 4096, false)
 		raw, _ := json.Marshal(payload)
 		release, err := enterpriseEnter(cfg.UserID)
 		if err != nil {
@@ -94,7 +94,10 @@ func enterpriseToolDialogue(token, model, question string, analysis map[string]a
 		req.Header.Set("x-request-id", "paa-tools-"+randomToken(12))
 		req.Header.Set("x-session-id", cfg.SessionID)
 		req.Header.Set("x-user-id", fmt.Sprint(cfg.UserID))
-		timeout:=cfg.Timeout; if timeout<60 || timeout>300 {timeout=300}
+		timeout := cfg.Timeout
+		if timeout < 60 || timeout > 300 {
+			timeout = 300
+		}
 		client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
 		resp, err := client.Do(req)
 		if err != nil {
@@ -113,7 +116,7 @@ func enterpriseToolDialogue(token, model, question string, analysis map[string]a
 		var response struct {
 			Choices []struct {
 				FinishReason string `json:"finish_reason"`
-				Message struct {
+				Message      struct {
 					Role      string `json:"role"`
 					Content   string `json:"content"`
 					ToolCalls []struct {
@@ -130,7 +133,9 @@ func enterpriseToolDialogue(token, model, question string, analysis map[string]a
 		if err = json.Unmarshal(b, &response); err != nil || len(response.Choices) == 0 {
 			return "", errors.New("پاسخ ابزار سازمانی نامعتبر است")
 		}
-		if response.Choices[0].FinishReason=="length" {return "", incompleteAIError{reason:"max_output_tokens"}}
+		if response.Choices[0].FinishReason == "length" {
+			return "", incompleteAIError{reason: "max_output_tokens"}
+		}
 		msg := response.Choices[0].Message
 		if len(msg.ToolCalls) == 0 {
 			if strings.TrimSpace(msg.Content) == "" {

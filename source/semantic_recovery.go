@@ -55,7 +55,7 @@ func callSemanticOnce(token, model, instructions string, payload map[string]any,
 		return nil, err
 	}
 	started := time.Now()
-	response, err := callResponsesStreamOnce(token, map[string]any{"model": model, "instructions": instructions, "input": responsesUserInput("INPUT:\n" + string(b)), "max_output_tokens": 8500, "stream": true, "store": false}, meters...)
+	response, err := callResponsesStreamOnce(token, map[string]any{"model": model, "instructions": instructions, "input": responsesUserInput("INPUT:\n" + string(b)), "max_output_tokens": semanticStageMax(token), "stream": true, "store": false}, meters...)
 	var part map[string]any
 	if err == nil {
 		part, err = extractJSONObject(response)
@@ -97,4 +97,11 @@ func semanticStatsForLog(base map[string]any) map[string]any {
 		out[key] = map[string]any{"attempts": asInt(item["attempts"]), "elapsedMs": asInt(item["elapsedMs"]), "inputBytes": asInt(item["inputBytes"]), "lastSucceeded": asBool(item["lastSucceeded"])}
 	}
 	return out
+}
+
+func semanticStageMax(token string) int {
+	if isEnterpriseAITransport(token) {
+		return 16000
+	}
+	return 8500
 }

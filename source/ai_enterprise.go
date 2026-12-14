@@ -18,14 +18,14 @@ var enterpriseEndpoint = enterpriseSandboxURL // injectable only in Go tests
 func enterpriseChatEndpoint() string          { return enterpriseEndpoint }
 
 type enterpriseCallConfig struct {
-	Key       string `json:"key"`
-	UserID    int    `json:"userId"`
-	SessionID string `json:"sessionId"`
-	Thinking  bool   `json:"thinking"`
-	Reasoning string `json:"reasoning"`
-	Timeout   int    `json:"timeout"`
-	Streaming bool   `json:"streaming"`
-	MaxTokens int `json:"maxTokens,omitempty"`
+	Key         string   `json:"key"`
+	UserID      int      `json:"userId"`
+	SessionID   string   `json:"sessionId"`
+	Thinking    bool     `json:"thinking"`
+	Reasoning   string   `json:"reasoning"`
+	Timeout     int      `json:"timeout"`
+	Streaming   bool     `json:"streaming"`
+	MaxTokens   int      `json:"maxTokens,omitempty"`
 	Temperature *float64 `json:"temperature,omitempty"`
 }
 

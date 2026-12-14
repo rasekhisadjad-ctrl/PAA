@@ -12,25 +12,34 @@ import (
 // token pooling or cross-user lookup. A failed connection test never replaces
 // a working credential. Sensitive headers/response bodies are not logged.
 type enterpriseSaveInput struct {
-	Token     string `json:"token"`
-	Label     string `json:"label"`
-	Model     string `json:"model"`
-	DevModel  string `json:"devModel"`
-	Thinking  bool   `json:"thinking"`
-	Reasoning string `json:"reasoning"`
-	Timeout   int    `json:"timeout"`
-	Streaming bool   `json:"streaming"`
-	ReplaceID int    `json:"replaceId"`
-	MaxTokens int `json:"maxTokens"`
+	Token       string   `json:"token"`
+	Label       string   `json:"label"`
+	Model       string   `json:"model"`
+	DevModel    string   `json:"devModel"`
+	Thinking    bool     `json:"thinking"`
+	Reasoning   string   `json:"reasoning"`
+	Timeout     int      `json:"timeout"`
+	Streaming   bool     `json:"streaming"`
+	ReplaceID   int      `json:"replaceId"`
+	MaxTokens   int      `json:"maxTokens"`
 	Temperature *float64 `json:"temperature"`
-	Profile string `json:"profile"`
+	Profile     string   `json:"profile"`
 }
 
 func enterpriseInputValid(in *enterpriseSaveInput) bool {
-	if in.MaxTokens == 0 {in.MaxTokens = enterpriseDefaultMaxTokens}
-	if in.Temperature == nil {v:=0.1; in.Temperature=&v}
-	if in.Profile == "" {in.Profile="balanced"}
-	if !validEnterpriseQuality(in.MaxTokens,in.Temperature,in.Profile) {return false}
+	if in.MaxTokens == 0 {
+		in.MaxTokens = enterpriseDefaultMaxTokens
+	}
+	if in.Temperature == nil {
+		v := 0.1
+		in.Temperature = &v
+	}
+	if in.Profile == "" {
+		in.Profile = "balanced"
+	}
+	if !validEnterpriseQuality(in.MaxTokens, in.Temperature, in.Profile) {
+		return false
+	}
 	in.Token = strings.TrimSpace(in.Token)
 	in.Label = strings.TrimSpace(in.Label)
 	if in.Model == "" {

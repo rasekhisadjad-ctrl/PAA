@@ -18,11 +18,11 @@ func readEnterpriseSSE(reader io.Reader, meter *UsageMeter) (string, error) {
 	stopReason := ""
 	finishedStream := false
 	var usage map[string]any
-	defer func(){
-	if meter != nil {
-		u, ok := usageFromPayload(usage)
-		meter.Record(u, ok)
-	}
+	defer func() {
+		if meter != nil {
+			u, ok := usageFromPayload(usage)
+			meter.Record(u, ok)
+		}
 	}()
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())

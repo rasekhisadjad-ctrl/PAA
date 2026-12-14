@@ -1071,7 +1071,7 @@ func (a *App) handleBusinessSourceUpload(w http.ResponseWriter, r *http.Request,
 			jsonError(w, 400, "API Doc قابل تحلیل نیست: "+perr.Error())
 			return
 		}
-		if len(strings.TrimSpace(text)) < 40 {
+		if len(strings.TrimSpace(text)) < 40 && !documentHasVisuals(path) {
 			_ = os.Remove(path)
 			jsonError(w, 400, "API Doc متن قابل تحلیل کافی ندارد؛ فایل DOCX اصلی یا PDF را بارگذاری کنید")
 			return

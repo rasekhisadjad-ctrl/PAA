@@ -288,6 +288,75 @@ func (a *App) runAnalysis(runID int) {
 		a.failRun(runID, errors.New("Analysis dependencies are missing. Verify the pinned sources and AI connection."))
 		return
 	}
+	// Prepare the user's AI connection before reconciliation. It is also used for
+	// semantic service discovery when the Word/PDF document does not expose endpoint
+	// URLs in a deterministic way.
+	a.updateRun(runID, func(r *AnalysisRun) { r.Stage = "Preparing AI service discovery"; r.Progress = 36 })
+	if a.runHalted(runID) {
+		return
+	}
+	a.store.mu.Lock()
+	c := a.store.aiByIDLocked(connID)
+	if c == nil {
+		a.store.mu.Unlock()
+		a.failRun(runID, errors.New("AI Provider connection disappeared during analysis"))
+		return
+	}
+	token, terr := a.connectionTokenLocked(c)
+	model := c.Model
+	if c.Mode == "ENTERPRISE_CHAT" && terr == nil {
+		token, terr = makeEnterpriseToken(token, *c, run.UserID, "paa-run-"+randomToken(14))
+	}
+	if c.Provider != "OPENAI" {
+		if _, ok := supportedCompatibleAI[c.Provider]; ok && terr == nil {
+			token = compatToken(c.Provider, token)
+		}
+	}
+	connectionMode := c.Mode
+	// Never perform a network model-list request on every analysis. In addition
+	// to wasting up to 45 seconds, automatically switching to the first listed
+	// model can silently select one unsuited to structured analysis.
+	if terr == nil && model == "" {
+		if models, merr := func() ([]string, error) {
+			if _, _, _, ok := decodeEnterpriseToken(token); ok {
+				return []string{"assistance-model", "developer-model"}, nil
+			}
+			if provider, key, ok := decodeCompatToken(token); ok {
+				return listCompatibleModels(provider, key)
+			}
+			return listOpenAIModels(token)
+		}(); merr == nil && len(models) > 0 {
+			model = models[0]
+			c.Model = model
+			c.UpdatedAt = nowISO()
+			_ = a.store.saveLocked()
+		}
+	}
+	if terr == nil && model != "" {
+		if rr := a.store.runByIDLocked(runID); rr != nil {
+			// Effective resolved model, not an account's later settings.
+			resolved := *c
+			resolved.Model = model
+			a.store.pinRunAILocked(rr, &resolved, "MODEL_RESOLVED")
+			_ = a.store.saveLocked()
+		}
+	}
+	a.store.mu.Unlock()
+	if terr != nil {
+		a.failRun(runID, fmt.Errorf("AI Provider is not usable: %w", terr))
+		return
+	}
+	if model == "" {
+		a.failRun(runID, errors.New("هیچ مدل AI برای اتصال فعلی انتخاب یا شناسایی نشده است. در تنظیمات، مدل‌ها را دریافت و یک مدل انتخاب کنید."))
+		return
+	}
+
+	docsDir := filepath.Join(a.store.DataDir(), "storage", "analysis", fmt.Sprintf("%d", runID), "documentation")
+	visualImages := a.prepareRunVisuals(ctx, run, srcc.Path, token, model, docsDir, meter)
+	visualText, visualIssues := visualEvidenceText(visualImages, run.DocumentLanguage == "en")
+	if a.runHalted(runID) {
+		return
+	}
 	var docText string
 	var docServices []Endpoint
 	var structuredServices []sourceService
@@ -311,6 +380,9 @@ func (a *App) runAnalysis(runID int) {
 			return
 		}
 		docText, err = extractAPIDocText(srcc.Path)
+		if err == nil {
+			docText += visualText
+		}
 		if err != nil {
 			// Never switch to an older document silently: doing so invalidates source
 			// version traceability and can produce obsolete analysis.
@@ -412,69 +484,10 @@ func (a *App) runAnalysis(runID int) {
 			}
 		}
 	}
-	// Prepare the user's AI connection before reconciliation. It is also used for
-	// semantic service discovery when the Word/PDF document does not expose endpoint
-	// URLs in a deterministic way.
-	a.updateRun(runID, func(r *AnalysisRun) { r.Stage = "Preparing AI service discovery"; r.Progress = 36 })
-	if a.runHalted(runID) {
-		return
-	}
-	a.store.mu.Lock()
-	c := a.store.aiByIDLocked(connID)
-	if c == nil {
-		a.store.mu.Unlock()
-		a.failRun(runID, errors.New("AI Provider connection disappeared during analysis"))
-		return
-	}
-	token, terr := a.connectionTokenLocked(c)
-	model := c.Model
-	if c.Mode == "ENTERPRISE_CHAT" && terr == nil {
-		token, terr = makeEnterpriseToken(token, *c, run.UserID, "paa-run-"+randomToken(14))
-	}
-	if c.Provider != "OPENAI" {
-		if _, ok := supportedCompatibleAI[c.Provider]; ok && terr == nil {
-			token = compatToken(c.Provider, token)
-		}
-	}
-	connectionMode := c.Mode
-	// Never perform a network model-list request on every analysis. In addition
-	// to wasting up to 45 seconds, automatically switching to the first listed
-	// model can silently select one unsuited to structured analysis.
-	if terr == nil && model == "" {
-		if models, merr := func() ([]string, error) {
-			if _, _, _, ok := decodeEnterpriseToken(token); ok {
-				return []string{"assistance-model", "developer-model"}, nil
-			}
-			if provider, key, ok := decodeCompatToken(token); ok {
-				return listCompatibleModels(provider, key)
-			}
-			return listOpenAIModels(token)
-		}(); merr == nil && len(models) > 0 {
-			model = models[0]
-			c.Model = model
-			c.UpdatedAt = nowISO()
-			_ = a.store.saveLocked()
-		}
-	}
-	if terr == nil && model != "" {
-		if rr := a.store.runByIDLocked(runID); rr != nil {
-			// Effective resolved model, not an account's later settings.
-			resolved := *c
-			resolved.Model = model
-			a.store.pinRunAILocked(rr, &resolved, "MODEL_RESOLVED")
-			_ = a.store.saveLocked()
-		}
-	}
-	a.store.mu.Unlock()
-	if terr != nil {
-		a.failRun(runID, fmt.Errorf("AI Provider is not usable: %w", terr))
-		return
-	}
-	if model == "" {
-		a.failRun(runID, errors.New("هیچ مدل AI برای اتصال فعلی انتخاب یا شناسایی نشده است. در تنظیمات، مدل‌ها را دریافت و یک مدل انتخاب کنید."))
-		return
-	}
 
+	if run.SelectedServiceKey == "" && !strings.Contains(docText, "API_DOC VISUAL EVIDENCE") {
+		docText += visualText
+	}
 	// Deterministic discovery first: exact Swagger operationId and path references.
 	if len(docServices) == 0 {
 		docServices = discoverServicesByEvidence(docText, snap)
@@ -526,6 +539,8 @@ func (a *App) runAnalysis(runID int) {
 		"analysisModelVersion": "1.0", "analysisRunId": fmt.Sprintf("RUN-%d", runID), "teamId": fmt.Sprintf("TEAM-%d", run.TeamID), "businessNodeId": fmt.Sprintf("BUS-%d", run.BusinessID),
 		"services": services, "scenarios": []any{}, "uiFields": []any{}, "uiModels": []any{}, "businessRules": []any{}, "fieldMappings": []any{}, "transformations": []any{}, "dependencies": []any{}, "aggregateCandidates": []any{}, "conflicts": conflicts, "traceability": []any{},
 	}
+	base["documentVisuals"] = visualImages
+	base["visualCoverage"] = visualCoverage(visualImages)
 	base["documentLanguage"] = run.DocumentLanguage
 	base["hasAPIDoc"] = src != nil
 	base["documentGoal"] = run.DocumentGoal
@@ -624,6 +639,8 @@ func (a *App) runAnalysis(runID int) {
 		docText += "\nAnalysis goal: " + run.DocumentGoal + "; preferred evidence for conflicting claims: " + run.PreferredSource + ". Preserve contradictions for analyst review."
 	}
 	semanticWarnings := a.analyzeSemanticInChunks(runID, token, model, docText, base, run.BusinessID, hintText, meter)
+	semanticWarnings = append(semanticWarnings, visualIssues...)
+	base["analysisWarnings"] = append(asSlice(base["analysisWarnings"]), visualIssues...)
 	if a.runHalted(runID) {
 		return
 	}
@@ -746,8 +763,7 @@ func (a *App) runAnalysis(runID int) {
 	if a.runHalted(runID) {
 		return
 	}
-	docsDir := filepath.Join(a.store.DataDir(), "storage", "analysis", fmt.Sprintf("%d", runID), "documentation")
-	base["uiEvidenceImages"] = assignDOCXImageOwners(srcc.Path, sourceImageEvidence(srcc.Path, uiSources, docsDir), base)
+	base["uiEvidenceImages"] = assignDOCXImageOwners(srcc.Path, append(sourceImageEvidence("", uiSources, docsDir), visualImages...), base)
 	attachImagesByText(base, docsDir)
 	base["documentationPresentationVersion"] = enumPresentationVersion
 	base["qualityVersion"] = "1.6.4"
