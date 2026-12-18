@@ -474,12 +474,23 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 409, e.Error())
 				return
 			}
+		case "removeMember":
+			if m.Private || len(m.Roles) <= 1 || len(m.Pending) > 0 || m.QuestionTo != "" {
+				jsonError(w, 409, "امکان حذف عضو در وضعیت فعلی وجود ندارد")
+				return
+			}
+			i := slices.Index(m.Roles, in.Target)
+			if i < 0 {
+				jsonError(w, 422, "عضو حاضر نیست")
+				return
+			}
+			m.Roles = slices.Delete(m.Roles, i, i+1)
 		case "invite":
 			if m.Private {
 				jsonError(w, 409, "جلسه خصوصی است")
 				return
 			}
-			if len(m.Pending) > 0 {
+			if len(m.Pending) > 0 || m.QuestionTo != "" {
 				jsonError(w, 409, "ابتدا دور جاری را تمام کنید")
 				return
 			}

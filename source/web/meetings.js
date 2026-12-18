@@ -7,6 +7,10 @@ const paaMeetings=(()=>{
   models:'arch data qa',
   daily:'chair ba api qa review'
  };
+ function callLimit(n,action='ask'){
+  if(!n||action==='vote')return n;
+  return (action==='challenge'&&n>1?2*n:n)+2;
+ }
  function suggest(scope,topic,fallback){
   const rules=[
    [/سو[ئآا]?گر|سواگر|swagger|openapi|قرارداد|\bapi\b/i,'api arch qa'],
@@ -147,7 +151,7 @@ const paaMeetings=(()=>{
  function leave(){
   clearTimeout(watcher);watchVersion++;
   if(!current)return;
-  clearInterval(current.ticker);clearTimeout(current.poll);current.stop=true;current.abort?.abort();current.media?.close();current=null;
+  if(current.frame)cancelAnimationFrame(current.frame);clearInterval(current.ticker);clearTimeout(current.poll);current.stop=true;current.abort?.abort();current.media?.close();current=null;
  }
  async function mount(root){
   leave();
@@ -235,7 +239,8 @@ const paaMeetings=(()=>{
   function refresh(){
    const selected=suggest(scope.value,((scope.value||type.value!=='0')&&title.value===defaultTitle)?'':title.value,templates[type.value][1]);
    checks.forEach(i=>i.checked=manual.get(i.value)??(type.value==='10'?i.value==='api':selected.includes(i.value)));
-   q(root,'cost').textContent=L('هر دور کامل تا '+picked().length+' فراخوانی دارد. برای مصرف کمتر، سؤال را از یک نفر بپرسید.','Up to '+picked().length+' calls per round. Address one person to save tokens.');
+   const n=picked().length;
+   q(root,'cost').textContent=L('سقف فراخوانی با پیگیری‌ها • گفتگو '+callLimit(n)+'، نقد '+callLimit(n,'challenge')+'، رأی '+n,'Maximum calls including follow-ups • discussion '+callLimit(n)+', debate '+callLimit(n,'challenge')+', poll '+n);
    preview();
   }
   function applyScope(){
@@ -252,7 +257,11 @@ const paaMeetings=(()=>{
   scope.onchange=()=>{manual.clear();if(type.value==='9'||scope.value)type.value='0';applyScope()};
   team.onchange=source.onchange=applyScope;
   title.oninput=()=>{q(root,'consent').checked=false;refresh()};
-  checks.forEach(i=>i.onchange=()=>{manual.set(i.value,i.checked);refresh()});
+  checks.forEach(i=>i.onchange=()=>{
+   if(type.value==='10'&&i.checked)checks.forEach(x=>manual.set(x.value,x===i));
+   else manual.set(i.value,i.checked);
+   refresh();
+  });
   applyScope();
   if(preset&&!q(root,'source').value)status(root,L('تحلیل مورد نظر در فهرست مجاز یافت نشد.','Requested analysis unavailable.'));
   const history=()=>{
@@ -318,6 +327,8 @@ const paaMeetings=(()=>{
     <section class="mt-floor">
      <header><span data-m="count"></span><select data-m="motion" aria-label="${L('کیفیت نمایش','Motion quality')}">${opt('eco',L('اقتصادی','Eco'))}${opt('balanced',L('متعادل','Balanced'),true)}${opt('ultra',L('پیشرفته','Ultra'))}</select></header>
      ${seats(p,m.roles)}
+     <div class="mt-latest" data-m="latest" hidden></div>
+     <small data-m="motionNote" role="status"></small>
      <div data-m="captions" class="mt-captions" aria-live="polite"></div>
      <div class="mt-console"><div class="mt-bar" data-m="media"></div>
       <details data-m="sound"><summary>${L('تنظیم صدا و زیرنویس','Voice and captions')}</summary>
@@ -329,6 +340,7 @@ const paaMeetings=(()=>{
        <label class="mt-check"><input type="checkbox" checked data-m="cc">${L('زیرنویس زنده','Live captions')}</label>
       </details></div>
      <div class="mt-invite" data-m="inviteBar"><select aria-label="${L('کارشناس جدید','New participant')}" data-m="invite"></select>${btn('invite',L('دعوت کارشناس','Invite participant'))}</div>
+     <div class="mt-invite" data-m="removeBar"><select aria-label="${L('عضو برای حذف','Participant to remove')}" data-m="removeMember"></select>${btn('removeMember',L('حذف عضو','Remove participant'))}</div>
     </section>
     <aside class="mt-thread">
      <h2>${L('گفتگو و تصمیم‌ها','Discussion and decisions')} <small data-m="total"></small></h2>
@@ -350,7 +362,29 @@ const paaMeetings=(()=>{
   const input=q(root,'input');
   let busy=false;
   const live=()=>state===current&&root.isConnected;
-  q(root,'motion').onchange=e=>{root.dataset.motion=e.target.value;if(e.target.value==='eco')state.media?.silence()};
+  const motion=q(root,'motion');
+  let slowFrames=0,lastFrame=0;
+  function sampleFrames(at){
+   if(!live()||motion.value==='eco'){state.frame=0;return}
+   const gap=at-lastFrame;
+   if(document.hidden||!lastFrame||gap>1000)slowFrames=0;
+   else slowFrames=gap>55?slowFrames+1:Math.max(0,slowFrames-2);
+   if(slowFrames>=15){
+    root.dataset.motion=motion.value=motion.value==='ultra'?'balanced':'eco';
+    q(root,'motionNote').textContent=L('برای روان ماندن جلسه، حرکت‌ها کمتر شد.','Motion reduced to keep the meeting responsive.');
+    slowFrames=0;
+   }
+   lastFrame=at;
+   state.frame=requestAnimationFrame(sampleFrames);
+  }
+  motion.onchange=()=>{
+   root.dataset.motion=motion.value;
+   slowFrames=lastFrame=0;q(root,'motionNote').textContent='';
+   if(state.frame)cancelAnimationFrame(state.frame);
+   if(motion.value!=='eco')state.frame=requestAnimationFrame(sampleFrames);
+  };
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)motion.value='eco';
+  motion.onchange();
   state.media=window.paaMeetingMedia?.(root,()=>input,s=>status(root,s));
   const tick=()=>{
    if(!live())return;
@@ -359,7 +393,9 @@ const paaMeetings=(()=>{
   };
   tick();state.ticker=setInterval(tick,1000);
   const renderLog=()=>{
-   const dest=q(root,'log');
+   const dest=q(root,'log'),latest=q(root,'latest'),last=arr(m.messages).at(-1);
+   latest.hidden=!last;
+   if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+esc(last.text)+'</div>';
    q(root,'total').textContent=arr(m.messages).length+' / 120';
    dest.innerHTML=arr(m.messages).map((turn,i)=>`<article class="mt-msg mt-${esc(turn.role)}" style="--mc:${roles[turn.role]?.[4]||'var(--mt-accent)'}">
     <header><b>${esc(name(turn.role))}</b><time>${esc(new Date(turn.at).toLocaleTimeString(L('fa-IR','en'),{hour:'2-digit',minute:'2-digit'}))}</time></header><div dir="auto">${esc(turn.text)}</div>${m.turnSources?.[i+1]?btn('proof-'+(i+1),L('بررسی شواهد نوبت ','Inspect evidence for turn ')+(i+1))+'<div hidden class="mt-proof" role="status"></div>':''}</article>`).join('')||`<div class="mt-empty">${meetingTools.mark()}<p>${L('از یک نفر یا چند نفر سؤال کنید.','Ask one or more participants a question.')}</p></div>`;
@@ -368,6 +404,8 @@ const paaMeetings=(()=>{
   function updateMembers(){
    const seatsNode=root.querySelector('.mt-seats'),temp=document.createElement('div');
    temp.innerHTML=seats(p,m.roles);
+   for(const node of seatsNode.querySelectorAll('[data-role]'))if(!m.roles.includes(node.dataset.role))node.remove();
+   q(root,'removeMember').innerHTML=m.roles.map(k=>opt(k,name(k)+' · '+job(k))).join('');
    for(const node of temp.querySelectorAll('[data-role]'))if(!seatsNode.querySelector('[data-role="'+node.dataset.role+'"]'))seatsNode.append(node);
    const other=keys.filter(k=>!m.roles.includes(k)),who=q(root,'who'),old=who.value;
    who.innerHTML=opt('',L('همه اعضا','All members'))+m.roles.map(k=>opt(k,name(k)+' · '+job(k),k===old)).join('')+(m.roles.length>1?opt('subset',L('انتخاب چند نفر','Select several'),old==='subset'):'');
@@ -418,6 +456,8 @@ const paaMeetings=(()=>{
    const ask=root.querySelector('[data-do="ask"]');
    ask.textContent=waiting?L('پاسخ به ','Reply to ')+name(m.askedBy):L('ارسال','Send');
    q(root,'entry').querySelectorAll('button,select').forEach(b=>b.disabled=busy||working||(waiting?b!==ask:!!pending));
+   q(root,'removeBar').hidden=closed||m.private||m.roles.length<2;
+   root.querySelector('[data-do="removeMember"]').disabled=busy||working||!!pending||waiting;
    q(root,'inviteBar').hidden=closed||m.private||m.roles.length>=keys.length;
    root.querySelector('[data-do="invite"]').disabled=busy||working||!!pending||waiting;
    q(root,'media').hidden=closed;q(root,'sound').hidden=closed;
@@ -432,7 +472,7 @@ const paaMeetings=(()=>{
     const next=await post('/meetings/'+m.id,{action,revision:m.revision,locale:L('fa','en'),...more},{background:true,signal:abort.signal});
     if(!live())return;
     if(action==='delete')return go('/meetings');
-    m=next;if(action==='invite')updateMembers();renderLog();desk();
+    m=next;if(['invite','removeMember'].includes(action))updateMembers();renderLog();desk();
     if(['next','minutes'].includes(action))state.media?.speak(m.messages.at(-1),keys);
    }finally{clearTimeout(timer)}
   }
@@ -492,6 +532,7 @@ const paaMeetings=(()=>{
     budget=Number(value.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776));
     if(!Number.isInteger(budget)||budget<4000||budget>100000)return status(root,L('بودجه نامعتبر است.','Invalid budget.'));
    }
+   if(key==='removeMember'&&!confirm(L('این عضو از دورهای بعدی حذف شود؟ گفتگوهای قبلی حفظ می‌شوند.','Remove this participant from future rounds? Past messages will remain.')))return;
    if(['delete','finish','skip'].includes(key)&&!confirm(({delete:L('جلسه و تاریخچه حذف شوند؟','Delete this meeting and transcript?'),finish:L('جلسه پایان یابد؟','End the meeting?'),skip:L('نوبت‌های باقی‌مانده لغو شوند؟','Skip remaining turns?')})[key]))return;
    if(key==='ask'&&m.questionTo==='host')key='answer';
    if(!round&&['ask','answer','vote','challenge','decision'].includes(key)&&!input.value.trim()){input.focus();return}
@@ -503,7 +544,7 @@ const paaMeetings=(()=>{
     paint(key==='minutes'?'minutes':'');
     if(key!=='resume'){
      const text=round?L('هر بخش به‌ترتیب از کارهای ثبت‌شده دیروز، مشکلات، راه‌حل‌های ثبت‌شده و گام بعد گزارش کوتاه بدهد.','Each area, report yesterday’s recorded work, blockers, documented fixes and next steps.'):input.value.trim();
-     const target=round?'':q(root,key==='invite'?'invite':'who').value;
+     const target=round?'':q(root,['invite','removeMember'].includes(key)?key:'who').value;
      const subset=target==='subset'?[...q(root,'subset').querySelectorAll('input:checked')].map(i=>i.value):[];
      if(target==='subset'&&!subset.length&&['ask','vote','challenge'].includes(key)){problem=L('مخاطب را انتخاب کنید.','Choose participants.');return}
      await send(key,{title,text:['ask','answer','vote','challenge','decision'].includes(key)?text:'',budget,target:target==='subset'?'':target,roles:subset});
@@ -578,6 +619,6 @@ const paaMeetings=(()=>{
    e.preventDefault();launch();
   }
  });
- return {bind,leave,launch,suggest};
+ return {bind,leave,launch,suggest,callLimit};
 
 })();

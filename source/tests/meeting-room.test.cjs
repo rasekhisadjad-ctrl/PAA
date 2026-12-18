@@ -110,3 +110,13 @@ test('local speech keeps mixed banking terms editable and discards late events o
  assert.equal(captions.textContent,'');
  media.close();
 });
+
+test('meeting call ceilings account for follow-ups, independent passes and votes',()=>{
+ const context={window:{addEventListener(){}}};
+ vm.runInNewContext(js('meetings.js')+';this.limit=paaMeetings.callLimit',context);
+ assert.equal(context.limit(0),0);
+ assert.equal(context.limit(1),3);
+ assert.equal(context.limit(4,'vote'),4);
+ assert.equal(context.limit(4,'challenge'),10);
+ assert.equal(context.limit(1,'challenge'),3);
+});

@@ -28,6 +28,7 @@ type meetingTask struct {
 	Done  bool   `json:"done"`
 }
 type meetingLive struct {
+	Recipients    []string                  `json:"recipients,omitempty"`
 	TurnSources   map[int]string            `json:"turnSources,omitempty"`
 	Locale        string                    `json:"locale,omitempty"`
 	Started       string                    `json:"started,omitempty"`
@@ -96,6 +97,12 @@ func (m *meetingRoom) answer(s, at string) bool {
 	m.AskedBy = ""
 	return true
 }
+func (m *meetingRoom) roundRecipients() []string {
+	if len(m.Recipients) == 0 {
+		return m.Roles
+	}
+	return m.Recipients
+}
 func (m *meetingRoom) dialogueRules(role string) string {
 	if role == "minutes" {
 		return " Provide minutes in the selected language. Separate approved decisions from ideas and votes. Include actions with dates, dissent, evidence and unresolved questions. Do not output control tags."
@@ -109,7 +116,7 @@ func (m *meetingRoom) dialogueRules(role string) string {
 		return extra + " Give an independent assessment before discussion."
 	}
 	if m.Followups < 2 {
-		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:host]] for the host, or [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(m.Roles, ", ") + ". Otherwise omit tags. Do not invent a reply."
+		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:host]] for the host, or [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(m.roundRecipients(), ", ") + ". Otherwise omit tags. Do not invent a reply."
 	}
 	return extra
 }
@@ -132,7 +139,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 				if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
 					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
 					text = body
-				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || slices.Contains(m.Roles, target)) && len(m.Messages)+len(m.Pending) < 116 {
+				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && slices.Contains(m.roundRecipients(), target))) && len(m.Messages)+len(m.Pending) < 116 {
 					m.AskedBy = role
 					m.QuestionTo = target
 					m.Followups++
@@ -167,6 +174,7 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 			return false
 		}
 	}
+	m.Recipients = slices.Clone(targets)
 	m.Pending = targets
 	m.Followups = 0
 	m.Blind = 0

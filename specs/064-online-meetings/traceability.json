@@ -50,6 +50,7 @@
         "source/tests/meeting-room.test.cjs"
       ],
       "tests": [
+        "TestMeetingMembership",
         "TestMeetingInvite"
       ]
     },

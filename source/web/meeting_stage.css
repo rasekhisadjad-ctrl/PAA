@@ -101,3 +101,11 @@
 @media(prefers-reduced-motion:reduce){.mt-mark *,.mt-stage *{animation:none!important;transition:none!important}}
 .mt-proof pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;text-align:start}
 .mt-proof details[open]{border-inline-start:2px solid var(--mt-accent);padding-inline-start:8px}
+
+.mt-latest{padding:10px 14px;background:var(--mt-soft);border-radius:12px;margin-block:12px;line-height:1.9;overflow-wrap:anywhere}
+.mt-latest b{color:var(--mt-accent)}
+.mt-latest div{max-height:9em;overflow:auto;white-space:pre-wrap}
+.mt-stage .mt-seat{transition:box-shadow .22s ease,opacity .22s ease}
+.mt-stage .mt-seats:has(.mt-voice,.mt-active) .mt-seat:not(.mt-voice,.mt-active,.mt-writing) .mt-avatar{opacity:.64}
+.mt-stage[data-motion=ultra] .mt-voice .mt-face{animation:mt-nod 1.8s ease-in-out infinite alternate;transform-origin:50% 72%}
+@media(prefers-reduced-motion:reduce){.mt-stage .mt-seat{transition:none}}

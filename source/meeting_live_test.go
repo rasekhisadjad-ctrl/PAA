@@ -306,8 +306,11 @@ func TestMeetingRoundTrip(t *testing.T) {
 	}
 	post(`{"connectionId":19,"model":"meeting","title":"Tests","roles":["ba","qa"],"consent":true}`, 200)
 	path += "/" + m.ID
-	post(`{"revision":1,"action":"ask","text":"Assess","target":"ba"}`, 200)
+	post(`{"revision":1,"action":"ask","text":"Assess","roles":["ba","qa"]}`, 200)
 	post(`{"revision":2,"action":"next","locale":"en"}`, 200)
+	if m.QuestionTo != "qa" || m.AskedBy != "ba" || len(m.Pending) != 1 {
+		t.Fatal("missing directed question")
+	}
 	post(`{"revision":3,"action":"next","locale":"en"}`, 200)
 	post(`{"revision":4,"action":"next","locale":"en"}`, 409)
 	if m.QuestionTo != "host" || calls.Load() != 2 {
@@ -614,4 +617,42 @@ func TestMeetingNetworkPause(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMeetingMembership(t *testing.T) {
+	a, tok := meetingFixture(t)
+	path := "/api/meetings"
+	var m meetingRoom
+	post := func(body string, want int) {
+		t.Helper()
+		c, b := dsReq(t, a, "POST", path, tok, body)
+		if c != want {
+			t.Fatal(c, string(b))
+		}
+		if c == 200 {
+			m = meetingRoom{}
+			if json.Unmarshal(b, &m) != nil {
+				t.Fatal("decode")
+			}
+		}
+	}
+	post(`{"connectionId":19,"model":"meeting","title":"Roster","roles":["qa","ba","api"],"consent":true}`, 200)
+	path += "/" + m.ID
+	post(`{"action":"ask","revision":1,"text":"Limits?","roles":["qa","ba"]}`, 200)
+	post(`{"action":"removeMember","target":"ba","revision":2}`, 409)
+	m.Pending = m.Pending[1:]
+	m.acceptTurn("qa", "Which limit?\n[[ask:api]]", "t")
+	if len(m.Pending) != 1 || m.Pending[0] != "ba" || m.QuestionTo != "" {
+		t.Fatal("unaddressed advisor")
+	}
+	post(`{"action":"skip","revision":2}`, 200)
+	post(`{"action":"removeMember","target":"qa","revision":3}`, 200)
+	if strings.Join(m.Roles, ",") != "ba,api" || len(m.Messages) != 1 {
+		t.Fatal("history or roster lost")
+	}
+	post(`{"action":"removeMember","target":"qa","revision":4}`, 422)
+	post(`{"action":"removeMember","target":"api","revision":4}`, 200)
+	post(`{"action":"removeMember","target":"ba","revision":5}`, 409)
+	post(`{"action":"ask","target":"qa","revision":5,"text":"Check"}`, 422)
+	post(`{"action":"invite","target":"qa","revision":5}`, 200)
 }
