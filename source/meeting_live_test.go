@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -421,5 +423,195 @@ func TestMeetingWorkerInterrupt(t *testing.T) {
 	m = req("POST", fmt.Sprintf(`{"revision":%d,"action":"next"}`, m.Revision))
 	if len(m.Messages) != 2 || len(m.Pending) != 0 || calls.Load() != 2 {
 		t.Fatal("manual resume")
+	}
+}
+
+func TestMeetingScopeCancellation(t *testing.T) {
+	for _, mode := range []string{"foreground", "background", "logout"} {
+		t.Run(mode, func(t *testing.T) {
+			a, tok := meetingFixture(t)
+			started, release := make(chan struct{}), make(chan struct{})
+			var calls atomic.Int32
+			api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if calls.Add(1) == 1 {
+					close(started)
+					<-release
+				}
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"status":"completed","output_text":"late"}`)
+			}))
+			defer api.Close()
+			old := analysisResponsesURL
+			analysisResponsesURL = api.URL
+			defer func() { analysisResponsesURL = old }()
+			path := "/api/meetings"
+			post := func(body string) meetingRoom {
+				t.Helper()
+				c, b := dsReq(t, a, "POST", path, tok, body)
+				var room meetingRoom
+				if c != 200 || json.Unmarshal(b, &room) != nil {
+					t.Fatal(c, string(b))
+				}
+				return room
+			}
+			m := post(`{"connectionId":19,"model":"meeting","title":"Session","roles":["qa","ba"],"consent":true}`)
+			path += "/" + m.ID
+			post(`{"revision":1,"action":"ask","text":"Bound to personal workspace"}`)
+			finished := make(chan int, 1)
+			if mode == "foreground" {
+				go func() { c, _ := dsReq(t, a, "POST", path, tok, `{"revision":2,"action":"next"}`); finished <- c }()
+			} else {
+				post(`{"revision":2,"action":"background"}`)
+			}
+			select {
+			case <-started:
+			case <-time.After(3 * time.Second):
+				close(release)
+				t.Fatal("no dispatch")
+			}
+			if mode == "logout" {
+				if c, _ := dsReq(t, a, "POST", "/api/auth/logout", tok, "{}"); c != 200 {
+					t.Error(c)
+				}
+			} else {
+				if err := a.store.selectWorkspace(tok, "team", 10); err != nil {
+					t.Error(err)
+				}
+				if err := a.store.selectWorkspace(tok, "personal", 0); err != nil {
+					t.Error(err)
+				}
+			}
+			close(release)
+			if mode == "foreground" {
+				if c := <-finished; c == 200 {
+					t.Error("accepted a late reply after workspace round trip")
+				}
+			}
+			for i := 0; i < 300; i++ {
+				if _, busy := a.meetingBusy.Load(1); !busy {
+					break
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			if _, busy := a.meetingBusy.Load(1); busy {
+				t.Fatal("busy")
+			}
+			h, _ := a.assistantHub()
+			var saved meetingRoom
+			if h.load("user/1/meeting/personal/0/"+m.ID, &saved) != nil || len(saved.Messages) != 1 || len(saved.Pending) != 2 || calls.Load() != 1 {
+				t.Fatal("stale response or extra dispatch", calls.Load())
+			}
+			if mode == "logout" {
+				if c, _ := dsReq(t, a, "GET", path+"/status", tok, ""); c == 200 {
+					t.Fatal("revoked session")
+				}
+			}
+		})
+	}
+}
+
+func TestMeetingBackupRecovery(t *testing.T) {
+	a, tok := meetingFixture(t)
+	path := "/api/meetings"
+	var m meetingRoom
+	for _, body := range []string{`{"connectionId":19,"model":"meeting","title":"Backup","roles":["qa"],"consent":true}`, `{"revision":1,"action":"task","text":"Check recovery"}`, `{"revision":2,"action":"ask","text":"Check the limit"}`} {
+		c, b := dsReq(t, a, "POST", path, tok, body)
+		if c != 200 || json.Unmarshal(b, &m) != nil {
+			t.Fatal(c, string(b))
+		}
+		path = "/api/meetings/" + m.ID
+	}
+	name, err := a.store.createBackup()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := a.store.DataDir()
+	archive, cleanup, err := openBackupArchive(dir, filepath.Join(dir, "backups", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	restored := filepath.Join(t.TempDir(), "copy")
+	if err := os.Mkdir(restored, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := restoreBackupZip(restored, archive); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sqliteOpen(filepath.Join(restored, "assistant.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.close()
+	h := &assistantHub{db: db}
+	var saved meetingRoom
+	if err := h.load("user/1/meeting/personal/0/"+m.ID, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Working || saved.Revision != 3 || len(saved.Pending) != 1 || saved.Pending[0] != "qa" || len(saved.Messages) != 1 || saved.Messages[0].Text != "Check the limit" || len(saved.Tasks) != 1 || saved.Tasks[0].Text != "Check recovery" {
+		t.Fatal("incomplete meeting snapshot")
+	}
+	if h.load("user/2/meeting/personal/0/"+m.ID, &saved) == nil {
+		t.Fatal("different owner")
+	}
+}
+
+func TestMeetingNetworkPause(t *testing.T) {
+	for _, failure := range []string{"429", "disconnect"} {
+		t.Run(failure, func(t *testing.T) {
+			a, tok := meetingFixture(t)
+			var calls atomic.Int32
+			api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if calls.Add(1) == 1 {
+					if failure == "429" {
+						http.Error(w, "private error", 429)
+						return
+					}
+					panic(http.ErrAbortHandler)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"status":"completed","output_text":"resumed"}`)
+			}))
+			defer api.Close()
+			old := analysisResponsesURL
+			analysisResponsesURL = api.URL
+			defer func() { analysisResponsesURL = old }()
+			path := "/api/meetings"
+			req := func(method, body string) meetingRoom {
+				t.Helper()
+				c, b := dsReq(t, a, method, path, tok, body)
+				var room meetingRoom
+				if c != 200 || json.Unmarshal(b, &room) != nil {
+					t.Fatal(c, string(b))
+				}
+				return room
+			}
+			m := req("POST", `{"connectionId":19,"model":"meeting","title":"Private topic","roles":["qa"],"consent":true}`)
+			path += "/" + m.ID
+			req("POST", `{"revision":1,"action":"ask","text":"Private message"}`)
+			req("POST", `{"revision":2,"action":"background"}`)
+			for i := 0; i < 300; i++ {
+				if _, busy := a.meetingBusy.Load(1); !busy {
+					break
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			c, b := dsReq(t, a, "GET", path+"/status", tok, "")
+			var status map[string]any
+			if c != 200 || json.Unmarshal(b, &status) != nil || len(status) != 3 || status["working"] != false || status["revision"] != float64(4) || status["workerNote"] != failure {
+				t.Fatal(c, string(b))
+			}
+			m = req("GET", "")
+			if calls.Load() != 1 || len(m.Pending) != 1 || len(m.Messages) != 1 {
+				t.Fatal("automatic retry or missing turn")
+			}
+			if c, _ := dsReq(t, a, "POST", path, tok, `{"revision":2,"action":"next"}`); c != 409 {
+				t.Fatal("stale tab", c)
+			}
+			m = req("POST", `{"revision":4,"action":"next"}`)
+			if calls.Load() != 2 || m.WorkerNote != "" || len(m.Messages) != 2 || len(m.Pending) != 0 {
+				t.Fatal("manual recovery failed", m.WorkerNote)
+			}
+		})
 	}
 }

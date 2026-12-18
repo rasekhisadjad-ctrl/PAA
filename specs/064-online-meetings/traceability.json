@@ -119,11 +119,17 @@
         "source/meeting_worker.go",
         "source/meetings.go",
         "source/server.go",
-        "source/web/meetings.js"
+        "source/web/meetings.js",
+        "source/types.go",
+        "source/workspace_security_v190.go",
+        "source/tests/meeting-room.test.cjs"
       ],
       "tests": [
         "TestMeetingWorkerInterrupt",
-        "TestMeetingBackground"
+        "TestMeetingBackground",
+        "TestMeetingScopeCancellation",
+        "TestMeetingNetworkPause",
+        "TestMeetingBackupRecovery"
       ]
     },
     {

@@ -46,3 +46,22 @@ test('meeting role suggestions are local, bounded and follow scope and typed top
  assert.equal(new Set(pick('API model امنیت','swagger')).size,5);
  assert.deepEqual(pick(''),['chair']);
 });
+
+test('background status retries a dropped read without losing the room or replaying generation',async()=>{
+ const marker='a'.repeat(32),calls=[],notices=[];
+ let saved=marker,timer;
+ const context={window:{addEventListener(){}},document:{getElementById:()=>null},
+  token:()=> 'synthetic',paaLocalized:(fa,en)=>en,toast:v=>notices.push(v),
+  sessionStorage:{getItem:()=>saved,removeItem:()=>{saved=null}},
+  clearTimeout(){},setTimeout:f=>{timer=f},
+  get:async path=>{calls.push(path);if(calls.length===1)throw Error('offline');return {working:false,workerNote:'429'}}};
+ vm.runInNewContext(js('meetings.js')+';this.bind=paaMeetings.bind',context);
+ context.bind('/teams');
+ await timer();
+ assert.equal(saved,marker);
+ await timer();
+ assert.deepEqual(calls,Array(2).fill('/meetings/'+marker+'/status'));
+ assert.equal(saved,null);
+ assert.equal(notices.length,1);
+ assert.match(notices[0],/429/);
+});

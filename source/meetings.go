@@ -94,7 +94,7 @@ func (a *App) meetingRoutes(m *http.ServeMux) {
 	for _, path := range []string{"GET /api/meetings/settings", "PUT /api/meetings/settings"} {
 		m.HandleFunc(path, a.auth(a.meetingSettingsHTTP))
 	}
-	for _, path := range []string{"GET /api/meetings/{room}/reviews", "GET /api/meetings/{room}/evidence", "GET /api/meetings/{room}/export", "GET /api/meetings", "POST /api/meetings", "GET /api/meetings/{room}", "POST /api/meetings/{room}"} {
+	for _, path := range []string{"GET /api/meetings/{room}/status", "GET /api/meetings/{room}/reviews", "GET /api/meetings/{room}/evidence", "GET /api/meetings/{room}/export", "GET /api/meetings", "POST /api/meetings", "GET /api/meetings/{room}", "POST /api/meetings/{room}"} {
 		m.HandleFunc(path, a.auth(a.meetingHTTP))
 	}
 }
@@ -402,6 +402,10 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			return
 		}
 		m.Working = a.workerActive(prefix + id)
+		if strings.HasSuffix(r.URL.Path, "/status") {
+			jsonWrite(w, 200, map[string]any{"revision": m.Revision, "working": m.Working, "workerNote": m.WorkerNote})
+			return
+		}
 		jsonWrite(w, 200, m)
 		return
 	}
@@ -507,6 +511,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			}
 			m.Messages = append(m.Messages, meetingMessage{role, in.Text, now()})
 		case "skip":
+			m.WorkerNote = ""
 			m.AskedBy = ""
 			m.QuestionTo = ""
 			m.Blind = 0
@@ -545,12 +550,19 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				return
 			}
 			spentBefore := m.spent()
-			answer, e := a.meetingReply(r.Context(), cfg, u, &m, role, evidence, in.Locale)
+			turnCtx, cancel := context.WithCancel(r.Context())
+			defer cancel()
+			defer a.bindMeeting(token, *u, &meetingWorker{m.ID, cancel})()
+			if turnCtx.Err() != nil {
+				jsonError(w, 403, "فضای کاری تغییر کرده است")
+				return
+			}
+			answer, e := a.meetingReply(turnCtx, cfg, u, &m, role, evidence, in.Locale)
 			if e == errMeetingBudget {
 				jsonError(w, 409, "بودجهٔ توکن برای نوبت بعد کافی نیست. بودجه را تغییر دهید یا نوبت‌ها را لغو کنید")
 				return
 			}
-			if e != nil || r.Context().Err() != nil || strings.TrimSpace(answer) == "" {
+			if e != nil || turnCtx.Err() != nil || strings.TrimSpace(answer) == "" {
 				if m.spent() > spentBefore && a.assistantScopeCurrent(token, *u) {
 					m.Revision++
 					m.Updated = now()
@@ -574,9 +586,14 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 409, "اتصال تغییر کرده است")
 				return
 			}
+			if turnCtx.Err() != nil {
+				jsonError(w, 409, "نوبت متوقف شد")
+				return
+			}
 			if role != "minutes" {
 				m.Pending = m.Pending[1:]
 			}
+			m.WorkerNote = ""
 			m.acceptTurn(role, answer, now())
 		default:
 			jsonError(w, 400, "عملیات نامعتبر است")

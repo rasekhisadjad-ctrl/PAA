@@ -17,3 +17,5 @@ Add a global shortcut and a separate tab. Resolve role suggestions locally. Buil
 ۵. پس از تأیید کنترل‌های ویندوز، لینوکس، مرورگر، پشتیبان‌گیری و دسترسی‌ها، تغییرات آمادهٔ ادغام و انتشار می‌شوند. حضور تصویری پیشرفته پس از آزمون کارایی روی محیط هدف تکمیل می‌شود.
 
 Implement typed control metadata and bounded routing first, then optimistic writes and exports, then a cancellable worker, then the localized stage. Test malformed output, member isolation, duplicate approval, device failure and both themes.
+
+Bind model dispatch to the active session in memory. Invalidate the binding during logout and workspace changes. Exercise delayed replies, HTTP 429, network interruption, notification recovery and encrypted backup restoration using disposable storage.

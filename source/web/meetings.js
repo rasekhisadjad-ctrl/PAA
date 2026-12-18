@@ -145,6 +145,7 @@ const paaMeetings=(()=>{
  }
  let current=null;
  function leave(){
+  clearTimeout(watcher);watchVersion++;
   if(!current)return;
   clearInterval(current.ticker);clearTimeout(current.poll);current.stop=true;current.abort?.abort();current.media?.close();current=null;
  }
@@ -256,9 +257,16 @@ const paaMeetings=(()=>{
   if(preset&&!q(root,'source').value)status(root,L('تحلیل مورد نظر در فهرست مجاز یافت نشد.','Requested analysis unavailable.'));
   const history=()=>{
    const filtered=rows.filter(m=>m.title.toLowerCase().includes(q(root,'search').value.toLowerCase()));
-   q(root,'history').innerHTML=filtered.map(m=>`<button class="mt-history" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${m.archived?L('آرشیو','Archived'):m.ended?L('پایان‌یافته','Ended'):L('ادامه جلسه','Resume')} · ${esc(new Date(m.updated).toLocaleDateString(L('fa-IR','en')))}</small></button>`).join('')||`<p>${L('جلسه‌ای پیدا نشد.','No meetings found.')}</p>`;
+   q(root,'history').innerHTML=filtered.map(m=>`<button class="mt-history" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${m.working?L('در حال اجرا در پس‌زمینه','Running in background'):m.archived?L('آرشیو','Archived'):m.ended?L('پایان‌یافته','Ended'):L('ادامه جلسه','Resume')} · ${esc(new Date(m.updated).toLocaleDateString(L('fa-IR','en')))}</small></button>`).join('')||`<p>${L('جلسه‌ای پیدا نشد.','No meetings found.')}</p>`;
   };
   q(root,'search').oninput=history;history();
+  const running=rows.find(row=>row.working);
+  if(running)sessionStorage.setItem('mt-running',running.id);
+  watchBackground(0,(id,result)=>{
+   if(current!==state||!root.isConnected)return;
+   const row=rows.find(r=>r.id===id);
+   if(row){row.working=result.working;history()}
+  });
   root.onchange=ev=>{if(ev.target!==q(root,'consent'))q(root,'consent').checked=false};
   root.onclick=async e=>{
    const b=e.target.closest('button');if(!b)return;
@@ -383,10 +391,13 @@ const paaMeetings=(()=>{
    state.poll=setTimeout(async()=>{
     if(!live())return;
     try{
+     const meta=await get('/meetings/'+m.id+'/status',{background:true});
+     if(!live())return;
+     if(meta.working&&meta.revision===m.revision){poll();return}
      const next=await get('/meetings/'+m.id,{background:true});
      if(!live())return;
      m=next;renderLog();desk();paint();
-     if(!m.working){sessionStorage.removeItem('mt-running');toast(L('وضعیت جلسه به‌روز شد.','Meeting updated.'))}
+     if(!m.working){sessionStorage.removeItem('mt-running');toast(workerMessage(m.workerNote))}
     }catch(e){if(live()&&[401,403,404,409].includes(e.status))return go('/meetings');if(live())poll()}
    },1600);
   }
@@ -412,7 +423,7 @@ const paaMeetings=(()=>{
    q(root,'media').hidden=closed;q(root,'sound').hidden=closed;
    if(closed)state.media?.close();
    q(root,'actions').innerHTML=busy||working?'':`${!closed?btn('finish',L('پایان جلسه','End meeting'),'mt-end'):''}${m.archived?btn('restore',L('بازگردانی','Restore')):btn('archive',L('آرشیو','Archive'))+btn('rename',L('تغییر نام','Rename'))}${btn('delete',L('حذف جلسه','Delete meeting'))}`;
-   status(root,speaker?name(speaker)+L(' در حال نوشتن است…',' is typing…'):closed?L('جلسه بسته است.','Meeting closed.'):waiting?name(m.askedBy)+L(' از شما سؤال دارد.',' has a question for you.'):m.workerNote==='budget'?L('بودجه کافی نیست.','Adjust the token budget.'):pending?L('نوبت بعدی','Next participant')+' · '+name(m.pending[0]):'');
+   status(root,speaker?name(speaker)+L(' در حال نوشتن است…',' is typing…'):closed?L('جلسه بسته است.','Meeting closed.'):waiting?name(m.askedBy)+L(' از شما سؤال دارد.',' has a question for you.'):pending&&m.workerNote?workerMessage(m.workerNote):pending?L('نوبت بعدی','Next participant')+' · '+name(m.pending[0]):'');
   };
   async function send(action,more={}){
    const abort=state.abort=new AbortController();
@@ -451,7 +462,11 @@ const paaMeetings=(()=>{
    }
    if(key==='back')return go('/meetings');
    if(key==='theme')return paaAppearance.toggleTheme();
-   if(key==='stop'){await post('/meetings/'+m.id,{action:'stop'});return}
+   if(key==='stop'){
+    try{await post('/meetings/'+m.id,{action:'stop'})}
+    catch{if(live())status(root,L('توقف تأیید نشد. اتصال را بررسی کنید.','Stop was not confirmed. Check your connection.'))}
+    return;
+   }
    if(key==='pause'){state.stop=true;state.abort?.abort();state.media?.silence();return}
    if(key==='download'){
     try{
@@ -514,20 +529,38 @@ const paaMeetings=(()=>{
   input.oninput=()=>root.querySelector('.mt-host').classList.toggle('mt-writing',!!input.value.trim());
   updateMembers();renderLog();desk();paint();
  }
- let watcher;
- function watchBackground(){
+ function workerMessage(note){
+  switch(note){
+   case '429':return L('محدودیت درخواست مدل (۴۲۹). کمی بعد ادامه دهید.','Model rate limit (429). Resume later.');
+   case 'disconnect':return L('ارتباط با مدل قطع شد. برای تلاش دوباره ادامه دهید.','Model connection lost. Resume to retry.');
+   case 'provider':return L('مدل پاسخ نداد. اتصال را بررسی کنید.','No model response. Check the connection.');
+   case 'budget':return L('بودجه کافی نیست.','Adjust the token budget.');
+   case 'question':return L('جلسه منتظر پاسخ شماست.','The meeting needs your reply.');
+   case 'done':return L('دور جلسه تکمیل شد.','Meeting round complete.');
+   default:return L('دور جلسه متوقف شد.','Meeting round paused.');
+  }
+ }
+ let watcher,watchVersion=0;
+ function watchBackground(attempt=0,onFinish){
   clearTimeout(watcher);
-  const marker=sessionStorage.getItem('mt-running');
-  if(!marker||!token()||!/^\w{32}$/.test(marker))return;
+  const marker=sessionStorage.getItem('mt-running'),version=++watchVersion;
+  if(!marker||!token()||!/^[a-f0-9]{32}$/.test(marker))return;
+  const valid=()=>version===watchVersion&&marker===sessionStorage.getItem('mt-running')&&!!token();
   watcher=setTimeout(async()=>{
-   if(current)return;
+   if(!valid())return;
    try{
-    const latest=await get('/meetings/'+marker,{background:true});
-    if(latest.working)return watchBackground();
+    const latest=await get('/meetings/'+marker+'/status',{background:true});
+    if(!valid())return;
+    if(latest.working)return watchBackground(0,onFinish);
     sessionStorage.removeItem('mt-running');
-    toast(L('جلسهٔ پس‌زمینه متوقف یا تکمیل شد.','Background meeting finished or paused.'));
-   }catch{sessionStorage.removeItem('mt-running')}
-  },4500);
+    onFinish?.(marker,latest);
+    toast(workerMessage(latest.workerNote));
+   }catch(e){
+    if(!valid())return;
+    if([401,403,404,409].includes(e.status))sessionStorage.removeItem('mt-running');
+    else watchBackground(Math.min(3,attempt+1),onFinish);
+   }
+  },Math.min(30000,4500*2**attempt));
  }
  function bind(path){
   const root=document.getElementById('meeting-room');
