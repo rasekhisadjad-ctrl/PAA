@@ -125,7 +125,7 @@ func Test169NavigationAndUXRegression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, needle := range []string{"توسعه هوشمند", "nav-studio-arrow", "تنظیمات هوش مصنوعی", "loadPreAnalysisServices(", "scopeSelectorToggle()", "confirmStartAnalysis(", "usageBadge(r.aiUsage,r.aiUsageOperations)"} {
+	for _, needle := range []string{"اشتراک با ایجنت توسعه", "nav-studio-arrow", "تنظیمات هوش مصنوعی", "loadPreAnalysisServices(", "scopeSelectorToggle()", "confirmStartAnalysis(", "usageBadge(r.aiUsage,r.aiUsageOperations)"} {
 		if !strings.Contains(string(js), needle) {
 			t.Errorf("missing UI %s", needle)
 		}

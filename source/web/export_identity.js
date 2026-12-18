@@ -66,7 +66,7 @@ function paaLinkVisibleEndpoints(root){
    (typeof paaSwaggerCurrentEvent==='undefined'?null:paaSwaggerCurrentEvent?.swaggerTargets):
    /^\/analysis\/\d+$/.test(path)?window._run?.swaggerTargets:
    /^\/business\/\d+$/.test(path)?window._paaBusinessSwagger:
-   path.startsWith('/studio')?window._paaStudioSwagger:null;
+   null;
   const dest=paaSwaggerEndpointURL(node.textContent,targets);
   if(!dest)continue;
   const link=document.createElement('a');

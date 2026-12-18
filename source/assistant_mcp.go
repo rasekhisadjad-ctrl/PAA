@@ -37,7 +37,7 @@ func (a *App) assistantMCPResource(u *User, uri string) (string, error) {
 		return "", errors.New("نشانی منبع معتبر نیست")
 	}
 	switch kind {
-	case "analysis", "document", "swagger", "team", "business", "service", "development", "rulebook":
+	case "analysis", "document", "swagger", "team", "business", "service":
 	default:
 		return "", errors.New("نوع منبع معتبر نیست")
 	}

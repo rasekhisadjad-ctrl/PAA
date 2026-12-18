@@ -179,8 +179,6 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /api/auth/password-reset/confirm", disabledEmailRecovery)
 	a.swaggerMonitorRoutes(mux)
 	mux.HandleFunc("POST /api/swagger-compare", a.auth(a.handleSwaggerCompare))
-	a.studioRoutes(mux)
-	a.dsNextRoutes(mux)
 	mux.HandleFunc("/api/analysis/", a.handleAnalysisDispatch)
 	mux.HandleFunc("/", a.serveSPA)
 	return mux

@@ -6,7 +6,7 @@
       "code": [
         "source/web/messages.js",
         "source/web/app.js",
-        "source/web/studio_next.js",
+        "docs/history/studio-2.0.56/studio_next.js.txt",
         "source/web/database_ui_v180.js",
         "source/web/swagger_monitor.js",
         "source/web/analysis_experience.js",

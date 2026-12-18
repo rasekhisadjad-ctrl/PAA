@@ -312,7 +312,7 @@ function asProposalCard(proposal) {
   if (proposal.applied || proposal.outcome === 'cancelled') {
     row.append(asNode('p', 'as-proposal-status', paaT(proposal.applied ? (proposal.runId?'اصلاح اعمال شد.':'عملیات انجام شد.') : 'از این پیشنهاد انصراف داده شد.')));
     const path = proposal.resultPath || (proposal.runId ? '/analysis/' + proposal.runId : '');
-    if (proposal.applied && /^\/(?:analysis|business|teams)\/[1-9][0-9]*$|^\/studio\/job\/dev-[a-f0-9]{20}$/.test(path)) {
+    if (proposal.applied && /^\/(?:analysis|business|teams)\/[1-9][0-9]*$/.test(path)) {
       const link = asNode('a','btn small ghost',paaT('مشاهده نتیجه'));
       link.href = path;
       link.dataset.nav = '';

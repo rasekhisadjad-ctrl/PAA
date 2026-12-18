@@ -97,7 +97,6 @@ func main() {
 			}
 		}
 	}
-	dsBootMonitor(app)
 	// Respect the user's per-team monitor Enabled and IntervalSeconds settings.
 	// Monitoring is ON by default; only an explicit diagnostic opt-out may pause it.
 	if swaggerAutomaticMonitoringEnabled() {

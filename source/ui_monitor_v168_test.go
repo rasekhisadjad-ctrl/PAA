@@ -11,7 +11,7 @@ func TestGlobalAnalysisMonitorAndDashboardNavigationV168(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{"paaGlobalAnalysisTick", "/dashboard/runs?filter=active", "/analysis/", "WAITING_REVIEW", "paaProceedDevelopment", "/studio/v2/jobs/", "sessionStorage", "paa-mini-orbit"} {
+	for _, required := range []string{"paaGlobalAnalysisTick", "/dashboard/runs?filter=active", "/analysis/", "paaReviewRun", "sessionStorage", "paa-mini-orbit"} {
 		if !strings.Contains(string(js), required) {
 			t.Fatalf("cross-page monitor missing %s", required)
 		}
@@ -30,8 +30,8 @@ func TestGlobalAnalysisMonitorAndDashboardNavigationV168(t *testing.T) {
 	if !strings.Contains(string(p), "analysisStageHistoryHTML") || !strings.Contains(string(p), "مرحله ثبت‌شده") {
 		t.Fatal("historical substeps must display actual progress, not invented 100%")
 	}
-	studio, _ := os.ReadFile("studio_next.go")
-	if !strings.Contains(string(studio), "func dsBootMonitor") || !strings.Contains(string(studio), "dsScan(a, started)") {
-		t.Fatal("auto-development job scan must remain independent of browser")
+	startup, _ := os.ReadFile("main.go")
+	if strings.Contains(string(startup), "dsBootMonitor") || !strings.Contains(string(startup), "swaggerMonitorLoop") {
+		t.Fatal("unexpected background worker configuration")
 	}
 }
