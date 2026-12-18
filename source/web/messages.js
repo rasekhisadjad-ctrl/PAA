@@ -1,5 +1,6 @@
 // Persian source labels and their English interface equivalents.
 const paaEnglishLabels = Object.freeze({
+  "اتاق جلسات هوشمند":"AI meeting room",
   "پاسخ کوتاه‌تر و استدلال کمتر؛ مناسب بررسی اولیه. احتمال جاافتادن جزئیات بیشتر است.":"Shorter answers and less reasoning for an initial review. More details may be missed.",
   "تعادل میان جزئیات، زمان و مصرف؛ پیشنهاد پیش‌فرض برای تحلیل مستندات.":"Balances detail, time and usage. Recommended default for document analysis.",
   "پاسخ بلندتر و پردازش فکری بیشتر؛ مناسب مستندات پیچیده، با زمان و مصرف بیشتر و بدون تضمین صحت.":"Longer answers and more thinking for complex documents. Uses more time and tokens without guaranteeing correctness.",

@@ -30,6 +30,7 @@ type App struct {
 	resetLimits         map[string]passwordResetLimit
 	resetMailSend       func(context.Context, mailSettings, string, string) error
 
+	meetingBusy           sync.Map
 	assistantMu           sync.Mutex
 	assistantStartMu      sync.Mutex
 	assistantApplyMu      sync.Mutex
@@ -95,6 +96,7 @@ func (a *App) userTeamAccess(user *User, teamID int) bool {
 
 func (a *App) routes() http.Handler {
 	mux := http.NewServeMux()
+	a.meetingRoutes(mux)
 	mux.HandleFunc(developmentMCPPath, a.handleDevelopmentMCP)
 	mux.HandleFunc("PUT /api/analysis/{id}/development-share", a.auth(a.handleDevelopmentShare))
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {

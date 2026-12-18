@@ -1,0 +1,42 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/meetings.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestMeetingOwnerAndSettings"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/server.go",
+        "source/meetings.go"
+      ],
+      "tests": [
+        "TestMeetingTransport",
+        "TestMeetingRecoveryAndIsolation"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/index.html",
+        "source/web/app.js",
+        "source/web/meetings.js",
+        "source/web/meetings.css",
+        "source/web/meeting_media.js",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestMeetingSurface"
+      ]
+    }
+  ]
+}
