@@ -5,7 +5,7 @@
       "requirement": "FR-001",
       "task": "T001",
       "code": [
-        "source/web/studio_next.js",
+        "docs/history/studio-2.0.56/studio_next.js.txt",
         "source/analysis.go"
       ],
       "tests": [

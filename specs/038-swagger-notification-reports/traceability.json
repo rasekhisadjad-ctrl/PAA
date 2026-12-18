@@ -33,7 +33,7 @@
         "source/web/enterprise_ui.js",
         "source/web/preferences.js",
         "source/web/app.js",
-        "source/web/studio_next.js",
+        "docs/history/studio-2.0.56/studio_next.js.txt",
         "source/web/database_ui_v180.js"
       ],
       "tests": [

@@ -48,13 +48,6 @@ var assistantActionRules = []assistantActionRule{
 	assistantRule("POST", "بررسی مجدد منبع سوئگر", "team", `teams/([1-9][0-9]*)/swagger-monitor/[1-9][0-9]*/check`, ""),
 	assistantRule("DELETE", "حذف اتصال سوئگر", "team", `teams/([1-9][0-9]*)/swagger-monitor/[1-9][0-9]*`, ""),
 	assistantRule("POST", "علامت‌گذاری اعلان به‌عنوان خوانده‌شده", "event", `swagger-monitor/events/([1-9][0-9]*)/read`, ""),
-	assistantRule("POST", "ایجاد توسعه", "studioCreate", `studio/v2/jobs`, "analysisId serviceIds generationMode reviewMode"),
-	assistantRule("POST", "ادامهٔ توسعه", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/proceed`, ""),
-	assistantRule("POST", "تلاش مجدد توسعه", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/retry`, ""),
-	assistantRule("POST", "لغو توسعه", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/cancel`, ""),
-	assistantRule("POST", "بازگشت توسعه به تحلیل", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/handback`, "reason comment"),
-	assistantRule("PATCH", "ویرایش فایل خروجی توسعه", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/files`, "path content expectedHash"),
-	assistantRule("POST", "ثبت دیدگاه روی فایل توسعه", "studio", `studio/v2/jobs/(dev-[a-f0-9]{20})/comments`, "file line text"),
 	assistantRule("POST", "انتخاب اتصال پیش‌فرض", "ai", `ai/([1-9][0-9]*)/default`, ""),
 	assistantRule("POST", "تغییر مدل اتصال", "ai", `ai/([1-9][0-9]*)/model`, "model"),
 	assistantRule("POST", "آزمون اتصال هوش مصنوعی", "ai", `ai/([1-9][0-9]*)/test`, ""),
@@ -71,8 +64,6 @@ POST /api/swagger-monitor/events/{eventId}/read; DELETE /api/businesses/{busines
 POST /api/analysis/business/{businessId}/run selectedServiceKey,fullDocument (use exact preview selection when required)
 DELETE /api/analysis/{runId}; POST /api/analysis/{runId}/pause|cancel|resume|retry-ai (optional connection_id for retry)
 POST /api/analysis/{runId}/review/{reviewId} selected_option APPROVE or REJECT,comment
-POST /api/studio/v2/jobs analysisId,serviceIds,generationMode,reviewMode; POST /api/studio/v2/jobs/{jobId}/proceed|retry|cancel|handback
-PATCH /api/studio/v2/jobs/{jobId}/files path,content,expectedHash (generated artifact only); POST /api/studio/v2/jobs/{jobId}/comments file,line,text
 POST /api/ai/{id}/default|test|model (model for model); DELETE /api/ai/{id}
 Use real IDs read in this turn. Only one operation per confirmation. For upload, credential, export, permission, notifications/report dialogs, workspace selection and unsupported menu operations, use a guided application page, with exact next steps. Never collect secrets in chat.`
 
@@ -117,18 +108,8 @@ func (a *App) assistantCheckAction(u *User, action assistantMenuAction) (string,
 			return "", errors.New("نوع گره معتبر نیست")
 		}
 	}
-	if strings.HasSuffix(action.Path, "/files") && pstr(action.Body, "expectedHash") == "" {
-		return "", errors.New("هش نسخهٔ فعلی فایل خروجی لازم است")
-	}
 	if strings.Contains(action.Path, "/review/") && pstr(action.Body, "selected_option") != "APPROVE" && pstr(action.Body, "selected_option") != "REJECT" {
 		return "", errors.New("تصمیم مورد بازبینی را به صورت تأیید یا رد مشخص کنید")
-	}
-	if rule.target == "studio" {
-		job, err := dsLoadJob(a, ids[0])
-		if err != nil || !a.dsJobVisible(u, job) {
-			return "", errors.New("درخواست توسعه در فضای فعلی در دسترس نیست")
-		}
-		return rule.title, nil
 	}
 	a.store.mu.RLock()
 	defer a.store.mu.RUnlock()
@@ -209,10 +190,7 @@ func (a *App) assistantCheckAction(u *User, action assistantMenuAction) (string,
 			return "", errors.New("بیزنس در دسترس نیست")
 		}
 		team, name = b.TeamID, b.Name
-	case "analysis", "studioCreate":
-		if rule.target == "studioCreate" {
-			id = asInt(action.Body["analysisId"])
-		}
+	case "analysis":
 		run := a.store.runByIDLocked(id)
 		if run == nil || run.Archived || !a.workspaceRunAllowed(u, *run) {
 			return "", errors.New("تحلیل در فضای کاری فعلی در دسترس نیست")
@@ -318,8 +296,6 @@ func (a *App) handleAssistantMenuDecision(w http.ResponseWriter, r *http.Request
 	jsonWrite(w, 200, out)
 }
 
-var assistantJobResultID = regexp.MustCompile(`^dev-[a-f0-9]{20}$`)
-
 func assistantMenuResultPath(action assistantMenuAction, result map[string]any) string {
 	if action.Method == "DELETE" {
 		return ""
@@ -337,11 +313,6 @@ func assistantMenuResultPath(action assistantMenuAction, result map[string]any) 
 	if strings.HasSuffix(action.Path, "/businesses") {
 		if id := asInt(result["id"]); id > 0 {
 			return fmt.Sprintf("/business/%d", id)
-		}
-	}
-	if strings.HasPrefix(action.Path, "/api/studio/v2/jobs") {
-		if id := pstr(anyMap(result["job"]), "id"); assistantJobResultID.MatchString(id) {
-			return "/studio/job/" + id
 		}
 	}
 	return ""

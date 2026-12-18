@@ -1,5 +1,4 @@
-/* Floating cross-page analysis monitor. It never starts/stops server analysis jobs.
-   Automatic development is owned by the independent backend dsScan worker. */
+/* Floating cross-page analysis monitor. It never starts/stops server analysis jobs. */
 const paaGlobalAnalysis={runs:new Map(),tracked:new Set(),finished:new Map(),dismissed:new Set(),drawerOpen:false,timer:null,busy:false};
 try{for(const id of JSON.parse(sessionStorage.getItem('paa_dismissed_runs')||'[]')){if(Number(id))paaGlobalAnalysis.dismissed.add(Number(id))}}catch{}
 function paaDismissPopup(id){id=Number(id);if(!id)return;paaGlobalAnalysis.dismissed.add(id);paaGlobalAnalysis.finished.delete(id);try{sessionStorage.setItem('paa_dismissed_runs',JSON.stringify([...paaGlobalAnalysis.dismissed]))}catch{};paaRefreshFloating()}
@@ -62,7 +61,7 @@ function paaMiniActiveCard(r, compact=false){
 function paaMiniFinishedCard(r, compact=false){
  const label=r.status==='AI_INTERRUPTED'?'تحلیل AI ناتمام':r.status==='FAILED'?paaT('تحلیل ناموفق'):r.status==='CANCELLED'?paaT('تحلیل لغو شد'):paaT('تحلیل پایان یافت');
  const note=r.status==='AI_INTERRUPTED'?paaT('بخش‌های موفق حفظ شده‌اند؛ برای تلاش مجدد وارد تحلیل شوید.'):r.status==='NEEDS_REVIEW'?paaT('مغایرت‌های مستند را بازبینی کنید.'):paaT('برای مشاهده جزئیات وارد تحلیل شوید.');
- return `<div class="paa-mini-finished${compact?' paa-mini-entry':''}" data-paa-entry="${Number(r.id)}"><div class="paa-mini-caption"><strong>${label} · ${esc(r.title||paaT('بیزنس'))}</strong><small>${note}</small></div><div class="paa-mini-actions"><button type="button" onclick="paaReviewRun(${Number(r.id)})">${r.status==='AI_INTERRUPTED'?paaT('ادامه تحلیل'):r.status==='NEEDS_REVIEW'?'بازبینی مغایرت‌ها':paaT('مشاهده تحلیل')}</button>${['COMPLETED','NEEDS_REVIEW'].includes(r.status)?`<button type="button" onclick="paaProceedDevelopment(${Number(r.id)})">${paaT("مشاهده توسعه")}</button>`:''}<button type="button" class="paa-mini-dismiss" aria-label="${paaT("بستن اعلان")}" onclick="paaDismissPopup(${Number(r.id)})">×</button></div></div>`;
+ return `<div class="paa-mini-finished${compact?' paa-mini-entry':''}" data-paa-entry="${Number(r.id)}"><div class="paa-mini-caption"><strong>${label} · ${esc(r.title||paaT('بیزنس'))}</strong><small>${note}</small></div><div class="paa-mini-actions"><button type="button" onclick="paaReviewRun(${Number(r.id)})">${r.status==='AI_INTERRUPTED'?paaT('ادامه تحلیل'):r.status==='NEEDS_REVIEW'?'بازبینی مغایرت‌ها':paaT('مشاهده تحلیل')}</button><button type="button" class="paa-mini-dismiss" aria-label="${paaT("بستن اعلان")}" onclick="paaDismissPopup(${Number(r.id)})">×</button></div></div>`;
 }
 function paaToggleAnalysisHub(){paaGlobalAnalysis.drawerOpen=!paaGlobalAnalysis.drawerOpen;paaRefreshFloating();}
 function paaFloatingMarkup(){
@@ -109,13 +108,6 @@ function paaRefreshFloating(){
 }
 function paaDismissFinished(id){paaGlobalAnalysis.finished.delete(Number(id));paaForgetRun(id);paaRefreshFloating()}
 function paaReviewRun(id){const r=paaGlobalAnalysis.finished.get(Number(id));paaDismissFinished(id);window._analysisTab=r?.status==='NEEDS_REVIEW'?'review':'overview';go('/analysis/'+Number(id)+(r?.status==='NEEDS_REVIEW'?'?tab=review':''))}
-async function paaProceedDevelopment(id){
- try{let d=obj(await get('/studio/v2'));let j=arr(d.jobs).find(j=>Number(j.analysisId)===Number(id));
-   if(!j){toast(paaT("درخواست توسعه هنوز آماده نیست؛ از استودیو وضعیت آن را بررسی کنید."),'error');go('/studio?analysis='+Number(id));return}
-   if(j.status==='WAITING_REVIEW'){await post('/studio/v2/jobs/'+j.id+'/proceed',{});toast(paaT("توسعه با انتخاب شما شروع شد"))}
-   paaDismissFinished(id);go('/studio/job/'+j.id);
- }catch(e){toast('انتقال به توسعه: '+e.message,'error')}
-}
 async function paaGlobalAnalysisTick(){
  if(!token()){paaGlobalAnalysis.runs.clear();paaRefreshFloating();return}
  if(paaGlobalAnalysis.busy)return;paaGlobalAnalysis.busy=true;

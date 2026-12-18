@@ -18,17 +18,16 @@
 شناسایی و به روش خودش متوقف کنید. خطای دسترسی ممکن است به اجرای اسکریپت با
 دسترسی Administrator نیاز داشته باشد.
 
-ZIP رسمی **2.0.55** از سورس `70cc48c` ساخته شده و
-[کنترل‌های انتشار و راه‌اندازی بومی Windows](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/49087851422) را گذرانده است.
+شمارهٔ سورس در [VERSION](source/VERSION) و نسخهٔ قابل دریافت در [Releases](https://github.com/rasekhisadjad-ctrl/PAA/releases/latest) مشخص است.
 
 ## دربارهٔ برنامه
 
 PAA (Product Analysis Agent) is a Windows application built with Go, native
 SQLite and an embedded HTML/CSS/JavaScript interface. It helps analysts turn API
 documents, OpenAPI contracts and supplied UI evidence into traceable analysis,
-verification documents and development scaffolds that require human review.
+verification documents and analysis packages that require human review.
 
-این پروژه برای تحلیل‌گرانی است که تحلیل محصول و توسعه با کمک AI انجام می‌دهند.
+این پروژه برای تحلیل‌گرانی است که تحلیل محصول با کمک AI انجام می‌دهند.
 سورس در Git نگهداری می‌شود؛ برنامهٔ قابل اجرا از بخش
 [Releases](https://github.com/rasekhisadjad-ctrl/PAA/releases) دریافت می‌شود.
 در هر انتشار شماره‌دار، ZIP همان نسخه همراه هش و توضیح محدودیت‌ها قرار می‌گیرد.
@@ -54,8 +53,9 @@ verification documents and development scaffolds that require human review.
 - [مستندات و انتشارهای تاریخی](docs/history/README.md)
 - [مجوز MIT](LICENSE)
 
-محصول جاری یک مسیر توسعه دارد. Legacy فقط سابقهٔ تاریخی است. تولید کد در
-Dev Studio به معنی تأیید برای محیط عملیاتی مقصد نیست. کنترل‌های خودکار، اجرای
+از ۲.۰.۵۷ محیط توسعهٔ داخلی و اجرای خودکار آن از برنامه برداشته شده‌اند.
+سوابق قبلی پاک نمی‌شوند. تنظیمات Developer، دستیار تحلیل، اسناد و اشتراک
+تحلیل از طریق MCP حفظ می‌شوند. کنترل‌های خودکار، اجرای
 بومی Windows و اتصال واقعی سرویس‌ها هرکدام شواهد مستقل دارند.
 
 محدودیت بازسازی دارایی‌های بصری در

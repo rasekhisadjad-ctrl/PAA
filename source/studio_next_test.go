@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -40,7 +41,14 @@ func dsReq(t *testing.T, a *App, method, path, token, payload string) (int, []by
 	r.Header.Set("Authorization", "Bearer "+token)
 	r.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
-	assistantFixtureHTTP(t, a, w, r)
+	// Exercise retired job fixtures without publishing the legacy HTTP endpoints.
+	if strings.HasPrefix(path, "/api/studio/") {
+		legacy := http.NewServeMux()
+		a.dsNextRoutes(legacy)
+		legacy.ServeHTTP(w, r)
+	} else {
+		assistantFixtureHTTP(t, a, w, r)
+	}
 	return w.Code, w.Body.Bytes()
 }
 func TestDSV2SettingsAndIsolation(t *testing.T) {

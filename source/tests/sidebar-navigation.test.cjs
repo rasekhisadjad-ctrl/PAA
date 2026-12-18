@@ -14,8 +14,8 @@ vm.runInContext(app.slice(start, app.indexOf('function logout(')), context);
 const routes = [
   ['/', '/'], ['/businesses', '/'], ['/runs', '/'], ['/analysis/71', '/'],
   ['/teams', '/teams'], ['/teams/71', '/teams'], ['/business/71', '/teams'],
-  ['/studio', '/studio'], ['/studio/settings', '/studio/settings'],
-  ['/studio/job/dev-1234567890abcdef1234', '/studio'],
+  ['/studio', null], ['/studio/settings', null],
+  ['/studio/job/dev-1234567890abcdef1234', null],
   ['/swagger-monitor', '/swagger-monitor'], ['/swagger-monitor/71', '/swagger-monitor'],
   ['/swagger-monitor/teams', '/swagger-monitor/teams'],
   ['/database', '/database'], ['/database/backups', '/database/backups'],
@@ -36,7 +36,7 @@ test('sidebar has exactly the correct current link on every dispatched route', (
     const active = [...html.matchAll(/href="([^"]+)" class="active" aria-current="page"/g)].map(match => match[1]);
     assert.deepEqual(active, target ? [target] : [], pathname);
     const groups = (html.match(/class="nav-studio-group" open/g) || []).length;
-    assert.equal(groups, /^\/(?:studio|swagger-monitor)(?:\/|$)/.test(target || '') ? 1 : 0, pathname);
+    assert.equal(groups, /^\/swagger-monitor(?:\/|$)/.test(target || '') ? 1 : 0, pathname);
   }
 });
 
@@ -50,5 +50,6 @@ test('Swagger follows teams and mail setup is absent for admins',()=>{
  assert.match(html,/تغییر فضای کاری/);
  assert.doesNotMatch(html,/ارسال ایمیل|href="\/settings\/email"/);
  assert.ok(html.indexOf('مدیریت Swagger')>html.indexOf('تیم‌ها و بیزنس‌ها'));
- assert.ok(html.indexOf('مدیریت Swagger')<html.indexOf('توسعه هوشمند'));
+ assert.ok(html.indexOf('مدیریت Swagger')<html.indexOf('کاوشگر پایگاه داده'));
+ assert.doesNotMatch(html,/توسعه هوشمند|href="\/studio/);
 });

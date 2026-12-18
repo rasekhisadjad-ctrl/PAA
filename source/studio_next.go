@@ -1007,58 +1007,6 @@ func (a *App) dsApprovePending(w http.ResponseWriter, r *http.Request) {
 	go dsDoJob(a, id)
 	jsonWrite(w, 200, map[string]any{"job": j})
 }
-func dsBootMonitor(a *App) {
-	started := time.Now().Add(-5 * time.Second)
-	ticker := time.NewTicker(3 * time.Second)
-	go func() {
-		defer ticker.Stop()
-		for range ticker.C {
-			dsScan(a, started)
-		}
-	}()
-}
-func dsScan(a *App, started time.Time) {
-	a.store.mu.RLock()
-	runs := append([]AnalysisRun{}, a.store.state.Runs...)
-	a.store.mu.RUnlock()
-	for _, run := range runs {
-		if run.Archived || run.Analysis == nil {
-			continue
-		}
-		t, e := time.Parse(time.RFC3339, run.CreatedAt)
-		if e != nil || t.Before(started) {
-			continue
-		}
-		if run.Status != "COMPLETED" && run.Status != "NEEDS_REVIEW" {
-			continue
-		}
-		s := dsReadSettings(a, run.UserID)
-		if !s.AutoDevelop || !dsEligible(run.Status, s.StatusScope) || dsValidateSources(a, run.UserID, s) != nil {
-			continue
-		}
-		dsMu.Lock()
-		exists := false
-		for _, j := range dsJobs(a) {
-			if j.AnalysisID == run.ID && j.Owner == run.UserID {
-				exists = true
-				break
-			}
-		}
-		if exists {
-			dsMu.Unlock()
-			continue
-		}
-		status := "QUEUED"
-		if run.Status == "NEEDS_REVIEW" {
-			status = "WAITING_REVIEW"
-		}
-		j, err := dsNewJob(a, run, run.UserID, nil, status, "AUTOMATIC_AFTER_ANALYSIS")
-		dsMu.Unlock()
-		if err == nil && status == "QUEUED" {
-			go dsDoJob(a, j.ID)
-		}
-	}
-}
 func (a *App) dsMarkdownDownload(w http.ResponseWriter, r *http.Request) {
 	u, ok := studioAccess(a, w, r, false)
 	if !ok {

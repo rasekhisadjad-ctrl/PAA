@@ -17,7 +17,7 @@
         "source/web/analysis_experience.js",
         "source/web/analysis_floating.js",
         "source/web/app.js",
-        "source/web/studio_next.js"
+        "docs/history/studio-2.0.56/studio_next.js.txt"
       ],
       "tests": [
         "TestAssistantDockAndStagePresentation"
@@ -30,7 +30,7 @@
         "source/web/export_identity.js",
         "source/devstudio.go",
         "source/web/database_ui_v180.js",
-        "source/web/studio_next.js",
+        "docs/history/studio-2.0.56/studio_next.js.txt",
         "source/web/ux_quality.js",
         "source/web/assistant.js"
       ],
