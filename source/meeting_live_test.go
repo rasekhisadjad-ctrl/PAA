@@ -317,3 +317,109 @@ func TestMeetingRoundTrip(t *testing.T) {
 		t.Fatal("incomplete exchange")
 	}
 }
+
+func TestMeetingReviewEdit(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	m := meetingRoom{ID: assistantID(), AnalysisID: 11}
+	if _, ok := a.meetingEvidence(u, &m, true); !ok {
+		t.Fatal("missing source")
+	}
+	a.store.state.Reviews = []ReviewDecision{{ID: 7, RunID: 11, Category: "MEETING", DecisionKey: "meeting-test", Title: "Original", Question: "Why?", Status: "OPEN", Options: []string{"APPROVE", "REJECT"}}}
+	v := &a.store.state.Reviews[0]
+	propose := meetingInput{Action: "propose", Target: "reviewEdit", Title: "Revised", Text: "Which cases?"}
+	if a.documentStep(u, tok, &m, propose) == nil {
+		t.Fatal("missing selector")
+	}
+	propose.ReviewRef = assistantFingerprint(*v)
+	if err := a.documentStep(u, tok, &m, propose); err != nil || m.Draft.Before != "Original\nWhy?" || v.Title != "Original" {
+		t.Fatal("preview", err)
+	}
+	approve := meetingInput{Action: "approve", Target: m.Draft.ID}
+	v.Question = "Concurrent change"
+	if a.documentStep(u, tok, &m, approve) == nil || v.Question != "Concurrent change" {
+		t.Fatal("lost update")
+	}
+	if err := a.documentStep(u, tok, &m, meetingInput{Action: "reject", Target: m.Draft.ID}); err != nil {
+		t.Fatal(err)
+	}
+	propose.ReviewRef = assistantFingerprint(*v)
+	if err := a.documentStep(u, tok, &m, propose); err != nil {
+		t.Fatal(err)
+	}
+	approve.Target = m.Draft.ID
+	if err := a.documentStep(u, tok, &m, approve); err != nil {
+		t.Fatal(err)
+	}
+	if len(a.store.state.Reviews) != 1 || v.Title != "Revised" || v.Question != "Which cases?" || v.Status != "OPEN" || len(v.Options) != 2 {
+		t.Fatal("edit")
+	}
+	if a.documentStep(u, tok, &m, approve) == nil {
+		t.Fatal("replay")
+	}
+	v.Status = "RESOLVED"
+	propose.ReviewRef = assistantFingerprint(*v)
+	if a.documentStep(u, tok, &m, propose) == nil {
+		t.Fatal("closed review")
+	}
+}
+
+func TestMeetingWorkerInterrupt(t *testing.T) {
+	a, tok := meetingFixture(t)
+	started, release := make(chan struct{}, 1), make(chan struct{})
+	var calls atomic.Int32
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) == 1 {
+			started <- struct{}{}
+			<-release
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"status":"completed","output_text":"response"}`)
+	}))
+	defer api.Close()
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	}()
+	old := analysisResponsesURL
+	analysisResponsesURL = api.URL
+	defer func() { analysisResponsesURL = old }()
+	path := "/api/meetings"
+	req := func(method, body string) meetingRoom {
+		t.Helper()
+		c, b := dsReq(t, a, method, path, tok, body)
+		var room meetingRoom
+		if c != 200 || json.Unmarshal(b, &room) != nil {
+			t.Fatal(c, string(b))
+		}
+		return room
+	}
+	m := req("POST", `{"connectionId":19,"model":"meeting","title":"Pause","roles":["qa"],"consent":true}`)
+	path += "/" + m.ID
+	req("POST", `{"revision":1,"action":"ask","text":"Verify"}`)
+	req("POST", `{"revision":2,"action":"background"}`)
+	select {
+	case <-started:
+	case <-time.After(3 * time.Second):
+		t.Fatal("worker did not dispatch")
+	}
+	req("POST", `{"action":"stop"}`)
+	close(release)
+	for i := 0; i < 200; i++ {
+		time.Sleep(10 * time.Millisecond)
+		m = req("GET", "")
+		if !m.Working {
+			break
+		}
+	}
+	if m.Working || m.WorkerNote != "paused" || len(m.Pending) != 1 || len(m.Messages) != 1 || calls.Load() != 1 {
+		t.Fatal("late response accepted or automatically retried")
+	}
+	m = req("POST", fmt.Sprintf(`{"revision":%d,"action":"next"}`, m.Revision))
+	if len(m.Messages) != 2 || len(m.Pending) != 0 || calls.Load() != 2 {
+		t.Fatal("manual resume")
+	}
+}

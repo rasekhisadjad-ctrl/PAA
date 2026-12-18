@@ -108,6 +108,7 @@
       "tests": [
         "TestMeetingDocuments",
         "TestMeetingApprovedAnalysisWrites",
+        "TestMeetingReviewEdit",
         "TestMeetingApproval"
       ]
     },
@@ -121,6 +122,7 @@
         "source/web/meetings.js"
       ],
       "tests": [
+        "TestMeetingWorkerInterrupt",
         "TestMeetingBackground"
       ]
     },

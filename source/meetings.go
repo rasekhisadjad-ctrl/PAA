@@ -69,14 +69,15 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
-	Level    int                       `json:"level"`
-	Private  bool                      `json:"private"`
-	Profiles map[string]meetingProfile `json:"profiles"`
-	Owner    string                    `json:"owner"`
-	Due      string                    `json:"due"`
-	Scope    string                    `json:"scope,omitempty"`
-	TeamID   int                       `json:"teamId,omitempty"`
-	Budget   int                       `json:"budget,omitempty"`
+	ReviewRef string                    `json:"reviewRef"`
+	Level     int                       `json:"level"`
+	Private   bool                      `json:"private"`
+	Profiles  map[string]meetingProfile `json:"profiles"`
+	Owner     string                    `json:"owner"`
+	Due       string                    `json:"due"`
+	Scope     string                    `json:"scope,omitempty"`
+	TeamID    int                       `json:"teamId,omitempty"`
+	Budget    int                       `json:"budget,omitempty"`
 	meetingChoice
 	Title      string   `json:"title"`
 	AnalysisID int      `json:"analysisId"`
@@ -93,7 +94,7 @@ func (a *App) meetingRoutes(m *http.ServeMux) {
 	for _, path := range []string{"GET /api/meetings/settings", "PUT /api/meetings/settings"} {
 		m.HandleFunc(path, a.auth(a.meetingSettingsHTTP))
 	}
-	for _, path := range []string{"GET /api/meetings/{room}/evidence", "GET /api/meetings/{room}/export", "GET /api/meetings", "POST /api/meetings", "GET /api/meetings/{room}", "POST /api/meetings/{room}"} {
+	for _, path := range []string{"GET /api/meetings/{room}/reviews", "GET /api/meetings/{room}/evidence", "GET /api/meetings/{room}/export", "GET /api/meetings", "POST /api/meetings", "GET /api/meetings/{room}", "POST /api/meetings/{room}"} {
 		m.HandleFunc(path, a.auth(a.meetingHTTP))
 	}
 }
@@ -354,13 +355,30 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			m.Locale = "en"
 		}
 	}
+	readingReviews := r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/reviews")
 	readingSource := r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/evidence")
-	evidence, allowed := a.meetingEvidence(u, &m, readingSource || id == "" || in.Action == "next" || in.Action == "minutes" || slices.Contains([]string{"ask", "answer", "vote", "challenge", "background"}, in.Action))
+	evidence, allowed := a.meetingEvidence(u, &m, readingReviews || readingSource || id == "" || in.Action == "next" || in.Action == "minutes" || slices.Contains([]string{"ask", "answer", "vote", "challenge", "background"}, in.Action))
 	if !allowed {
 		jsonError(w, 409, "دسترسی یا داده‌های منبع تغییر کرد. جلسهٔ تازه باز کنید")
 		return
 	}
 	if r.Method == "GET" {
+		if readingReviews {
+			a.store.mu.RLock()
+			defer a.store.mu.RUnlock()
+			if m.AnalysisID == 0 || !a.meetingEditorLocked(u, token) || (u.Role != "ADMIN" && u.Role != "ANALYST") {
+				jsonError(w, 403, "دسترسی ویرایش وجود ندارد")
+				return
+			}
+			rows := []map[string]string{}
+			for _, v := range a.store.state.Reviews {
+				if editableMeetingReview(v, m.AnalysisID) {
+					rows = append(rows, map[string]string{"ref": assistantFingerprint(v), "title": v.Title, "text": v.Question})
+				}
+			}
+			jsonWrite(w, 200, rows)
+			return
+		}
 		if readingSource {
 			turn, e := strconv.Atoi(r.URL.Query().Get("turn"))
 			if e != nil || turn < 1 || turn > len(m.Messages) || m.Fingerprint == "" || m.TurnSources[turn] != m.Fingerprint {

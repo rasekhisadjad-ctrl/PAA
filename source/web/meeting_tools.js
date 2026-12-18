@@ -22,6 +22,7 @@ const meetingTools=(()=>{
    <div data-m="approved"></div>
    <div data-m="editor">
    ${field(L('مقصد','Destination'),'<select data-m="dest"></select>')}
+   <div data-m="reviewBox" hidden>${field(L('پرسش باز جلسه','Open meeting question'),'<select data-m="reviewPick"></select>')}</div>
    ${field(L('عنوان','Title'),'<input maxlength="180" data-m="docTitle">')}
    ${field(L('متن قابل ویرایش','Editable content'),'<textarea data-m="docText" dir="auto" rows="8" maxlength="18000"></textarea>')}
    <div class="mt-bar">${btn('prefill',L('از گفتگو و جمع‌بندی','Use discussion and minutes'))}${btn('preview',L('پیش‌نمایش تغییر','Preview change'),'primary')}</div></div>
@@ -33,14 +34,31 @@ const meetingTools=(()=>{
    ${btn('task',L('ثبت اقدام','Add action'))}</div></details>
    <div data-m="votes"></div>`;
   el('docTitle').value=read().title;
-  el('dest').onchange=()=>{
+  let reviews=[];
+  el('reviewPick').onchange=()=>{
+   const v=reviews.find(x=>x.ref===el('reviewPick').value);
+   el('docTitle').value=v?.title||'';el('docText').value=v?.text||'';
+  };
+  el('dest').onchange=async()=>{
+   const edit=el('dest').value==='reviewEdit';
+   el('reviewBox').hidden=!edit;
+   if(edit){
+    reviews=[];el('reviewPick').replaceChildren();el('reviewPick').onchange();
+    try{
+     reviews=arr(await get('/meetings/'+read().id+'/reviews',{background:true}));
+     if(el('dest').value!=='reviewEdit')return;
+     el('reviewPick').innerHTML=opt('',L('انتخاب پرسش','Select a question'))+reviews.map(v=>opt(v.ref,v.title+' · '+v.text.slice(0,55))).join('');
+     if(!reviews.length)note(L('پرسش باز جلسه پیدا نشد.','No open meeting questions.'));
+    }catch{note(L('دسترسی و نسخهٔ تحلیل را بررسی کنید.','Check access and analysis version.'))}
+    return;
+   }
    const last=arr(read().documents).at(-1);
    if(el('dest').value==='update'&&last){el('docTitle').value=last.title;el('docText').value=last.text}
    else{el('docTitle').value=read().title;el('docText').value=''}
   };
   function render(){
    const m=read(),draft=m.draft,docs=arr(m.documents),latest=docs.at(-1),locked=m.archived||m.working;
-   const targets={new:L('مستند جدید در جلسه','New room document'),update:L('نسخهٔ جدید آخرین مستند','Revise latest document'),rule:L('افزودن قاعده به تحلیل پیوست','Append rule to attached analysis'),review:L('ایجاد مورد باز در بازبینی تحلیل','Add open analysis review')};
+   const targets={new:L('مستند جدید در جلسه','New room document'),update:L('نسخهٔ جدید آخرین مستند','Revise latest document'),rule:L('افزودن قاعده به تحلیل پیوست','Append rule to attached analysis'),review:L('ایجاد مورد باز در بازبینی تحلیل','Add open analysis review'),reviewEdit:L('ویرایش پرسش باز جلسه در بازبینی','Edit open meeting question in Review')};
    const prev=el('dest').value;
    el('dest').innerHTML=Object.entries(targets).filter(([k])=>k==='new'||(k==='update'?latest:m.analysisId)).map(([k,t])=>opt(k,t,k===prev)).join('');
    el('editor').hidden=!!draft||locked||user()?.role==='VIEWER';
@@ -70,12 +88,14 @@ const meetingTools=(()=>{
    }else if(key==='preview'){
     const title=el('docTitle').value.trim(),text=el('docText').value.trim();
     if(!title||!text)return note(L('عنوان و متن را وارد کنید.','Enter a title and content.'));
-    await perform('propose',{target:el('dest').value,title,text});
+    const reviewRef=el('reviewPick').value;
+    if(el('dest').value==='reviewEdit'&&!reviewRef)return el('reviewPick').focus();
+    await perform('propose',{target:el('dest').value,title,text,reviewRef});
    }else if(['approve','reject','revise'].includes(key)&&d){
     if(key==='approve'&&!confirm(L('همین تغییر روی مقصد نمایش‌داده‌شده اعمال شود؟','Apply this exact change to the displayed destination?')))return;
     if(await perform(key==='approve'?'approve':'reject',{target:d.id})){
-     if(key==='revise'){el('dest').value=d.kind;el('docText').value=d.text;el('docTitle').value=d.title;el('docText').focus()}
-     else{el('docText').value='';note(key==='approve'?L('تغییر ثبت شد.','Change applied.'):L('پیشنهاد رد شد.','Rejected.'))}
+     if(key==='revise'){el('dest').value=d.kind;if(d.kind==='reviewEdit'){await el('dest').onchange();el('reviewPick').value=d.reviewRef}el('docText').value=d.text;el('docTitle').value=d.title;el('docText').focus()}
+     else{el('docText').value='';el('dest').value='new';el('dest').onchange();note(key==='approve'?L('تغییر ثبت شد.','Change applied.'):L('پیشنهاد رد شد.','Rejected.'))}
     }
    }else if(key.startsWith('file-')){
     const format=key.slice(5);

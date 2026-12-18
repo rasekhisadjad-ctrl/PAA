@@ -9,3 +9,5 @@ Room operations carry revision and locale. ask accepts ordered roles or a single
 Each advisory ballot retains its 1-based host question turn across rounds. Invalid or missing control lines never count as a vote. Reading a transcript for download rechecks room access and revision. Analysis review creation requires an exact pending proposal and produces a single OPEN review, never a resolved decision.
 
 GET /api/meetings/{room}/evidence?turn=N returns the role-filtered excerpt for that 1-based model turn only after revalidating its source fingerprint and workspace. A stale, absent or unbound turn fails closed. Citation markers [collection:index] use zero-based indexes into the excerpt and do not authorize any additional lookup.
+
+GET /api/meetings/{room}/reviews lists editable OPEN meeting questions on the attached analysis for authorized editors. A reviewEdit proposal takes reviewRef, a snapshot digest of the selected review, and returns its before text. Approval checks both the analysis fingerprint and the pending question under the write lock. It changes only the title and question. A resolved or modified review requires a fresh selection.

@@ -13,15 +13,20 @@ import (
 	"time"
 )
 
+func editableMeetingReview(v ReviewDecision, runID int) bool {
+	return runID > 0 && v.RunID == runID && v.Category == "MEETING" && v.Status == "OPEN" && strings.HasPrefix(v.DecisionKey, "meeting-")
+}
+
 type meetingDocument struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	Title  string `json:"title"`
-	Text   string `json:"text"`
-	Before string `json:"before,omitempty"`
-	Base   string `json:"base"`
-	At     string `json:"at"`
-	State  string `json:"state"`
+	ReviewRef string `json:"reviewRef,omitempty"`
+	ID        string `json:"id"`
+	Kind      string `json:"kind"`
+	Title     string `json:"title"`
+	Text      string `json:"text"`
+	Before    string `json:"before,omitempty"`
+	Base      string `json:"base"`
+	At        string `json:"at"`
+	State     string `json:"state"`
 }
 
 var errMeetingDocument = errors.New("پیشنهاد، مجوز یا نسخهٔ منبع تغییر کرد. پیش‌نمایش را دوباره بررسی کنید")
@@ -47,7 +52,7 @@ func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInpu
 			last := m.Documents[len(m.Documents)-1]
 			d.Before = last.Title + "\n" + last.Text
 			d.Base = last.ID
-		case "rule", "review":
+		case "rule", "review", "reviewEdit":
 			if m.AnalysisID == 0 {
 				return errMeetingDocument
 			}
@@ -55,6 +60,20 @@ func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInpu
 				return errMeetingDocument
 			}
 			d.Base = m.Fingerprint
+			if d.Kind == "reviewEdit" {
+				a.store.mu.RLock()
+				defer a.store.mu.RUnlock()
+				for _, v := range a.store.state.Reviews {
+					if editableMeetingReview(v, m.AnalysisID) && assistantFingerprint(v) == in.ReviewRef {
+						d.ReviewRef = in.ReviewRef
+						d.Before = v.Title + "\n" + v.Question
+						break
+					}
+				}
+				if d.ReviewRef == "" {
+					return errMeetingDocument
+				}
+			}
 		default:
 			return errMeetingDocument
 		}
@@ -80,7 +99,7 @@ func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInpu
 			}
 			d.Before = ""
 			m.Documents = append(m.Documents, d)
-		case "rule", "review":
+		case "rule", "review", "reviewEdit":
 			if e := a.applyMeetingChange(u, token, m, d); e != nil {
 				return e
 			}
@@ -106,6 +125,25 @@ func (a *App) applyMeetingChange(u *User, token string, m *meetingRoom, d meetin
 	p := assistantProposal{ID: "meeting-" + d.ID, RunID: m.AnalysisID, Base: d.Base, Summary: d.Title}
 	if a.assistantProposalRunIssue(u, r, &p) != nil || r.SupersededByRunID != 0 || r.Analysis == nil || !a.meetingEditorLocked(u, token) {
 		a.store.mu.Unlock()
+		return errMeetingDocument
+	}
+	if d.Kind == "reviewEdit" {
+		defer a.store.mu.Unlock()
+		for i, old := range a.store.state.Reviews {
+			if !editableMeetingReview(old, r.ID) || assistantFingerprint(old) != d.ReviewRef {
+				continue
+			}
+			previous := *r
+			v := &a.store.state.Reviews[i]
+			v.Title, v.Question = d.Title, d.Text
+			recordAnalysisRevision(r, "جلسه • ویرایش پرسش بازبینی")
+			if e := a.store.saveLocked(); e != nil {
+				*r = previous
+				*v = old
+				return errMeetingDocument
+			}
+			return nil
+		}
 		return errMeetingDocument
 	}
 	if d.Kind == "review" {

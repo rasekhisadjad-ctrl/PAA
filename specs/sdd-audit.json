@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review interactive meeting turns, source checks, approval gates, exports, worker and stage against feature 064",
-  "reviewedAt": "2026-12-18T06:37:41.274347+00:00",
+  "reason": "Review feature 064 open meeting question edit, stale guards and interrupted background request test",
+  "reviewedAt": "2026-12-18T06:40:40.293040+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -22,7 +22,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "f2a2b777cba6fefbbdbb8a69c27e2389283c1df0e9bb68f33283ed7e5dcb5918",
-    "WORKBOARD.md": "8d0e6f93398b550a9b171925233ffa197b930d8db93439ee5073746d8088c769",
+    "WORKBOARD.md": "74dcd83f814c8f4216a6b06b78e6250ed29ee72082b6e6c948c32ef49162535b",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",
@@ -138,10 +138,10 @@
     "source/meeting_context_test.go": "ffbf59c49aabee39e6ca9d45e9a9de7df0d87e0ff5d70fe45358294b755a7e99",
     "source/meeting_cost.go": "59359187e18764849d72b07f482deb2bb20eb99996c5f23562815aa209876617",
     "source/meeting_dialogue.go": "9e58bb93f9d6affad9a97134e659ab3f71f68a58cc33f96727c95a2b309ee615",
-    "source/meeting_documents.go": "d3f2fb691dbe631d315420c042060fada73fe4f1588c6a6c143e9456c438c87b",
-    "source/meeting_live_test.go": "f91816521eb05ffe500085756b9b6a01b7721b25ae59d076da323e5188bd5e48",
+    "source/meeting_documents.go": "df75770ed8cadee26ffaa8a07a5c3c858d3af35911d31f940fd8df13ceb5565d",
+    "source/meeting_live_test.go": "1d46787c78be47266ee03325bef458342d49aedd583a83e720bf876c19b9e2c2",
     "source/meeting_worker.go": "5558242e17d7c7455c2a75e9a8329bfbdf1d8bb19d17acf9f24075dc99b0b5ee",
-    "source/meetings.go": "8dd4c3522ac856935eb329ca06a3bfb42ca0953525a6c7ebbbe9e9e1363197d9",
+    "source/meetings.go": "64029028966853a20a8cfd05997e7c536d8fd3ac9d450a5058c55d89c53f6b14",
     "source/meetings_test.go": "631825f941cf3e9beeae0a9f5e03791e3db547879b2b7d5f073b92e105fbdd92",
     "source/navigation_perf_test.go": "73566737110a069d1f457ed02250fb11aa2bf2d13d199d40d5b2da1f4f0dfbef",
     "source/parser.go": "ac100f3f6bb13e88721e4456e25e588f3c9c9a5f02ae2b3244a686b4f5dfd508",
@@ -244,7 +244,7 @@
     "source/web/list_pagination.js": "1160ad0feff566b9d9027fae473123ddbff4dd8b8161b7eb3d1e12b0795c8e65",
     "source/web/meeting_media.js": "04f977bfa1f8697f5ffcc68b3d0120165075594f356d4af6139d7d9cc3356bd5",
     "source/web/meeting_stage.css": "261bf8495519107264ba6fe398313cef1ea587f0511b4120a7ce12c8a2aa3ae0",
-    "source/web/meeting_tools.js": "1886a869a6272ebf1cf4a4bdd7253a43caea4b9f756f1a52be38fac0c3c38802",
+    "source/web/meeting_tools.js": "cdaf28736c33d04fc123f0fc5272c23e3fc86d5463ea4437a80ede68ef037742",
     "source/web/meetings.css": "54690f94b7545c9c32f3f8d2a0a81dbafdbc2bcdd7f49ea3907467371c11a31e",
     "source/web/meetings.js": "507090f106c120f06d8a32677dc0094cea72250994c508a4702743a21508be7e",
     "source/web/messages.js": "6cba5b8685d2d3390b529dc81db97df41aeecd20b821ecc770fd4481e575f4f4",
@@ -670,11 +670,11 @@
     "specs/063-retire-dev-studio/spec.md": "aab6481c2b2e03d34878ea422363530fc8b96ea5f6c9507cf9f6e87d9a6f0ee5",
     "specs/063-retire-dev-studio/tasks.md": "71e4e80f651ab44c476358f0f84b16cbdea153415a7abbf3e938e442023bc77a",
     "specs/063-retire-dev-studio/traceability.json": "0aa84edc8ae9b5e582efb5c8c933cc1748d0354c407a12a41cfd75d0ff67c414",
-    "specs/064-online-meetings/checklists/requirements.md": "55e5ce8567f7778cabe0af71a5439d63819a8c46034c9e789f6fcbe4c28795bb",
-    "specs/064-online-meetings/contracts/contract.md": "a4481bea58d2be19771a336db9e042740fe2c5035e94b978a4b9caebf448117b",
+    "specs/064-online-meetings/checklists/requirements.md": "0dfdf5b95f4faedd0339e0037b116ad2f545197dfd099d0fe3402cb1d27acf74",
+    "specs/064-online-meetings/contracts/contract.md": "ef6f2fa50a4d7eb29b814704e306622a5136f30497c34f0c1b0fa3def91abfd2",
     "specs/064-online-meetings/plan.md": "6cb0de4053c8e211c49211996e75cca0d55f7a25a459686d81b2bb835c2c52ea",
-    "specs/064-online-meetings/spec.md": "9f2314b8065c6c8dbbd7a3d0291cb54e3e9d2fdfbf245d0d3ced4c167c76be23",
-    "specs/064-online-meetings/tasks.md": "364453ebf0d42d5c71bd74aa17709aabc4e308e6016f8da0ac459f5457c03324",
-    "specs/064-online-meetings/traceability.json": "6f41f68a01b29b8c3139d37852229bce937363b81d69f48dd020cdbd39e0187b"
+    "specs/064-online-meetings/spec.md": "eccd702f7b399800279b10adb928d5ebb71dd5b436861779955f9f5d03a7e266",
+    "specs/064-online-meetings/tasks.md": "e2f0ff73d9acb86816867fbb59a4bfe8cf3e49282cf05f7eb6e8309b6ad00ed8",
+    "specs/064-online-meetings/traceability.json": "5b4b96254ed550b05226f07e6aa966a1deaccba3f5b72591739b58818d7fe141"
   }
 }
