@@ -30,6 +30,9 @@ func (s *Store) selectWorkspace(token, mode string, teamID int) error {
 		if mode == "team" && (!s.workspaceTeamAllowedLocked(u, teamID)) {
 			return errors.New("دسترسی به تیم مجاز نیست")
 		}
+		if sess.WorkspaceMode != mode || (mode == "team" && sess.WorkspaceTeamID != teamID) {
+			sess.cancelMeeting()
+		}
 		sess.WorkspaceMode = mode
 		sess.WorkspaceTeamID = 0
 		if mode == "team" {
@@ -180,6 +183,8 @@ func (a *App) handleLogoutV190(w http.ResponseWriter, r *http.Request, u *User) 
 	for _, sess := range a.store.state.Sessions {
 		if sess.Token != t {
 			kept = append(kept, sess)
+		} else {
+			sess.cancelMeeting()
 		}
 	}
 	a.store.state.Sessions = kept

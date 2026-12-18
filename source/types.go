@@ -42,6 +42,8 @@ type User struct {
 }
 
 type Session struct {
+	// Process-local. Never serialize a model request or its cancellation handle.
+	meeting             *meetingWorker
 	FirstSwaggerEventID int    `json:"firstSwaggerEventId,omitempty"`
 	LastActivityAt      string `json:"lastActivityAt,omitempty"`
 	WorkspaceMode       string `json:"workspaceMode,omitempty"`

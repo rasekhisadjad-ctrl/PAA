@@ -1,0 +1,305 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"errors"
+	"fmt"
+	"html"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+func editableMeetingReview(v ReviewDecision, runID int) bool {
+	return runID > 0 && v.RunID == runID && v.Category == "MEETING" && v.Status == "OPEN" && strings.HasPrefix(v.DecisionKey, "meeting-")
+}
+
+type meetingDocument struct {
+	ReviewRef string `json:"reviewRef,omitempty"`
+	ID        string `json:"id"`
+	Kind      string `json:"kind"`
+	Title     string `json:"title"`
+	Text      string `json:"text"`
+	Before    string `json:"before,omitempty"`
+	Base      string `json:"base"`
+	At        string `json:"at"`
+	State     string `json:"state"`
+}
+
+var errMeetingDocument = errors.New("پیشنهاد، مجوز یا نسخهٔ منبع تغییر کرد. پیش‌نمایش را دوباره بررسی کنید")
+
+func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInput) error {
+	if (u.Role != "ANALYST" && u.Role != "ADMIN") || !a.assistantScopeCurrent(token, *u) {
+		return errMeetingDocument
+	}
+	if len(m.Decisions) >= 50 {
+		return errMeetingDocument
+	}
+	if in.Action == "propose" {
+		if in.Text == "" || in.Title == "" || m.Draft != nil {
+			return errMeetingDocument
+		}
+		d := meetingDocument{ID: assistantID(), Title: in.Title, Kind: in.Target, Text: in.Text, At: nowISO(), State: "pending", Base: m.Fingerprint}
+		switch d.Kind {
+		case "new":
+		case "update":
+			if len(m.Documents) == 0 {
+				return errMeetingDocument
+			}
+			last := m.Documents[len(m.Documents)-1]
+			d.Before = last.Title + "\n" + last.Text
+			d.Base = last.ID
+		case "rule", "review", "reviewEdit":
+			if m.AnalysisID == 0 {
+				return errMeetingDocument
+			}
+			if _, ok := a.meetingEvidence(u, m, true); !ok {
+				return errMeetingDocument
+			}
+			d.Base = m.Fingerprint
+			if d.Kind == "reviewEdit" {
+				a.store.mu.RLock()
+				defer a.store.mu.RUnlock()
+				for _, v := range a.store.state.Reviews {
+					if editableMeetingReview(v, m.AnalysisID) && assistantFingerprint(v) == in.ReviewRef {
+						d.ReviewRef = in.ReviewRef
+						d.Before = v.Title + "\n" + v.Question
+						break
+					}
+				}
+				if d.ReviewRef == "" {
+					return errMeetingDocument
+				}
+			}
+		default:
+			return errMeetingDocument
+		}
+		m.Draft = &d
+		return nil
+	}
+	if m.Draft == nil || in.Target != m.Draft.ID {
+		return errMeetingDocument
+	}
+	d := *m.Draft
+	d.At = nowISO()
+	if in.Action == "reject" {
+		d.State = "rejected"
+	} else if in.Action == "approve" {
+		d.State = "approved"
+		switch d.Kind {
+		case "new", "update":
+			if d.Kind == "update" && (len(m.Documents) == 0 || m.Documents[len(m.Documents)-1].ID != d.Base) {
+				return errMeetingDocument
+			}
+			if _, ok := a.meetingEvidence(u, m, true); !ok {
+				return errMeetingDocument
+			}
+			d.Before = ""
+			m.Documents = append(m.Documents, d)
+		case "rule", "review", "reviewEdit":
+			if e := a.applyMeetingChange(u, token, m, d); e != nil {
+				return e
+			}
+		default:
+			return errMeetingDocument
+		}
+	} else {
+		return errMeetingDocument
+	}
+	d.Before = ""
+	m.Decisions = append(m.Decisions, d)
+	m.Draft = nil
+	return nil
+}
+func (a *App) applyMeetingChange(u *User, token string, m *meetingRoom, d meetingDocument) error {
+	a.assistantApplyMu.Lock()
+	defer a.assistantApplyMu.Unlock()
+	if !a.assistantScopeCurrent(token, *u) {
+		return errMeetingDocument
+	}
+	a.store.mu.Lock()
+	r := a.store.runByIDLocked(m.AnalysisID)
+	p := assistantProposal{ID: "meeting-" + d.ID, RunID: m.AnalysisID, Base: d.Base, Summary: d.Title}
+	if a.assistantProposalRunIssue(u, r, &p) != nil || r.SupersededByRunID != 0 || r.Analysis == nil || !a.meetingEditorLocked(u, token) {
+		a.store.mu.Unlock()
+		return errMeetingDocument
+	}
+	if d.Kind == "reviewEdit" {
+		defer a.store.mu.Unlock()
+		for i, old := range a.store.state.Reviews {
+			if !editableMeetingReview(old, r.ID) || assistantFingerprint(old) != d.ReviewRef {
+				continue
+			}
+			previous := *r
+			v := &a.store.state.Reviews[i]
+			v.Title, v.Question = d.Title, d.Text
+			recordAnalysisRevision(r, "جلسه • ویرایش پرسش بازبینی")
+			if e := a.store.saveLocked(); e != nil {
+				*r = previous
+				*v = old
+				return errMeetingDocument
+			}
+			return nil
+		}
+		return errMeetingDocument
+	}
+	if d.Kind == "review" {
+		defer a.store.mu.Unlock()
+		for _, v := range a.store.state.Reviews {
+			if v.RunID == r.ID && v.DecisionKey == "meeting-"+d.ID {
+				return errMeetingDocument
+			}
+		}
+		previous := *r
+		n := a.store.state.NextID
+		v := ReviewDecision{ID: a.store.nextIDLocked(), RunID: r.ID, DecisionKey: "meeting-" + d.ID, Category: "MEETING", Title: d.Title, Question: d.Text, Options: []string{"APPROVE", "REJECT"}, Status: "OPEN"}
+		a.store.state.Reviews = append(a.store.state.Reviews, v)
+		r.Analysis = assistantClone(r.Analysis)
+		r.Status = "NEEDS_REVIEW"
+		r.Stage = "Review"
+		if r.Analysis["analysisSummary"] == nil {
+			r.Analysis["analysisSummary"] = map[string]any{}
+		}
+		updateAnalysisReviewStatus(r, a.store.state.Reviews)
+		anyMap(r.Analysis["analysisSummary"])["status"] = "NEEDS_REVIEW"
+		recordAnalysisRevision(r, "جلسه • افزودن مورد بازبینی")
+		if e := a.store.saveLocked(); e != nil {
+			*r = previous
+			a.store.state.NextID = n
+			a.store.state.Reviews = a.store.state.Reviews[:len(a.store.state.Reviews)-1]
+			return errMeetingDocument
+		}
+		m.Fingerprint = assistantFingerprint(r.Analysis)
+		return nil
+	}
+	p.Candidate = assistantClone(r.Analysis)
+	a.store.mu.Unlock()
+	p.Candidate["businessRules"] = append(asSlice(p.Candidate["businessRules"]), map[string]any{"statement": d.Text, "ruleType": d.Title, "source": "Meeting • " + m.Title, "confidence": 1})
+	c := assistantConversation{Proposals: []assistantProposal{p}}
+	if _, e := a.assistantApply(u, &c, p.ID, token); e != nil {
+		return errMeetingDocument
+	}
+	m.Fingerprint = assistantFingerprint(p.Candidate)
+	return nil
+}
+
+// The caller holds the state lock through the final authorization check.
+func (a *App) meetingEditorLocked(u *User, token string) bool {
+	live := a.store.userByIDLocked(u.ID)
+	if live == nil || !live.Active || live.Role != u.Role || live.Role == "VIEWER" {
+		return false
+	}
+	for _, s := range a.store.state.Sessions {
+		if s.Token == token && s.UserID == u.ID && s.WorkspaceMode == u.WorkspaceMode && s.WorkspaceTeamID == u.WorkspaceTeamID {
+			return true
+		}
+	}
+	return false
+}
+
+func meetingWord(title, text string, en, dotin bool) ([]byte, error) {
+	var buf bytes.Buffer
+	zipw := zip.NewWriter(&buf)
+	color := "2754A3"
+	if dotin {
+		color = "006839"
+	}
+	var body strings.Builder
+	body.WriteString(`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`)
+	for i, line := range strings.Split(title+"\n"+text, "\n") {
+		para, props := "", `<w:sz w:val="28"/><w:szCs w:val="28"/>`
+		if !en {
+			para = `<w:bidi/><w:jc w:val="right"/>`
+			props += `<w:rtl/>`
+		}
+		if i == 0 {
+			props = `<w:b/><w:bCs/><w:color w:val="` + color + `"/><w:sz w:val="38"/><w:szCs w:val="38"/>`
+		}
+		fmt.Fprintf(&body, `<w:p><w:pPr>%s</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Vazirmatn" w:hAnsi="Vazirmatn" w:cs="Vazirmatn"/>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>`, para, props, xmlEsc(strings.Map(func(r rune) rune {
+			if r < 32 && r != '\t' {
+				return -1
+			}
+			return r
+		}, line)))
+	}
+	body.WriteString(`<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>`)
+	for file, content := range map[string]string{
+		"[Content_Types].xml": `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+		"_rels/.rels":         `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+		"word/document.xml":   body.String(),
+	} {
+		writer, e := zipw.Create(file)
+		if e != nil {
+			return nil, e
+		}
+		if _, e = writer.Write([]byte(content)); e != nil {
+			return nil, e
+		}
+	}
+	if e := zipw.Close(); e != nil {
+		return nil, e
+	}
+	return buf.Bytes(), nil
+}
+func (a *App) meetingExport(w http.ResponseWriter, r *http.Request, u *User, m *meetingRoom) {
+	if len(m.Documents) == 0 {
+		jsonError(w, 409, "ابتدا مستند را تأیید کنید")
+		return
+	}
+	d := m.Documents[len(m.Documents)-1]
+	q := r.URL.Query()
+	format, style := q.Get("format"), q.Get("style")
+	if style != "dotin" {
+		style = "system"
+	}
+	en := q.Get("lang") == "en"
+	var b []byte
+	var e error
+	typ := "text/markdown; charset=utf-8"
+	switch format {
+	case "md":
+		b = []byte("# " + html.EscapeString(d.Title) + "\n\n" + html.EscapeString(d.Text) + "\n")
+	case "docx":
+		typ = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+		b, e = meetingWord(d.Title, d.Text, en, style == "dotin")
+	case "pdf":
+		typ = "application/pdf"
+		dir, err := os.MkdirTemp("", "paa-meeting-*")
+		if err != nil {
+			jsonError(w, 500, "خطای ایجاد خروجی")
+			return
+		}
+		defer os.RemoveAll(dir)
+		src, dst := filepath.Join(dir, "meeting.html"), filepath.Join(dir, "meeting.pdf")
+		htmlBody := qualityDocumentHTML(d.Title, "# "+d.Title+"\n\n"+d.Text, style, qualityText(en))
+		e = os.WriteFile(src, []byte(htmlBody), 0600)
+		if e == nil {
+			e = renderPDFWithBrowserContext(r.Context(), src, dst)
+		}
+		if e == nil {
+			b, e = os.ReadFile(dst)
+		}
+	default:
+		jsonError(w, 422, "قالب نامعتبر است")
+		return
+	}
+	if e != nil {
+		jsonError(w, 500, "ساخت خروجی ممکن نشد. برای PDF مرورگر محلی لازم است")
+		return
+	}
+	if !a.assistantScopeCurrent(bearerToken(r), *u) {
+		jsonError(w, 403, "مجوز تغییر کرد")
+		return
+	}
+	if _, ok := a.meetingEvidence(u, m, false); !ok {
+		jsonError(w, 403, "مجوز تغییر کرد")
+		return
+	}
+	w.Header().Set("Content-Type", typ)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Disposition", "attachment; filename=meeting-"+time.Now().Format("20060102")+"."+format)
+	w.Write(b)
+}

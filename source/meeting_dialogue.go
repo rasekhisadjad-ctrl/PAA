@@ -1,0 +1,215 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+)
+
+type meetingProfile struct {
+	Name  string `json:"name"`
+	Skill string `json:"skill"`
+	Tone  string `json:"tone"`
+	Face  int    `json:"face"`
+}
+type meetingVote struct {
+	Turn   int    `json:"turn"`
+	Role   string `json:"role"`
+	Choice string `json:"choice"`
+	Reason string `json:"reason"`
+	At     string `json:"at"`
+}
+type meetingTask struct {
+	ID    string `json:"id"`
+	Text  string `json:"text"`
+	Owner string `json:"owner"`
+	Due   string `json:"due"`
+	Done  bool   `json:"done"`
+}
+type meetingLive struct {
+	Recipients    []string                  `json:"recipients,omitempty"`
+	TurnSources   map[int]string            `json:"turnSources,omitempty"`
+	Locale        string                    `json:"locale,omitempty"`
+	Started       string                    `json:"started,omitempty"`
+	Level         int                       `json:"level,omitempty"`
+	Profiles      map[string]meetingProfile `json:"profiles,omitempty"`
+	QuestionTo    string                    `json:"questionTo,omitempty"`
+	AskedBy       string                    `json:"askedBy,omitempty"`
+	Followups     int                       `json:"followups,omitempty"`
+	BallotTurn    int                       `json:"ballotTurn,omitempty"`
+	Voting        bool                      `json:"voting,omitempty"`
+	Votes         []meetingVote             `json:"votes,omitempty"`
+	Tasks         []meetingTask             `json:"tasks,omitempty"`
+	PreviousTasks []string                  `json:"previousTasks,omitempty"`
+	Draft         *meetingDocument          `json:"draft,omitempty"`
+	Documents     []meetingDocument         `json:"documents,omitempty"`
+	Decisions     []meetingDocument         `json:"documentHistory,omitempty"`
+	Working       bool                      `json:"working,omitempty"`
+	WorkerNote    string                    `json:"workerNote,omitempty"`
+	Private       bool                      `json:"private,omitempty"`
+	Blind         int                       `json:"blind,omitempty"`
+}
+
+func meetingValidProfiles(ps map[string]meetingProfile) bool {
+	if len(ps) > 12 {
+		return false
+	}
+	for k, p := range ps {
+		if k == "minutes" || meetingRoles[k] == "" || strings.TrimSpace(p.Name) == "" || len([]rune(p.Name)) > 45 || len([]rune(p.Skill)) > 140 || len([]rune(p.Tone)) > 160 || p.Face < 0 || p.Face > 11 {
+			return false
+		}
+	}
+	return true
+}
+func (m *meetingRoom) task(in meetingInput) bool {
+	if in.Action == "task" {
+		if len(m.Tasks) >= 50 || in.Text == "" || len([]rune(in.Text)) > 500 || len([]rune(in.Owner)) > 80 {
+			return false
+		}
+		if in.Due != "" {
+			if _, e := time.Parse(time.DateOnly, in.Due); e != nil {
+				return false
+			}
+		}
+		m.Tasks = append(m.Tasks, meetingTask{assistantID(), in.Text, in.Owner, in.Due, false})
+		return true
+	}
+	for i := range m.Tasks {
+		if m.Tasks[i].ID == in.Target {
+			if in.Action == "removeTask" {
+				m.Tasks = slices.Delete(m.Tasks, i, i+1)
+			} else {
+				m.Tasks[i].Done = in.Action == "complete"
+			}
+			return true
+		}
+	}
+	return false
+}
+func (m *meetingRoom) answer(s, at string) bool {
+	if m.QuestionTo != "host" || s == "" || !slices.Contains(m.Roles, m.AskedBy) || len(m.Messages)+len(m.Pending)+2 > 119 {
+		return false
+	}
+	m.Messages = append(m.Messages, meetingMessage{"host", s, at})
+	m.Pending = append([]string{m.AskedBy}, m.Pending...)
+	m.QuestionTo = ""
+	m.AskedBy = ""
+	return true
+}
+func (m *meetingRoom) roundRecipients() []string {
+	if len(m.Recipients) == 0 {
+		return m.Roles
+	}
+	return m.Recipients
+}
+func (m *meetingRoom) dialogueRules(role string) string {
+	if role == "minutes" {
+		return " Provide minutes in the selected language. Separate approved decisions from ideas and votes. Include actions with dates, dissent, evidence and unresolved questions. Do not output control tags."
+	}
+	levels := []string{"Focus on the key decision.", "Use specialist evidence and precise source references.", "Test assumptions and edge cases.", "Give a falsifiable counterexample and explicit acceptance gate.", "Challenge the proposal as a red-team reviewer, test failure and recovery without inventing dissent."}
+	extra := " You are " + role + ". " + levels[m.Level] + " Address the previous question directly. Use only the selected language for all prose, including questions."
+	if m.Voting {
+		return extra + " Give your own reasoned advisory vote without assuming agreement. End with exactly one separate line [[vote:yes]], [[vote:no]] or [[vote:abstain]]."
+	}
+	if m.Blind > 0 {
+		return extra + " Give an independent assessment before discussion."
+	}
+	if m.Followups < 2 {
+		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:host]] for the host, or [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(m.roundRecipients(), ", ") + ". Otherwise omit tags. Do not invent a reply."
+	}
+	return extra
+}
+func (m *meetingRoom) acceptTurn(role, raw, at string) {
+	text := strings.TrimSpace(raw)
+	if m.QuestionTo == role {
+		m.QuestionTo = ""
+		m.AskedBy = ""
+	}
+	blind := m.Blind > 0
+	if blind {
+		m.Blind--
+	}
+	if role != "minutes" {
+		if i := strings.LastIndex(text, "\n[["); i > 0 && strings.HasSuffix(text, "]]") {
+			tag := text[i+3 : len(text)-2]
+			kind, target, ok := strings.Cut(tag, ":")
+			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
+				body := strings.TrimSpace(text[:i])
+				if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
+					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
+					text = body
+				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && slices.Contains(m.roundRecipients(), target))) && len(m.Messages)+len(m.Pending) < 116 {
+					m.AskedBy = role
+					m.QuestionTo = target
+					m.Followups++
+					text = body
+					if target != "host" {
+						m.Pending = append([]string{target}, slices.DeleteFunc(m.Pending, func(v string) bool { return v == target })...)
+					}
+				}
+			}
+		}
+	}
+	m.Messages = append(m.Messages, meetingMessage{role, assistantLimitText(text, 14000), at})
+	if m.Fingerprint != "" {
+		if m.TurnSources == nil {
+			m.TurnSources = make(map[int]string)
+		}
+		m.TurnSources[len(m.Messages)] = m.Fingerprint
+	}
+	if len(m.Pending) == 0 {
+		m.Voting = false
+	}
+}
+func (m *meetingRoom) prepareRound(in meetingInput) bool {
+	targets := slices.Clone(m.Roles)
+	if in.Target != "" {
+		targets = []string{in.Target}
+	} else if len(in.Roles) > 0 {
+		targets = slices.Clone(in.Roles)
+	}
+	for i, k := range targets {
+		if !slices.Contains(m.Roles, k) || slices.Contains(targets[:i], k) {
+			return false
+		}
+	}
+	m.Recipients = slices.Clone(targets)
+	m.Pending = targets
+	m.Followups = 0
+	m.Blind = 0
+	m.WorkerNote = ""
+	m.Voting = in.Action == "vote"
+	if m.Voting {
+		m.BallotTurn = len(m.Messages) + 1
+	}
+	if in.Action == "challenge" && len(targets) > 1 {
+		m.Blind = len(targets)
+		m.Pending = append(targets, slices.Clone(targets)...)
+	}
+	return true
+}
+func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom) error {
+	rows, e := h.meetingList(prefix)
+	if e != nil {
+		return e
+	}
+	for _, r := range rows {
+		if r.Archived || r.TeamID != m.TeamID || r.Scope != "daily" {
+			continue
+		}
+		if _, ok := a.meetingEvidence(u, &r, false); !ok {
+			continue
+		}
+		for _, v := range r.Tasks {
+			if !v.Done {
+				m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
+			}
+			if len(m.PreviousTasks) == 6 {
+				break
+			}
+		}
+		break
+	}
+	return nil
+}

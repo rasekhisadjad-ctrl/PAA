@@ -1,0 +1,122 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const js=file=>fs.readFileSync(path.resolve(__dirname,'../web',file),'utf8');
+
+test('meeting AI is isolated and does not change analysis or assistant defaults',()=>{
+ const src=js('meetings.js');
+ assert.match(src,/\/meetings\/settings/);
+ assert.doesNotMatch(src,/\/default['"`]|localStorage\.setItem|\/studio|\/api\/integrations/);
+ assert.match(src,/\.abort\(\)/);
+ assert.match(js('app.js'),/id="meeting-settings"/);
+ assert.match(js('app.js'),/\/meetings\?analysis=/);
+});
+
+test('missing redirected devices keep text enabled without starting recognizer',async()=>{
+ const controls=[], messages=[];
+ let probes=0;
+ function Recognition(){}
+ Recognition.prototype.processLocally=false;
+ Recognition.available=()=>{probes++;throw Error('must not probe')};
+ const video={hidden:true};
+ const root={querySelector:s=>s==='video'?video:{append:x=>controls.push(x)},querySelectorAll:()=>[]};
+ const context={window:{SpeechRecognition:Recognition},navigator:{mediaDevices:{enumerateDevices:async()=>[]}},
+  document:{createElement:()=>({dataset:{},setAttribute(){}}),addEventListener(){},removeEventListener(){}},
+  paaLocalized:(fa,en)=>en};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const media=context.window.paaMeetingMedia(root,()=>({}),s=>messages.push(s));
+ for(const b of controls) await b.onclick();
+ assert.equal(probes,0);
+ assert.equal(controls.length,3);
+ assert.equal(messages.length,3);
+ assert.equal(video.hidden,true);
+ media.close();
+});
+
+test('meeting role suggestions are local, bounded and follow scope and typed topic',()=>{
+ const context={window:{addEventListener(){}}};
+ vm.runInNewContext(js('meetings.js')+';this.pick=paaMeetings.suggest',context);
+ const pick=(topic,scope='')=>Array.from(context.pick(scope,topic,'chair'));
+ assert.deepEqual(pick('تغییرات سوئگر'),['api','arch','qa']);
+ assert.deepEqual(pick('عملکرد مدل'),['arch','data','qa']);
+ assert.ok(pick('security','team').includes('security'));
+ assert.ok(pick('مارکت','daily').includes('review'));
+ assert.equal(new Set(pick('API model امنیت','swagger')).size,5);
+ assert.deepEqual(pick(''),['chair']);
+});
+
+test('background status retries a dropped read without losing the room or replaying generation',async()=>{
+ const marker='a'.repeat(32),calls=[],notices=[];
+ let saved=marker,timer;
+ const context={window:{addEventListener(){}},document:{getElementById:()=>null},
+  token:()=> 'synthetic',paaLocalized:(fa,en)=>en,toast:v=>notices.push(v),
+  sessionStorage:{getItem:()=>saved,removeItem:()=>{saved=null}},
+  clearTimeout(){},setTimeout:f=>{timer=f},
+  get:async path=>{calls.push(path);if(calls.length===1)throw Error('offline');return {working:false,workerNote:'429'}}};
+ vm.runInNewContext(js('meetings.js')+';this.bind=paaMeetings.bind',context);
+ context.bind('/teams');
+ await timer();
+ assert.equal(saved,marker);
+ await timer();
+ assert.deepEqual(calls,Array(2).fill('/meetings/'+marker+'/status'));
+ assert.equal(saved,null);
+ assert.equal(notices.length,1);
+ assert.match(notices[0],/429/);
+});
+
+test('local speech keeps mixed banking terms editable and discards late events on hide',async()=>{
+ const controls=[],utterances=[],captions={textContent:''},draft={value:'پرسش',focus(){}};
+ let recognizer,hide,aborted=false;
+ class Recognition {
+  static async available(opts){assert.equal(opts.processLocally,true);return 'available'}
+  start(){recognizer=this}
+  abort(){aborted=true}
+ }
+ Recognition.prototype.processLocally=false;
+ const voices=[{lang:'fa-IR',localService:false,voiceURI:'remote'},{lang:'en-US',localService:true,voiceURI:'other'},{lang:'fa-IR',localService:true,voiceURI:'local'}];
+ const synth={getVoices:()=>voices,speak:u=>utterances.push(u),cancel:()=>{utterances.length=0}};
+ const video={},bar={append:b=>controls.push(b)},tile={classList:{add(){},remove(){}}};
+ const root={isConnected:true,querySelector:s=>({
+  video,'[data-m=media]':bar,'[data-m="captions"]':captions,'[data-m="cc"]':{checked:true},
+  '.mt-host':tile,'[data-role="qa"]':tile
+ })[s],querySelectorAll:()=>[tile]};
+ const document={hidden:false,createElement:()=>({dataset:{},setAttribute(){}}),addEventListener:(k,f)=>{hide=f},removeEventListener(){}};
+ const context={window:{SpeechRecognition:Recognition,speechSynthesis:synth},SpeechSynthesisUtterance:class {},document,
+  navigator:{mediaDevices:{enumerateDevices:async()=>[{kind:'audioinput'}]}},paaLocalized:fa=>fa,setTimeout,clearTimeout};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const media=context.window.paaMeetingMedia(root,()=>draft,()=>{});
+ assert.equal(recognizer,undefined);
+ await controls[1].onclick();
+ media.speak({role:'qa',text:'پرسش'},['qa']);
+ assert.equal(utterances[0].voice.voiceURI,'local');
+ await controls[2].onclick();
+ assert.equal(utterances.length,0);
+ assert.equal(recognizer.lang,'fa-IR');
+ assert.equal(recognizer.processLocally,true);
+ const result=(text,final)=>({0:{transcript:text},isFinal:final});
+ recognizer.onresult({resultIndex:0,results:[result('مانده',false)]});
+ assert.equal(captions.textContent,'مانده');
+ assert.equal(draft.value,'پرسش');
+ const batch={resultIndex:0,results:[result('مانده حساب',true),result('getBalance ۱۲۳',true)]};
+ recognizer.onresult(batch);recognizer.onresult(batch);
+ assert.equal(draft.value,'پرسش مانده حساب getBalance ۱۲۳');
+ document.hidden=true;hide();
+ assert.ok(aborted);
+ document.hidden=false;
+ recognizer.onresult({resultIndex:0,results:[result('late',true)]});
+ assert.equal(draft.value,'پرسش مانده حساب getBalance ۱۲۳');
+ assert.equal(captions.textContent,'');
+ media.close();
+});
+
+test('meeting call ceilings account for follow-ups, independent passes and votes',()=>{
+ const context={window:{addEventListener(){}}};
+ vm.runInNewContext(js('meetings.js')+';this.limit=paaMeetings.callLimit',context);
+ assert.equal(context.limit(0),0);
+ assert.equal(context.limit(1),3);
+ assert.equal(context.limit(4,'vote'),4);
+ assert.equal(context.limit(4,'challenge'),10);
+ assert.equal(context.limit(1,'challenge'),3);
+});
