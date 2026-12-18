@@ -3,3 +3,9 @@
 GET/PUT /api/meetings/settings accepts connectionId, model and optional jobTitle. GET/POST /api/meetings lists or creates. GET/POST /api/meetings/{room} reads a record or advances the supplied revision. Host messages, role responses, decisions and minutes are distinct. No external development actions.
 
 Create optionally takes scope (team, swagger, models, daily), teamId and budget (4000–100000, default 24000). Scoped inputs exclude analysisId. The daily date is fixed at creation. Actions invite(target) and budget(budget) require the current revision. Membership never changes an in-flight round. Usage and estimatedTokens are separate. A budget pause (409) keeps the next speaker pending.
+
+Room operations carry revision and locale. ask accepts ordered roles or a single target, vote records advisory opinions. answer releases a host question. task and complete track actions. propose stages a preview, reject discards it and approve requires the exact draft nonce. GET /api/meetings/{room}/export?format=md|docx|pdf&style=dotin|system returns approved content only. background starts pending turns, stop interrupts only the current owner.
+
+Each advisory ballot retains its 1-based host question turn across rounds. Invalid or missing control lines never count as a vote. Reading a transcript for download rechecks room access and revision. Analysis review creation requires an exact pending proposal and produces a single OPEN review, never a resolved decision.
+
+GET /api/meetings/{room}/evidence?turn=N returns the role-filtered excerpt for that 1-based model turn only after revalidating its source fingerprint and workspace. A stale, absent or unbound turn fails closed. Citation markers [collection:index] use zero-based indexes into the excerpt and do not authorize any additional lookup.

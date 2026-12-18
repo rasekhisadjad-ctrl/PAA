@@ -77,6 +77,68 @@
         "TestMeetingBudget",
         "TestMeetingCompact"
       ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T007",
+      "code": [
+        "source/meeting_dialogue.go",
+        "source/meetings.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_tools.js"
+      ],
+      "tests": [
+        "TestMeetingTurnEvidence",
+        "TestMeetingBallotHistory",
+        "TestMeetingRoundTrip",
+        "TestMeetingDialogue",
+        "TestMeetingTasks"
+      ]
+    },
+    {
+      "requirement": "FR-008",
+      "task": "T008",
+      "code": [
+        "source/meeting_documents.go",
+        "source/assistant_tools.go",
+        "source/meetings.go",
+        "source/web/meeting_tools.js"
+      ],
+      "tests": [
+        "TestMeetingDocuments",
+        "TestMeetingApprovedAnalysisWrites",
+        "TestMeetingApproval"
+      ]
+    },
+    {
+      "requirement": "FR-009",
+      "task": "T009",
+      "code": [
+        "source/meeting_worker.go",
+        "source/meetings.go",
+        "source/server.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestMeetingBackground"
+      ]
+    },
+    {
+      "requirement": "FR-010",
+      "task": "T010",
+      "code": [
+        "source/web/meeting_media.js",
+        "source/web/meeting_stage.css",
+        "source/web/meetings.js",
+        "source/web/meeting_tools.js",
+        "source/web/index.html",
+        "source/web/app.js",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestMeetingStage"
+      ]
     }
   ]
 }

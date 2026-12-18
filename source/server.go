@@ -31,6 +31,7 @@ type App struct {
 	resetMailSend       func(context.Context, mailSettings, string, string) error
 
 	meetingBusy           sync.Map
+	meetingWorkers        sync.Map
 	assistantMu           sync.Mutex
 	assistantStartMu      sync.Mutex
 	assistantApplyMu      sync.Mutex

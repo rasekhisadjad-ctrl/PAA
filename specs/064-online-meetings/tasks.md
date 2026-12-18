@@ -6,3 +6,9 @@
 - [x] T004 FR-004 Launch from every authenticated workspace page without losing edits. Suggest relevant roles locally, allow manual overrides and in-room invitations.
 - [x] T005 FR-005 Scope evidence to one permitted team for status, Swagger changes, model performance or stand-up. Separate yesterday in Tehran from open issues, resolutions and proposed actions.
 - [x] T006 FR-006 Bound history and output, track measured versus estimated spend and pause before a call exceeds the planned meeting budget.
+- [ ] T007 FR-007 Route evidence-based questions to present participants or the host, preserve host choices, capture advisory votes and assigned actions, support personalized roles and five review levels.
+- [ ] T008 FR-008 Require a versioned preview and explicit host approval for a new or revised document, an attached analysis rule or an open Review item. Support Markdown, DOCX and PDF.
+- [ ] T009 FR-009 Offer opt-in, time-bounded background turns with manual cancellation and workspace revalidation. Never restart paid requests on startup.
+- [ ] T010 FR-010 Provide an animated room mark, localized focus and typing/speaking states, local media controls, captions, motion tiers and responsive layouts in both themes.
+
+T007–T010 have an implemented preview. See convergence-report.md for verified cases and remaining acceptance checks.

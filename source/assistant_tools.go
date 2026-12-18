@@ -437,6 +437,9 @@ func (a *App) assistantApply(u *User, c *assistantConversation, id, token string
 	if issue := a.assistantProposalRunIssue(u, run, p); issue != nil {
 		return nil, issue
 	}
+	if strings.HasPrefix(p.ID, "meeting-") && (!a.meetingEditorLocked(u, token) || run.SupersededByRunID != 0) {
+		return nil, proposalIssue(403, "PROPOSAL_ACCESS", "مجوز تغییر کرد")
+	}
 	if sddRevisionKey(*run, a.sddOpenReviewsLocked(p.RunID)) != sddContext {
 		return nil, staleAssistantProposal(run, p)
 	}

@@ -78,6 +78,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		}
 	}
 	for i := len(m.Messages) - 1; i >= 0; i-- {
+		if (m.Blind > 0 || m.Voting) && i > lastHost {
+			continue
+		}
 		add(i, 640)
 	}
 	turns := []any{}
@@ -87,6 +90,19 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		}
 	}
 	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
+	if profile, ok := m.Profiles[role]; ok {
+		context["participantStyleData"] = profile
+	}
+	if m.QuestionTo == role {
+		context["answerParticipant"] = m.AskedBy
+	}
+	if len(m.PreviousTasks) > 0 {
+		context["lastStandupOpenTasks"] = m.PreviousTasks
+	}
+	if role == "minutes" {
+		context["actions"] = m.Tasks
+		context["advisoryVotes"] = m.Votes
+	}
 	if evidence != "" {
 		if m.Scope == "daily" && role != "minutes" {
 			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.

@@ -15,3 +15,5 @@ Add a global shortcut and a separate tab. Resolve role suggestions locally. Buil
 ۴. مصرف و کیفیت پاسخ را با ورودی یکسان و مدل واقعی اندازه‌گیری کنید. حفظ تصمیم‌های میزبان، پوشش شواهد، عدم ساختن فعالیت و توکن هر پاسخ قابل استفاده معیارهای مقایسه هستند. عدد برآوردی تضمین صورتحساب نیست. ادامه در پس‌زمینه، صدای فارسی و تجهیزات محیط مجازی باید جداگانه بررسی شوند.
 
 ۵. پس از تأیید کنترل‌های ویندوز، لینوکس، مرورگر، پشتیبان‌گیری و دسترسی‌ها، تغییرات آمادهٔ ادغام و انتشار می‌شوند. حضور تصویری پیشرفته پس از آزمون کارایی روی محیط هدف تکمیل می‌شود.
+
+Implement typed control metadata and bounded routing first, then optimistic writes and exports, then a cancellable worker, then the localized stage. Test malformed output, member isolation, duplicate approval, device failure and both themes.
