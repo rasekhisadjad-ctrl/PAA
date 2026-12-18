@@ -68,16 +68,27 @@ window.paaMeetingMedia = function media(root,input,status){
    const r=new R();r.processLocally=true;
    if(!r.processLocally)throw Error();
    r.lang=lang;r.continuous=false;r.interimResults=true;
+   const committed=new Set();
    r.onresult=e=>{
-    if(turn!==epoch||document.hidden||!root.isConnected)return;
-    const text=e.results[e.resultIndex][0].transcript;
-    if(!e.results[e.resultIndex].isFinal){if(q('cc')?.checked)q('captions').textContent=text;return}
-    q('captions').textContent='';
-    input().value=(input().value+' '+text).trim().slice(0,4000);
-    input().oninput?.();
-    input().focus();
+    if(rec!==r||turn!==epoch||document.hidden||!root.isConnected)return;
+    const final=[],interim=[];
+    for(let i=0;i<e.results.length;i++){
+     const segment=e.results[i],text=segment[0]?.transcript?.trim();
+     if(!text)continue;
+     if(!segment.isFinal){interim.push(text);continue}
+     if(committed.has(i))continue;
+     committed.add(i);final.push(text);
+    }
+    q('captions').textContent=q('cc')?.checked?interim.join(' '):'';
+    if(!final.length)return;
+    const draft=input();
+    const combined=[draft.value,...final].join(' ').trim();
+    if(combined.length>4000)status(L('متن از حد مجاز گذشت. پایان دیکته را بررسی کنید.','Text limit reached. Check the end of the dictation.'));
+    draft.value=combined.slice(0,4000);
+    draft.oninput?.();
+    draft.focus();
    };
-   r.onerror=()=>status(L('دیکته متوقف شد. می‌توانید تایپ کنید.','Dictation stopped. You can type instead.'));
+   r.onerror=()=>{if(rec===r&&turn===epoch)status(L('دیکته متوقف شد. می‌توانید تایپ کنید.','Dictation stopped. You can type instead.'))};
    r.onend=()=>{if(rec!==r)return;rec=null;root.querySelector('.mt-host')?.classList.remove('mt-voice');q('captions').textContent='';mic.setAttribute('aria-pressed','false')};
    silence();r.start();rec=r;root.querySelector('.mt-host')?.classList.add('mt-voice');mic.setAttribute('aria-pressed','true');
   }catch{status(L('دیکته محلی در این مرورگر یا زبان در دسترس نیست.','Local dictation unavailable for this browser or language.'))}

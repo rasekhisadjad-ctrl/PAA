@@ -65,3 +65,48 @@ test('background status retries a dropped read without losing the room or replay
  assert.equal(notices.length,1);
  assert.match(notices[0],/429/);
 });
+
+test('local speech keeps mixed banking terms editable and discards late events on hide',async()=>{
+ const controls=[],utterances=[],captions={textContent:''},draft={value:'پرسش',focus(){}};
+ let recognizer,hide,aborted=false;
+ class Recognition {
+  static async available(opts){assert.equal(opts.processLocally,true);return 'available'}
+  start(){recognizer=this}
+  abort(){aborted=true}
+ }
+ Recognition.prototype.processLocally=false;
+ const voices=[{lang:'fa-IR',localService:false,voiceURI:'remote'},{lang:'en-US',localService:true,voiceURI:'other'},{lang:'fa-IR',localService:true,voiceURI:'local'}];
+ const synth={getVoices:()=>voices,speak:u=>utterances.push(u),cancel:()=>{utterances.length=0}};
+ const video={},bar={append:b=>controls.push(b)},tile={classList:{add(){},remove(){}}};
+ const root={isConnected:true,querySelector:s=>({
+  video,'[data-m=media]':bar,'[data-m="captions"]':captions,'[data-m="cc"]':{checked:true},
+  '.mt-host':tile,'[data-role="qa"]':tile
+ })[s],querySelectorAll:()=>[tile]};
+ const document={hidden:false,createElement:()=>({dataset:{},setAttribute(){}}),addEventListener:(k,f)=>{hide=f},removeEventListener(){}};
+ const context={window:{SpeechRecognition:Recognition,speechSynthesis:synth},SpeechSynthesisUtterance:class {},document,
+  navigator:{mediaDevices:{enumerateDevices:async()=>[{kind:'audioinput'}]}},paaLocalized:fa=>fa,setTimeout,clearTimeout};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const media=context.window.paaMeetingMedia(root,()=>draft,()=>{});
+ assert.equal(recognizer,undefined);
+ await controls[1].onclick();
+ media.speak({role:'qa',text:'پرسش'},['qa']);
+ assert.equal(utterances[0].voice.voiceURI,'local');
+ await controls[2].onclick();
+ assert.equal(utterances.length,0);
+ assert.equal(recognizer.lang,'fa-IR');
+ assert.equal(recognizer.processLocally,true);
+ const result=(text,final)=>({0:{transcript:text},isFinal:final});
+ recognizer.onresult({resultIndex:0,results:[result('مانده',false)]});
+ assert.equal(captions.textContent,'مانده');
+ assert.equal(draft.value,'پرسش');
+ const batch={resultIndex:0,results:[result('مانده حساب',true),result('getBalance ۱۲۳',true)]};
+ recognizer.onresult(batch);recognizer.onresult(batch);
+ assert.equal(draft.value,'پرسش مانده حساب getBalance ۱۲۳');
+ document.hidden=true;hide();
+ assert.ok(aborted);
+ document.hidden=false;
+ recognizer.onresult({resultIndex:0,results:[result('late',true)]});
+ assert.equal(draft.value,'پرسش مانده حساب getBalance ۱۲۳');
+ assert.equal(captions.textContent,'');
+ media.close();
+});
