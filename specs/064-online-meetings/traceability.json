@@ -37,6 +37,46 @@
       "tests": [
         "TestMeetingSurface"
       ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/web/meetings.js",
+        "source/web/app.js",
+        "source/web/index.html",
+        "source/web/meetings.css",
+        "source/meetings.go",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestMeetingInvite"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T005",
+      "code": [
+        "source/meeting_brief.go",
+        "source/meetings.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestMeetingBrief"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T006",
+      "code": [
+        "source/meeting_cost.go",
+        "source/meetings.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestMeetingBudget",
+        "TestMeetingCompact"
+      ]
     }
   ]
 }

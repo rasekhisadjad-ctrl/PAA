@@ -1,0 +1,122 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"slices"
+	"unicode/utf8"
+)
+
+var errMeetingBudget = errors.New("meeting budget")
+
+const defaultMeetingBudget = 24000
+
+func (m *meetingRoom) spent() int { return m.Usage.TotalTokens + m.EstimatedTokens }
+func (m *meetingRoom) setBudget(n int) bool {
+	if n < 4000 || n > 100000 || n < m.spent() {
+		return false
+	}
+	m.Budget = n
+	return true
+}
+
+// Approximation for providers that omit usage. Never present it as a billed count.
+func meetingEstimate(text string) int {
+	n := utf8.RuneCountInString(text)
+	return (n+3)/4 + (len(text)-n+1)/2
+}
+
+func (m *meetingRoom) metered(usage AIUsage, reported bool, estimate int) {
+	if reported && usage.TotalTokens > 0 {
+		m.Usage.MeasuredRequests++
+		m.Usage.InputTokens += usage.InputTokens
+		m.Usage.OutputTokens += usage.OutputTokens
+		m.Usage.TotalTokens += usage.TotalTokens
+	} else {
+		m.Usage.UnreportedRequests++
+		m.EstimatedTokens += estimate
+	}
+}
+
+func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
+	// Keep the latest host question and decisions before spending space on earlier discussion.
+	size, limit := 5200, 740
+	if m.Scope == "daily" {
+		limit = 520
+	}
+	if role == "minutes" {
+		size, limit = 14000, 1500
+	}
+	selected := map[int]string{}
+	lastHost := -1
+	for i := len(m.Messages) - 1; i >= 0; i-- {
+		if m.Messages[i].Role == "host" {
+			lastHost = i
+			break
+		}
+	}
+	add := func(i, n int) {
+		if i < 0 || size <= 60 {
+			return
+		}
+		if _, ok := selected[i]; ok {
+			return
+		}
+		t := assistantLimitText(m.Messages[i].Text, min(n, size-50))
+		selected[i] = t
+		size -= len(t)
+	}
+	if lastHost >= 0 {
+		// Host inputs are capped in characters, while history limits are bytes.
+		// Reserve the complete question even for multibyte text.
+		selected[lastHost] = m.Messages[lastHost].Text
+		size = max(1200, size-len(selected[lastHost]))
+	}
+	for i := len(m.Messages) - 1; i >= 0; i-- {
+		if m.Messages[i].Role == "decision" {
+			add(i, 680)
+		}
+	}
+	for i := len(m.Messages) - 1; i >= 0; i-- {
+		add(i, 640)
+	}
+	turns := []any{}
+	for i, msg := range m.Messages {
+		if t, ok := selected[i]; ok {
+			turns = append(turns, []string{msg.Role, t})
+		}
+	}
+	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
+	if evidence != "" {
+		if m.Scope == "daily" && role != "minutes" {
+			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.
+			var parts map[string]json.RawMessage
+			if json.Unmarshal([]byte(evidence), &parts) == nil {
+				switch role {
+				case "api", "arch", "dev", "security":
+					delete(parts, "sampleRuns")
+				case "ba", "scenario", "ux", "docs":
+					delete(parts, "swaggerSample")
+				case "chair":
+					delete(parts, "swaggerSample")
+					delete(parts, "openReviewSample")
+				}
+				context["evidence"] = parts
+			}
+		} else if json.Valid([]byte(evidence)) {
+			context["evidence"] = json.RawMessage(evidence)
+		} else {
+			context["excerpt"] = evidence
+		}
+	}
+	raw, _ := json.Marshal(context)
+	return string(raw), limit
+}
+
+func (m *meetingRoom) invite(role string) bool {
+	if role == "minutes" || meetingRoles[role] == "" || slices.Contains(m.Roles, role) || len(m.Roles) >= 12 {
+		return false
+	}
+	m.Roles = append(m.Roles, role)
+	return true
+}

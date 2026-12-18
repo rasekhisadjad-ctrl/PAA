@@ -34,3 +34,15 @@ test('missing redirected devices keep text enabled without starting recognizer',
  assert.equal(video.hidden,true);
  media.close();
 });
+
+test('meeting role suggestions are local, bounded and follow scope and typed topic',()=>{
+ const context={window:{addEventListener(){}}};
+ vm.runInNewContext(js('meetings.js')+';this.pick=paaMeetings.suggest',context);
+ const pick=(topic,scope='')=>Array.from(context.pick(scope,topic,'chair'));
+ assert.deepEqual(pick('تغییرات سوئگر'),['api','arch','qa']);
+ assert.deepEqual(pick('عملکرد مدل'),['arch','data','qa']);
+ assert.ok(pick('security','team').includes('security'));
+ assert.ok(pick('مارکت','daily').includes('review'));
+ assert.equal(new Set(pick('API model امنیت','swagger')).size,5);
+ assert.deepEqual(pick(''),['chair']);
+});

@@ -60,3 +60,8 @@
 .mt-live .mt-compose{padding:12px}
 .mt-compose textarea{min-height:64px}
 .mt-compose button,.mt-bar button {scroll-margin-top:110px}
+
+.mt-usage{border:1px solid var(--mt-border);background:var(--mt-bg);border-radius:12px;padding:8px 14px;justify-content:space-between;font-size:13px}
+.mt-invite select{flex:1;min-width:min(100%,165px)}
+.mt-field[hidden],.mt-invite[hidden]{display:none!important}
+#mt-launch{flex:none}
