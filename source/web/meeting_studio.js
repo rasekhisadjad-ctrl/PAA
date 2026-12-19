@@ -53,6 +53,7 @@ const meetingStudio=(()=>{
   const showNote=msg=>{liveNote.textContent=msg};
   const inviteNote=document.createElement('div');inviteNote.className='mt-bar';thread.insertBefore(inviteNote,el('entry'));
   const briefBox=document.createElement('details');briefBox.className='mt-brief';briefBox.hidden=true;floor.append(briefBox);
+  const log=document.createElement('details');log.className='mt-invite-log';settings.append(log);
   const receiptBox=document.createElement('div');work.prepend(receiptBox);
   const receipts=()=>arr(read().receipts);
   let currentPanel='',joining=false,joiningTimer,activeTurn=0;
@@ -100,10 +101,21 @@ const meetingStudio=(()=>{
   function sync(busy){
    const m=read();
    inviteNote.hidden=!!(!m.suggestion||busy||m.working||m.pending?.length||m.questionTo||m.ended||m.archived);
-   if(!inviteNote.hidden)inviteNote.innerHTML=esc(name(m.suggestedBy))+' · '+btn('acceptInvite',esc(L('دعوت از ','Invite ')+name(m.suggestion)))+btn('declineInvite',L('رد','Dismiss'));
+   if(!inviteNote.hidden){
+    const reason=m.messages?.[m.proposalTurn-1]?.text||m.title;
+    const label=name(m.suggestedBy)+' · '+name(m.suggestion)+' ('+job(m.suggestion)+')';
+    inviteNote.innerHTML='<div class="mt-invite-context"><b>'+esc(label)+'</b><p dir="auto">'+esc(reason.slice(0,320))+'</p></div>'+
+     btn('acceptInvite',L('دعوت و دریافت یک پاسخ','Invite and request one reply'))+btn('declineInvite',L('رد','Dismiss'));
+   }
+   const history=arr(m.invitations);
+   log.hidden=!history.length;
+   if(history.length)log.innerHTML='<summary>'+L('تاریخچهٔ دعوت‌ها','Invitation history')+'</summary>'+history.slice().reverse().map(v=>{
+    const outcome=v.outcome==='dismissed'?L('رد شد','Dismissed'):v.outcome==='requested'?L('دعوت و درخواست پاسخ','Invited for a reply'):L('وارد شد','Joined');
+    return '<article><b>'+esc([name(v.requester),name(v.target),job(v.target),outcome].join(' · '))+'</b><p dir="auto">'+esc(v.reason)+'</p><small>'+esc((v.turn?L('نوبت ','Turn ')+v.turn+' · ':'')+new Date(v.at).toLocaleString(L('fa-IR','en')))+'</small></article>';
+   }).join('');
    const arrivals=Object.entries(m.arrivals||{});
    briefBox.hidden=!arrivals.length;
-   if(arrivals.length)briefBox.innerHTML='<summary>'+L('خلاصهٔ ورود اعضا','Arrival briefs')+'</summary>'+arrivals.map(([k,b])=>'<b>'+esc(name(k))+'</b>'+[b.topic,...arr(b.decisions),...arr(b.open),...arr(b.recent)].map(v=>'<p dir="auto">'+esc(v)+'</p>').join('')).join('');
+   if(arrivals.length)briefBox.innerHTML='<summary>'+L('خلاصهٔ ورود اعضا','Arrival briefs')+'</summary>'+arrivals.map(([k,b])=>'<b>'+esc(name(k))+'</b>'+[b.topic,...(b.request?[b.request]:[]),...arr(b.decisions),...arr(b.open),...arr(b.recent)].map(v=>'<p dir="auto">'+esc(v)+'</p>').join('')).join('');
    button('endRoom').hidden=m.ended||m.archived;
    button('endRoom').disabled=!!(busy||m.working);
    const end=button('finish');if(end)end.hidden=true;
@@ -142,7 +154,12 @@ const meetingStudio=(()=>{
    if(key==='acceptInvite'){
     const m=read(),target=m.suggestion;
     const text=L('به پیشنهاد '+name(m.suggestedBy)+'، '+name(target)+' رو برای بررسی موضوع از دید '+job(target)+' دعوت کردم.',name(m.suggestedBy)+' suggested inviting '+name(target)+' for '+job(target)+'.');
-    void perform('invite',{target,text}).then(ok=>{if(ok)el('who').value=target});return true
+    const reason=m.messages?.[m.proposalTurn-1]?.text||m.title;
+    const detail=target==='api'&&/گروهی|دسته‌ای|batch|bulk/i.test(reason)?
+     L('آیا قرارداد برای هر ردیف نتیجهٔ جداگانه دارد؟','Does the contract report a separate result for each row?'):reason.slice(0,260);
+    void perform('invite',{target,text:text+' '+detail,answerNow:true}).then(ok=>{
+     if(ok&&live()&&read().invitedSpeaker===target&&read().pending?.[0]===target)void act('resume');
+    });return true
    }
    if(key==='focusSpeaker'){
     const focused=root.classList.toggle('mt-focus-speaker');

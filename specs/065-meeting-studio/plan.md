@@ -5,3 +5,5 @@ Bind a stable roster and explicit host context to each turn. Reuse scoped room s
 Use a bounded local contract snapshot for the selected Swagger scope. Schedule the API role once per group round before peer review. Keep transcript text escaped and isolate mixed-direction fragments.
 
 Reuse workspace guards for every source read. Avoid raw document and telemetry disclosure. Give new advisors recent host intent and approved decisions. Stop microphone and playback on workspace exit or visibility loss.
+
+Store the admission boundary independently of the ephemeral arrival brief. Use the existing next-turn endpoint for approved responses. Exercise duplicate, stale, private, dismiss, busy and history boundaries.

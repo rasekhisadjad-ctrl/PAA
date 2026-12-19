@@ -249,3 +249,52 @@ func TestStudioOperationSelection(t *testing.T) {
 		t.Fatal(raw)
 	}
 }
+
+func TestStudioInviteHandoff(t *testing.T) {
+	m := meetingRoom{Roles: []string{"chair", "qa"}, Title: "Bulk updates", Messages: []meetingMessage{{"host", strings.Repeat("x", 280) + "never-include-tail", "t"}}}
+	m.acceptTurn("qa", "Do failed rows have a result?\n[[invite:api]]", "t")
+	if m.Suggestion != "api" || m.ProposalTurn != 2 || len(m.Pending) != 0 {
+		t.Fatal("unapproved invitation")
+	}
+	in := meetingInput{Target: "api", Text: "Check each row", AnswerNow: true}
+	m.Private = true
+	if m.admit(in, "t") {
+		t.Fatal("private")
+	}
+	m.Private = false
+	m.Pending = []string{"chair"}
+	if m.admit(in, "t") {
+		t.Fatal("busy")
+	}
+	m.Pending = nil
+	if m.admit(meetingInput{Target: "arch", AnswerNow: true}, "t") {
+		t.Fatal("wrong role")
+	}
+	if !m.admit(in, "t") || m.admit(in, "t") || strings.Join(m.Pending, ",") != "api" {
+		t.Fatal("duplicate or lost answer")
+	}
+	if len(m.Invitations) != 1 || m.Invitations[0].Requester != "qa" || m.Invitations[0].Turn != 2 {
+		t.Fatal("history")
+	}
+	raw, _ := m.meetingPrompt("api", "")
+	if strings.Contains(raw, "never-include-tail") || !strings.Contains(raw, "failed rows") {
+		t.Fatal("brief")
+	}
+	m.Pending = nil
+	m.acceptTurn("api", "Need an example\n[[invite:dev]]", "t")
+	if m.Suggestion != "" {
+		t.Fatal("invitation cascade")
+	}
+	raw, _ = m.meetingPrompt("api", "")
+	if strings.Contains(raw, "never-include-tail") || strings.Contains(raw, "arrivalBrief") {
+		t.Fatal("history exposed after first answer")
+	}
+	m.acceptTurn("qa", "Check storage\n[[invite:data]]", "t")
+	m.dismissProposal("t")
+	if m.Suggestion != "" || m.Invitations[1].Outcome != "dismissed" || m.admit(meetingInput{Target: "data", AnswerNow: true}, "t") {
+		t.Fatal("dismiss")
+	}
+	if !m.admit(meetingInput{Target: "data"}, "t") || len(m.Pending) != 0 {
+		t.Fatal("plain invitation")
+	}
+}

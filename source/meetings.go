@@ -45,6 +45,10 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	JoinedAt          map[string]int          `json:"joinedAt,omitempty"`
+	ProposalTurn      int                     `json:"proposalTurn,omitempty"`
+	Invitations       []meetingInvitation     `json:"invitations,omitempty"`
+	InvitedSpeaker    string                  `json:"invitedSpeaker,omitempty"`
 	Pinned            *meetingContract        `json:"pinned,omitempty"`
 	Picks             []string                `json:"picks,omitempty"`
 	Arrivals          map[string]arrivalBrief `json:"arrivals,omitempty"`
@@ -86,6 +90,7 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
+	AnswerNow bool                      `json:"answerNow,omitempty"`
 	Picks     []string                  `json:"picks,omitempty"`
 	ReviewRef string                    `json:"reviewRef"`
 	Level     int                       `json:"level"`
@@ -261,6 +266,8 @@ func (h *assistantHub) meetingList(prefix string) ([]meetingRoom, error) {
 		raw, _ := st.columnValue(0).([]byte)
 		var m meetingRoom
 		if json.Unmarshal(raw, &m) == nil {
+			m.Invitations = nil
+			m.JoinedAt = nil
 			m.Arrivals = nil
 			m.Picks = nil
 			m.Pinned = nil
@@ -541,6 +548,10 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			}
 			m.Roles = slices.Delete(m.Roles, i, i+1)
 			delete(m.Arrivals, in.Target)
+			delete(m.JoinedAt, in.Target)
+			if m.SuggestedBy == in.Target {
+				m.dismissProposal(now())
+			}
 		case "renameAdvisor":
 			if len(m.Pending) > 0 || m.QuestionTo != "" || meetingRoles[in.Target] == "" || in.Target == "minutes" || in.Text == "" || len([]rune(in.Text)) > 45 {
 				jsonError(w, 422, "نام یا نوبت نامعتبر است")
@@ -562,26 +573,15 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			p.Name = in.Text
 			m.Profiles[in.Target] = p
 		case "dismissInvite":
-			m.Suggestion, m.SuggestedBy = "", ""
+			m.dismissProposal(now())
 		case "invite":
-			if m.Private {
-				jsonError(w, 409, "جلسه خصوصی است")
+			if m.Private || len(m.Pending) > 0 || m.QuestionTo != "" {
+				jsonError(w, 409, "دعوت در وضعیت فعلی ممکن نیست")
 				return
 			}
-			if len(m.Pending) > 0 || m.QuestionTo != "" {
-				jsonError(w, 409, "ابتدا دور جاری را تمام کنید")
+			if !m.admit(in, now()) {
+				jsonError(w, 422, "دعوت نامعتبر، تکراری یا منقضی است")
 				return
-			}
-			if !m.invite(in.Target) {
-				jsonError(w, 422, "عضو نامعتبر یا تکراری است")
-				return
-			}
-			m.recordArrival(in.Target)
-			if m.Suggestion == in.Target {
-				m.Suggestion, m.SuggestedBy = "", ""
-			}
-			if in.Text != "" && len(m.Messages) < 118 {
-				m.Messages = append(m.Messages, meetingMessage{"chair", assistantLimitText(in.Text, 700), now()})
 			}
 		case "budget":
 			if !m.setBudget(in.Budget) {
@@ -616,6 +616,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				m.stageDecision(in.Text)
 			}
 		case "skip":
+			m.InvitedSpeaker = ""
 			m.WorkerNote = ""
 			m.AskedBy = ""
 			m.QuestionTo = ""

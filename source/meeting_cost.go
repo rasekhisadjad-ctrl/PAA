@@ -52,8 +52,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		size, limit = 14000, 1500
 	}
 	selected := map[int]string{}
+	first := m.JoinedAt[role]
 	lastHost := -1
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if m.Messages[i].Role == "host" {
 			lastHost = i
 			break
@@ -76,12 +77,12 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		selected[lastHost] = m.Messages[lastHost].Text
 		size = max(1200, size-len(selected[lastHost]))
 	}
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if m.Messages[i].Role == "decision" {
 			add(i, 680)
 		}
 	}
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if (m.Blind > 0 || m.Voting) && i > lastHost {
 			continue
 		}
@@ -109,7 +110,7 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 	if m.QuestionTo == role {
 		context["answerParticipant"] = m.AskedBy
 	}
-	if len(m.PreviousTasks) > 0 {
+	if len(m.PreviousTasks) > 0 && first == 0 {
 		context["lastStandupOpenTasks"] = m.PreviousTasks
 	}
 	if role == "minutes" {

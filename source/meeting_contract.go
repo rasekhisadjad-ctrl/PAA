@@ -59,6 +59,7 @@ func (m *meetingRoom) requestContract() {
 		if m.Suggestion == "" {
 			m.Suggestion = "api"
 			m.SuggestedBy = "chair"
+			m.ProposalTurn = len(m.Messages)
 		}
 		return
 	}

@@ -19,3 +19,5 @@
 - [ ] T011 Complete independent acceptance of role-specific licensed speech packs and renderer assets, natural motion and accurate word timings. Confirm provider, VDI and release gates with real equipment.
 
 - [x] T012 FR-006 Bind operation-level picks to an authorized active Swagger version. Prevent broad fallback on version changes and route selected analysis collections by advisor specialty.
+
+- [x] T013 FR-001 Record the proposing turn, approval or dismissal, and queue one answer only on explicit host acceptance. Restrict pre-admission transcript access to an onboarding brief.

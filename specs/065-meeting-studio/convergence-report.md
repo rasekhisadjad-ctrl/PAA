@@ -23,3 +23,9 @@ FR-005 follow-up, 2026-12-19. Focused Go race suite and 26 Node test files passe
 ## Operation selection follow-up
 
 The final focused race set passed 47 checks. Node passed 27 tests. With fake records and model, four Chromium layouts passed selecting a Swagger operation, opening its version card, authenticated download and group review. Active version drift, foreign team denial and filtering of unselected operations passed in Go. The selector lists up to 5,000 active operations, with at most 20 picks. Full contract download is still a separate authenticated host action. The business and technical roles receive different portions of mixed selections. Other advisors can review the host-selected evidence and the shared transcript.
+
+## T013 · 2026-12-19
+
+A focused Go 1.25.4 race harness exercised the actual invitation, dialogue, prompt and arrival functions with unrelated dependencies stubbed. TestStudioInviteHandoff and TestStudioNames passed. The admission cutoff applies to new invites. Existing rooms without join indexes cannot infer older boundaries. The host can still see the complete room record.
+
+Chromium exercised the studio component in isolation with mocked actions in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Keyboard activation, safe rendering, request or dismissal and history passed. Three selected Node regressions passed. No full Go build, live model, microphone, avatar, Windows or VDI acceptance is inferred from this run.

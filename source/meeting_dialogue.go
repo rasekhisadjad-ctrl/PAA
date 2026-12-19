@@ -123,6 +123,9 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	if m.Blind > 0 {
 		return extra + " Give an independent assessment before discussion."
 	}
+	if m.InvitedSpeaker == role {
+		return extra + " Answer arrivalBrief.request as a single specialist. State one finding or one evidence gap. No invitations or control tags."
+	}
 	if !m.Private && m.Suggestion == "" && len(m.Roles) < 12 {
 		var missing []string
 		for _, k := range []string{"chair", "ba", "api", "arch", "scenario", "data", "qa", "security", "ux", "dev", "review", "docs"} {
@@ -138,6 +141,10 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	return extra
 }
 func (m *meetingRoom) acceptTurn(role, raw, at string) {
+	single := role == m.InvitedSpeaker
+	if single {
+		m.InvitedSpeaker = ""
+	}
 	delete(m.Arrivals, role)
 	text := strings.TrimSpace(raw)
 	if m.QuestionTo == role {
@@ -154,11 +161,14 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			kind, target, ok := strings.Cut(tag, ":")
 			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
 				body := strings.TrimSpace(text[:i])
-				if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
+				if single && (kind == "ask" || kind == "invite") {
+					text = body
+				} else if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
 					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
 					text = body
 				} else if kind == "invite" && !m.Private && !blind && !m.Voting && m.Suggestion == "" && len(m.Roles) < 12 && meetingNames[target][0] != "" && !slices.Contains(m.Roles, target) {
 					m.Suggestion, m.SuggestedBy = target, role
+					m.ProposalTurn = len(m.Messages) + 1
 					text = body
 				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && slices.Contains(m.roundRecipients(), target))) && len(m.Messages)+len(m.Pending) < 116 {
 					m.AskedBy = role
@@ -179,7 +189,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		text = cleanMeetingReply(text)
 	}
 	m.Messages = append(m.Messages, meetingMessage{role, assistantLimitText(text, 14000), at})
-	if role == "chair" && contractWord.MatchString(text) && contractGap.MatchString(text) {
+	if !single && role == "chair" && contractWord.MatchString(text) && contractGap.MatchString(text) {
 		m.requestContract()
 	}
 	if role == "api" && m.ReviewContract && m.Contract != nil && !m.ContractPosted {
@@ -230,7 +240,12 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	m.ContractPosted = false
 	m.Contract = nil
 	if m.GroupRound && contractWord.MatchString(in.Text) {
+		previous := m.Suggestion
 		m.requestContract()
+		if previous == "" && m.Suggestion == "api" {
+			m.ProposalTurn = len(m.Messages) + 1
+			m.SuggestedBy = "host"
+		}
 	}
 	if m.Voting {
 		m.BallotTurn = len(m.Messages) + 1

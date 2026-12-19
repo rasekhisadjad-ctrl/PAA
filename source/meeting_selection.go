@@ -115,6 +115,7 @@ func (s *Store) meetingSelectionLocked(run *AnalysisRun, m *meetingRoom) (string
 }
 
 type arrivalBrief struct {
+	Request   string   `json:"request,omitempty"`
 	Topic     string   `json:"topic"`
 	Recent    []string `json:"recent"`
 	Decisions []string `json:"decisions"`
@@ -123,7 +124,11 @@ type arrivalBrief struct {
 
 func (m *meetingRoom) recordArrival(role string) {
 	b := arrivalBrief{Topic: m.Title}
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	start := 0
+	if prev, ok := m.JoinedAt[role]; ok {
+		start = prev
+	}
+	for i := len(m.Messages) - 1; i >= start; i-- {
 		msg := m.Messages[i]
 		if msg.Role == "decision" {
 			if len(b.Decisions) < 3 {

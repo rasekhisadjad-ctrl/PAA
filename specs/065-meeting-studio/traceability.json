@@ -7,11 +7,17 @@
         "source/meeting_studio.go",
         "source/meeting_dialogue.go",
         "source/meeting_cost.go",
-        "source/meetings.go"
+        "source/meetings.go",
+        "source/meeting_invitation.go",
+        "source/meeting_contract.go",
+        "source/meeting_selection.go",
+        "source/web/meeting_studio.js",
+        "source/web/meeting_stage.css"
       ],
       "tests": [
         "TestStudioNames",
-        "TestStudioReportAndInvitation"
+        "TestStudioReportAndInvitation",
+        "TestStudioInviteHandoff"
       ]
     },
     {
