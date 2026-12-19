@@ -156,7 +156,8 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 			model = v
 		}
 	}
-	if !filepath.IsAbs(bin) || !filepath.IsAbs(model) || !strings.HasSuffix(model, ".onnx") {
+	python, weights := vitsPaths(in.Locale, in.Role)
+	if python == "" && (!filepath.IsAbs(bin) || !filepath.IsAbs(model) || !strings.HasSuffix(model, ".onnx")) {
 		jsonError(w, 503, "صدای محلی نصب نشده است")
 		return
 	}
@@ -176,9 +177,17 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	path := filepath.Join(dir, "speech.wav")
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "--model", model, "--output_file", path)
-	cmd.Stdin = strings.NewReader(strings.Join(strings.Fields(in.Text), " ") + "\n")
-	if cmd.Run() != nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
+	var speechErr error
+	var timing string
+	text := strings.Join(strings.Fields(in.Text), " ")
+	if python != "" {
+		timing, speechErr = renderVits(ctx, python, weights, text, path)
+	} else {
+		cmd := exec.CommandContext(ctx, bin, "--model", model, "--output_file", path)
+		cmd.Stdin = strings.NewReader(text + "\n")
+		speechErr = cmd.Run()
+	}
+	if speechErr != nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
 		jsonError(w, 503, "خطای تولید صدا")
 		return
 	}
@@ -192,6 +201,9 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	if _, e = file.Read(header[:]); e != nil || !bytes.Equal(header[:4], []byte("RIFF")) || string(header[8:]) != "WAVE" {
 		jsonError(w, 503, "صدای نامعتبر")
 		return
+	}
+	if timing != "" {
+		w.Header().Set("X-PAA-Word-Ms", timing)
 	}
 	if in.Animated {
 		if clip := renderMeetingClip(r.Context(), in.Role, dir, path); clip != "" && a.assistantScopeCurrent(bearerToken(r), *u) {

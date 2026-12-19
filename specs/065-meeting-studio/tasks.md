@@ -28,3 +28,5 @@
 
 - [x] T016 FR-001 Support per-specialist host delegation for one invitation and answer at a safe group-round boundary. Preserve host-only decisions, dismissal and revocation.
 - [x] T017 FR-006 Select explicit historical Swagger versions and associated individual verified changes without silently broadening scope or using the active version in their place.
+
+- [x] T018 FR-007 Render Persian speech with a locally supplied VITS model, normalize spoken banking numbers and technical terms and provide word timing from the same inference. Keep customer text off the command line.

@@ -41,3 +41,9 @@ All 14 meeting-room Node tests passed. New checks cover a delayed permission gra
 ## T016–T017
 
 A focused Go 1.25.4 race harness passed four tests for name routing, handoff, delegation and version selection. It exercised the production role and evidence code using fixture storage, stubbed authorization and a stub operation parser. Private rooms, named audiences, duplicate admission, revocation, queued speakers, changed comparison status and cross-team history were checked. Chromium component tests with mocked transport passed keyboard delegation and revocation as well as filtering, resetting stale picks and submitting one historical change in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. The 14 meeting-room Node tests passed. No live model or VDI assertions.
+
+## T018 · 2026-12-19
+
+An isolated Linux Go 1.25.4 race harness exercised the production voice endpoint with an offline Persian VITS model supplied outside the repository. Two synthetic banking utterances produced 16 kHz mono WAV responses. Cold inference including model load took 8.12 seconds and the warm request took 1.82 seconds; cancellation stopped the shared worker. Original-word onset times came from the same model duration pass. The local model was experimental and noncommercial and is not included or approved for distribution.
+
+All 15 meeting-room Node tests passed after adding word-onset validation. Chromium component runs in Persian Neon at 1440 pixels and Persian Dotin at 390 pixels played the generated WAV, advanced captions using server timings, sought within the media and canceled mid-reply. These are Linux and simulated-browser results. They do not establish natural pronunciation, a deployable licensed voice, a real conversation model, physical microphone or speaker quality, animated human facial motion, Windows or VDI acceptance.

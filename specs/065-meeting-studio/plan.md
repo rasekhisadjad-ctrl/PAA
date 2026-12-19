@@ -13,3 +13,5 @@ Test playback independently of the AI endpoint using deterministic utterance cal
 Use the existing media component script for an optional preflight under the lobby gear. Check late permission grants and disconnected tracks, voice unavailability, locale and teardown with browser fixtures. Keep user equipment acceptance separate.
 
 Share delegation enforcement between foreground and background turns on the server. Keep room-local grants separate from model input. Derive historical operation and change picks from authorized stored versions, retaining source identifiers only for local lookup.
+
+Keep a bounded reusable local inference process off the login path. Stop it on cancellation or idle timeout. Verify WAV generation, warm inference, word mapping and cancellation using synthetic input. No model files in version control.

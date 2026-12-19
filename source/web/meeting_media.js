@@ -1,4 +1,18 @@
 function meetingRolePitch(idx){return [1.05,0.96,1.1,0.91,1.02,0.98,0.94,1.07,1.03,0.92,0.95,1.08][idx%12]}
+// Numeric onset times come from the same synthesis pass as the media.
+function meetingWordClock(raw,count){
+ if(!raw||raw.length>4800||!/^\d+(,\d+)*$/.test(raw))return null;
+ const marks=raw.split(',').map(Number);
+ if(marks.length!==count||marks.some((ms,i)=>ms>360000||(i&&ms<marks[i-1])))return null;
+ return seconds=>{
+  let low=0,high=marks.length;
+  while(low<high){
+   const mid=(low+high)>>>1;
+   if(marks[mid]<=seconds*1000)low=mid+1;else high=mid;
+  }
+  return Math.max(0,low-1);
+ };
+}
 window.paaMeetingMedia = function media(root,input,status){
  const L=(fa,en)=>paaLocalized(fa,en);
  const bar=root.querySelector('[data-m=media]');
@@ -95,6 +109,7 @@ window.paaMeetingMedia = function media(root,input,status){
    output=sound;
    sound.volume=Number(q('volume')?.value??1);sound.playbackRate=Number(q('rate')?.value)||1;
    const words=Array.from(msg.text.slice(0,4000).matchAll(/\S+/gu));
+   const clock=meetingWordClock(res.headers?.get?.('X-PAA-Word-Ms'),words.length);
    // Use muxed caption timings when the renderer supplies a caption track.
    function timedCaption(){
     for(const track of Array.from(sound.textTracks||[])){
@@ -117,10 +132,11 @@ window.paaMeetingMedia = function media(root,input,status){
     item.cancel=()=>finish();
     sound.onpause=sound.onended=()=>finish();
     sound.onerror=()=>finish(new Error('media error'));
-    sound.onplaying=()=>{if(active()){tile?.classList.add('mt-voice','mt-articulate');caption(words,0)}};
+    sound.onplaying=()=>{if(active()){tile?.classList.add('mt-voice','mt-articulate');sound.ontimeupdate()}};
     sound.ontimeupdate=()=>{
      if(!active()||!Number.isFinite(sound.duration)||!sound.duration)return;
-     watchdog();if(!timedCaption())caption(words,Math.floor(sound.currentTime/sound.duration*words.length));
+     watchdog();
+     if(!timedCaption())caption(words,clock?clock(sound.currentTime):Math.floor(sound.currentTime/sound.duration*words.length));
     };
     watchdog();sound.play().catch(finish);
    });

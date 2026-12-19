@@ -259,3 +259,14 @@ test('losing a redirected camera releases preview and restores a usable lobby',a
  assert.equal(requests.length,0);
  close();
 });
+
+test('word timing follows per-word offsets and ignores bad tracks',()=>{
+ const context={window:{}};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const clock=context.meetingWordClock('0,220,900,1750',4);
+ assert.equal(clock(0.7),1);
+ assert.equal(clock(1.75),3);
+ assert.equal(clock(0.02),0);
+ for(const raw of ['','0,12,10','1,2,3','0,NaN','0,-2','0,99999999'])assert.equal(context.meetingWordClock(raw,2),null);
+ assert.equal(context.meetingWordClock('0,12,10',3),null);
+});

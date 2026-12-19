@@ -102,6 +102,8 @@
       "task": "T010",
       "code": [
         "source/meeting_audio.go",
+        "source/meeting_vits.go",
+        "source/meeting_voice.py",
         "source/web/meeting_media.js",
         "source/web/meeting_stage.css",
         "source/web/meeting_pcm.js",
@@ -111,7 +113,8 @@
       ],
       "tests": [
         "TestStudioPCM",
-        "TestStudioVideoGuard"
+        "TestStudioVideoGuard",
+        "TestStudioWordTiming"
       ]
     }
   ]

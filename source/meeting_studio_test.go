@@ -73,6 +73,7 @@ func TestStudioReceipt(t *testing.T) {
 func TestStudioVoiceFallback(t *testing.T) {
 	a, tok := meetingFixture(t)
 	t.Setenv("PAA_PIPER_BIN", "")
+	t.Setenv("PAA_VITS_PYTHON", "")
 	c, _ := dsReq(t, a, "POST", "/api/meetings/voice", tok, `{"text":"test","locale":"fa"}`)
 	if c != http.StatusServiceUnavailable {
 		t.Fatal(c)
@@ -382,5 +383,16 @@ func TestStudioVersionPicks(t *testing.T) {
 	s.state.Swagger[0].TeamID = 20
 	if _, ok = a.pickedSwagger(u, &m); ok {
 		t.Fatal("foreign source version")
+	}
+}
+
+func TestStudioWordTiming(t *testing.T) {
+	if wordTiming([]int{0, 180, 375}, "سلام API ۱۲۳") != "0,180,375" {
+		t.Fatal("timing lost")
+	}
+	for _, bad := range [][]int{{0, 3}, {1, -2, 7}, {0, 16, 9}, {0, 1, 9999999}} {
+		if wordTiming(bad, "a b c") != "" {
+			t.Fatal("invalid timing")
+		}
 	}
 }
