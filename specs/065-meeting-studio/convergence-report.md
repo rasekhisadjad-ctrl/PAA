@@ -29,3 +29,7 @@ The final focused race set passed 47 checks. Node passed 27 tests. With fake rec
 A focused Go 1.25.4 race harness exercised the actual invitation, dialogue, prompt and arrival functions with unrelated dependencies stubbed. TestStudioInviteHandoff and TestStudioNames passed. The admission cutoff applies to new invites. Existing rooms without join indexes cannot infer older boundaries. The host can still see the complete room record.
 
 Chromium exercised the studio component in isolation with mocked actions in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Keyboard activation, safe rendering, request or dismissal and history passed. Three selected Node regressions passed. No full Go build, live model, microphone, avatar, Windows or VDI acceptance is inferred from this run.
+
+## T014 · 2026-12-19
+
+All 11 meeting-room Node tests passed, including four new checks for queue ordering, cancellation, Persian word offsets, failed utterances and long replies. An isolated Chromium media component played a synthetic WebM followed by a WAV in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. A second sequence was interrupted during video. No queued audio replayed and the tile, video element and caption cleared. The fetch transport was simulated. This did not test a real provider, a physical VDI device, a human face, a live worker or Persian pronunciation. Native boundaries and embedded timed cues take precedence when available. Caption progress without cues remains an estimate.

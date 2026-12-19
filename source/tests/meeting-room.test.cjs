@@ -135,3 +135,72 @@ test('meeting PCM worklet batches signed mono samples and flushes once on stop',
  assert.deepEqual(Array.from(events[1]),[-32767,0,32767]);
  assert.equal(events[2],null);
 });
+
+function playbackFixture(){
+ const controls=[],utterances=[],captions={textContent:''},cc={checked:true},classes=new Set();
+ const tile={classList:{add(...keys){keys.forEach(k=>classes.add(k))},remove(...keys){keys.forEach(k=>classes.delete(k))}}};
+ const root={isConnected:true,querySelector:s=>({
+  '[data-m=media]':{append:x=>controls.push(x)},'[data-m="captions"]':captions,'[data-m="cc"]':cc,
+  '[data-role="qa"]':tile,'[data-role="api"]':tile,video:{}
+ })[s],querySelectorAll:()=>[tile]};
+ const document={hidden:false,createElement:()=>({dataset:{},setAttribute(){}}),addEventListener(){},removeEventListener(){}};
+ const synth={getVoices:()=>[{lang:'fa-IR',localService:true}],speak:u=>utterances.push(u),cancel(){}};
+ const context={window:{speechSynthesis:synth},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+  document,paaLocalized:fa=>fa,setTimeout,clearTimeout};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const media=context.window.paaMeetingMedia(root,()=>({}),()=>{});
+ media.enable(()=>{});
+ return {media,utterances,captions,classes,cc,controls};
+}
+
+test('speech is serialized across speakers and late events cannot interrupt a newer turn',async()=>{
+ const {media,utterances,captions,classes,cc}=playbackFixture();
+ const say=(role,text)=>media.speak({role,text},['qa','api']);
+ const a=say('qa','بررسی GET /items [services:0]');const b=say('api','گام بعدی');
+ assert.equal(utterances.length,1);
+ const first=utterances[0];
+ assert.equal(first.text,'بررسی GET /items');
+ first.onstart();assert.ok(classes.has('mt-voice'));
+ first.onend();await a;await new Promise(setImmediate);
+ assert.equal(utterances.length,2);
+ const second=utterances[1];second.onstart();first.onend();
+ assert.equal(captions.textContent,'گام بعدی');
+ cc.checked=false;cc.onchange();assert.equal(captions.textContent,'');
+ second.onend();await b;media.close();
+});
+
+test('cancel drains waiting speech without replay and releases the active turn',async()=>{
+ const {media,utterances,captions,classes}=playbackFixture();
+ const one=media.speak({role:'qa',text:'یک'},['qa']);
+ const two=media.speak({role:'qa',text:'دو'},['qa']);
+ media.silence();await Promise.all([one,two]);
+ utterances[0].onstart();
+ assert.equal(utterances.length,1);assert.equal(captions.textContent,'');assert.equal(classes.size,0);
+ media.close();
+});
+
+test('Persian subtitles advance on word offsets and failure releases subsequent speech',async()=>{
+ const {media,utterances,captions}=playbackFixture();
+ const text='یک دو سه چهار پنج شش هفت هشت نه ده یازده دوازده';
+ const a=media.speak({role:'qa',text},['qa']);const b=media.speak({role:'qa',text:'دوباره'},['qa']);
+ utterances[0].onstart();assert.ok(!captions.textContent.includes('دوازده'));
+ utterances[0].onboundary({charIndex:text.indexOf('یازده')});assert.ok(captions.textContent.includes('یازده'));
+ utterances[0].onerror();await a;await new Promise(setImmediate);
+ assert.equal(utterances[1].text,'دوباره');utterances[1].onend();await b;media.close();
+});
+
+test('long Persian replies keep all phrases in sequence before the next speaker',async()=>{
+ const {media,utterances}=playbackFixture();
+ const text='ثبت شد. '.repeat(88).trim();
+ const first=media.speak({role:'api',text},['qa','api']);
+ const last=media.speak({role:'qa',text:'پایان'},['qa','api']);
+ for(let i=0;i<utterances.length;i++){
+  assert.ok(utterances[i].text.length<=230);
+  utterances[i].onend();
+  await new Promise(setImmediate);
+ }
+ await Promise.all([first,last]);
+ assert.equal(utterances.at(-1).text,'پایان');
+ assert.equal(utterances.slice(0,-1).map(u=>u.text).join(' '),text);
+ media.close();
+});

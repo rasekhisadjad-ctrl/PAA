@@ -194,7 +194,7 @@ const meetingStudio=(()=>{
    list.forEach(k=>tile(k)?.classList.add('mt-arriving'));
    const greet=[L('سلام، روزتون بخیر. از کجا شروع کنیم؟','Hello everyone. Where shall we start?'),L('سلام بچه‌ها، خوشحالم اینجام.','Hi everyone, glad to join.'),L('سلام، منم رسیدم.','Hey, I’m here too.'),L('سلام به همگی، وقتتون بخیر.','Hi, good to see you all.')];
    let i=0;
-   function join(){
+   async function join(){
     if(!live()||!joining||document.hidden){stopEntry();return}
     const k=list[i];if(!k){
      joining=false;
@@ -205,8 +205,10 @@ const meetingStudio=(()=>{
     tile(k)?.classList.remove('mt-arriving');
     const line=i===0?L('سلام بچه‌ها، من '+name(k)+' هستم. امروز دربارهٔ '+m.title.slice(0,70)+' حرف می‌زنیم.','Hi, I’m '+name(k)+'. Today we’ll discuss '+m.title.slice(0,70)+'.'):greet[i%greet.length];
     const last=el('latest');last.hidden=false;last.textContent=name(k)+' · '+line;
-    state.media?.speak({role:k,text:line},keys);
-    i++;joiningTimer=setTimeout(join,1150);
+    const started=performance.now();
+    await state.media?.speak({role:k,text:line},keys);
+    if(!joining||!live())return;
+    i++;joiningTimer=setTimeout(join,Math.max(120,1150-(performance.now()-started)));
    }
    joiningTimer=setTimeout(join,550);
   }

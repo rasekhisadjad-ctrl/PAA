@@ -477,7 +477,12 @@ const paaMeetings=(()=>{
      if(meta.working&&meta.revision===m.revision){poll();return}
      const next=await get('/meetings/'+m.id,{background:true});
      if(!live())return;
+     if(next.revision<m.revision)return;
+     const added=arr(next.messages).slice(arr(m.messages).length);
      m=next;renderLog();desk();paint();
+     if(!m.ended&&!m.archived&&!document.hidden){
+      for(const row of added)if(keys.includes(row.role)||row.role==='minutes')state.media?.speak(row,keys);
+     }
      if(!m.working){sessionStorage.removeItem('mt-running');toast(workerMessage(m.workerNote))}
     }catch(e){if(live()&&[401,403,404,409].includes(e.status))return go('/meetings');if(live())poll()}
    },1600);

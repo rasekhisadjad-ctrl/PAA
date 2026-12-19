@@ -21,3 +21,5 @@
 - [x] T012 FR-006 Bind operation-level picks to an authorized active Swagger version. Prevent broad fallback on version changes and route selected analysis collections by advisor specialty.
 
 - [x] T013 FR-001 Record the proposing turn, approval or dismissal, and queue one answer only on explicit host acceptance. Restrict pre-admission transcript access to an onboarding brief.
+
+- [x] T014 FR-007 Serialize greetings, live replies and visible worker updates across speech engines. Discard stale callbacks, advance captions on word boundaries and cancel safely on hide.
