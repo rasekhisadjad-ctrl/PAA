@@ -48,11 +48,38 @@ window.paaMeetingMedia = function media(root,input,status){
   q('voice').onchange=()=>chosen.set(q('voiceRole').value,q('voice').value);
   synth?.addEventListener?.('voiceschanged',refresh);
  }
- const audio=button(L('خواندن پاسخ‌ها','Read replies'),()=>{
-  if(!enabled&&!voices().length)return status(L('صدای محلی مناسب این زبان روی دستگاه موجود نیست.','No local voice for this language.'));
-  enabled=!enabled;audio.setAttribute('aria-pressed',String(enabled));
-  if(!enabled)silence();
+ let output,queue=Promise.resolve(),warn=status,unavailable=false;
+ function label(){
+  audio.setAttribute('aria-pressed',String(enabled));
+  audio.textContent=enabled?L('قطع صدا','Mute'):L('پخش صدا','Play replies');
+ }
+ function enable(notify=status){warn=notify;enabled=true;unavailable=false;label()}
+ const audio=button(L('پخش صدا','Play replies'),()=>{
+  if(enabled){enabled=false;silence();label();return}
+  if(!voices().length&&!root.isConnected)return status(L('صدای محلی موجود نیست.','No local voice.'));
+  enable(warn);warn('');
+  if(!voices().length)warn(L('پخش به صدای فارسی محلی نیاز دارد.','Local voice required for speech.'));
  });
+ async function piper(msg,keys,stamp){
+  if(unavailable||!enabled||stamp!==sequence||document.hidden||!root.isConnected)return;
+  let url,tile;
+  try{
+   const res=await fetch('/api/meetings/voice',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
+   if(!res.ok){if(res.status===503)unavailable=true;throw Error()}
+   const blob=await res.blob();
+   if(stamp!==sequence||!enabled||document.hidden||!root.isConnected)return;
+   url=URL.createObjectURL(blob);
+   const sound=output=new Audio(url);
+   sound.volume=Number(q('volume')?.value??1);sound.playbackRate=Number(q('rate')?.value)||1;
+   tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
+   await new Promise((resolve,reject)=>{
+    sound.onpause=sound.onended=resolve;sound.onerror=reject;
+    sound.onplaying=()=>{tile?.classList.add('mt-voice','mt-articulate');if(q('cc')?.checked)q('captions').textContent=msg.text.slice(0,180)};
+    sound.play().catch(reject);
+   });
+  }catch{if(stamp===sequence){warn(L('صدای محلی فارسی در دسترس نیست. از تنظیمات صدا را بررسی کنید.','Local voice unavailable. Check your voice settings.'));enabled=false;label()}}
+  finally{if(url)URL.revokeObjectURL(url);tile?.classList.remove('mt-voice','mt-articulate');if(stamp===sequence)q('captions').textContent=''}
+ }
  const mic=button(L('دیکته محلی','Local dictation'),async()=>{
   if(rec){rec.stop();return}
   const R=window.SpeechRecognition;
@@ -95,7 +122,7 @@ window.paaMeetingMedia = function media(root,input,status){
   finally{mic.disabled=false}
  });
  function silence(){
-  sequence++;
+  sequence++;output?.pause();output=null;queue=Promise.resolve();
   if(pulse)clearTimeout(pulse);
   if(q('captions'))q('captions').textContent='';
   if(enabled||audio.dataset.queued==='yes')synth?.cancel();
@@ -104,7 +131,7 @@ window.paaMeetingMedia = function media(root,input,status){
  }
  function speak(msg,keys){
   if(!enabled||rec||document.hidden||!root.isConnected)return;
-  const list=voices();if(!list.length)return;
+  const list=voices();if(!list.length){const stamp=sequence;queue=queue.then(()=>piper(msg,keys,stamp));return}
   const idx=Math.max(0,keys.indexOf(msg.role));
   const utter=new SpeechSynthesisUtterance(msg.text);
   utter.voice=list[idx%list.length];utter.lang=utter.voice.lang;
@@ -124,11 +151,12 @@ window.paaMeetingMedia = function media(root,input,status){
   utter.onboundary=e=>beat(e.charIndex||0);
   utter.onpause=()=>tile?.classList.remove('mt-voice','mt-articulate');
   utter.onresume=utter.onstart;
-  utter.onend=utter.onerror=()=>{if(stamp===sequence){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}};
+  utter.onend=()=>{if(stamp===sequence){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}};
+  utter.onerror=()=>{utter.onend();if(stamp===sequence)warn(L('پخش صدا متوقف شد. تنظیمات صدا را بررسی کنید.','Playback interrupted. Check voice settings.'))};
   audio.dataset.queued='yes';synth.speak(utter);
  }
- const close=()=>{epoch++;rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera();silence();enabled=false;audio.setAttribute('aria-pressed','false')};
+ const close=()=>{epoch++;rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera();silence();enabled=false;label()};
  const hide=()=>{if(document.hidden)close()};
  document.addEventListener('visibilitychange',hide);
- return {speak,silence,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
+ return {speak,silence,enable,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
 };

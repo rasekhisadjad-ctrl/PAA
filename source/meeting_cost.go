@@ -13,6 +13,10 @@ const defaultMeetingBudget = 24000
 
 func (m *meetingRoom) spent() int { return m.Usage.TotalTokens + m.EstimatedTokens }
 func (m *meetingRoom) setBudget(n int) bool {
+	if n == -1 {
+		m.Budget = n
+		return true
+	}
 	if n < 4000 || n > 100000 || n < m.spent() {
 		return false
 	}
@@ -90,6 +94,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		}
 	}
 	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
+	context["speakerKey"] = role
+	context["roster"] = m.rosterData()
+	context["addressed"] = m.roundRecipients()
 	if profile, ok := m.Profiles[role]; ok {
 		context["participantStyleData"] = profile
 	}
@@ -104,7 +111,7 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["advisoryVotes"] = m.Votes
 	}
 	if evidence != "" {
-		if m.Scope == "daily" && role != "minutes" {
+		if m.ReportScope=="" && m.Scope == "daily" && role != "minutes" {
 			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.
 			var parts map[string]json.RawMessage
 			if json.Unmarshal([]byte(evidence), &parts) == nil {

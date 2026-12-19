@@ -1,0 +1,9 @@
+# Delivery and verification
+
+- [x] T001 FR-001 Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context.
+- [x] T002 FR-002 Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
+- [x] T003 FR-003 Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.
+- [x] T004 FR-004 Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
+
+- [ ] T005 Validate live model names, responses, speech, microphone, camera, reconnection, real usage and Windows VDI.
+- [ ] T006 Complete animated faces, interactive private calls and package verified Persian voices for supported Windows configurations.

@@ -1,0 +1,59 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/meeting_studio.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_cost.go",
+        "source/meetings.go"
+      ],
+      "tests": [
+        "TestStudioNames", "TestStudioReportAndInvitation"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/meeting_cost.go",
+        "source/meetings.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestStudioSpend"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/meeting_stage.css",
+        "source/web/meeting_media.js",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js",
+        "source/web/index.html",
+        "source/web/meeting_faces.css",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestStudioSurface", "TestStudioVoiceFallback"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/meeting_documents.go",
+        "source/meeting_studio.go",
+        "source/meetings.go",
+        "source/web/meeting_tools.js",
+        "source/web/swagger_notification_reports.js"
+      ],
+      "tests": [
+        "TestStudioReceipt"
+      ]
+    }
+  ]
+}

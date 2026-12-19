@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -18,6 +19,7 @@ func editableMeetingReview(v ReviewDecision, runID int) bool {
 }
 
 type meetingDocument struct {
+	Advisor   string `json:"advisor,omitempty"`
 	ReviewRef string `json:"reviewRef,omitempty"`
 	ID        string `json:"id"`
 	Kind      string `json:"kind"`
@@ -77,6 +79,13 @@ func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInpu
 		default:
 			return errMeetingDocument
 		}
+		if slices.Contains(m.Roles, in.Owner) {
+			d.Advisor = in.Owner
+		} else if slices.Contains(m.Roles, "docs") {
+			d.Advisor = "docs"
+		} else if len(m.Roles) > 0 {
+			d.Advisor = m.Roles[0]
+		}
 		m.Draft = &d
 		return nil
 	}
@@ -110,6 +119,13 @@ func (a *App) documentStep(u *User, token string, m *meetingRoom, in meetingInpu
 		return errMeetingDocument
 	}
 	d.Before = ""
+	if d.State == "approved" {
+		author := d.Advisor
+		if author == "" {
+			author = "docs"
+		}
+		m.Receipts = append(m.Receipts, meetingReceipt{m.ID, d.ID, d.Kind, d.Title, author, m.displayName(author, m.Locale), d.At, m.AnalysisID})
+	}
 	m.Decisions = append(m.Decisions, d)
 	m.Draft = nil
 	return nil

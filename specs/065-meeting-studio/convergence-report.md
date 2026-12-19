@@ -1,0 +1,10 @@
+# Meeting studio
+
+Implementation branch. Physical devices and real provider acceptance require separate evidence.
+
+2026-12-19 development evidence
+
+- Passed focused Go race run for Meeting, Studio, SwaggerNotification and V192Workspaces. Isolated Linux Go 1.25.4 harness used local intake substitutes for unrelated PDF and image dependencies. Production Go toolchain and a full Windows build remain unverified.
+- Passed 26 Node test files and five quality scripts.
+- Chromium against local HTTP handlers and SQLite with a synthetic model endpoint passed Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Checked entry, absence of the old consent checkbox, initial unlimited room budget, member changes, minimize/restore preserving unsent text, matching host image and frame bounds, addressed turn, preview and approval, Review edits, DOCX/MD/PDF download and background progression.
+- No live provider, physical microphone, camera, installed Persian voice, OAuth, Windows or VDI assertions. Portraits are generated fictional still images. Entry greetings are local. Private work notifications support spoken playback and links. Two-way private calls and facial lip synchronization are outstanding. No public binaries or user data included.

@@ -115,6 +115,15 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	if m.Blind > 0 {
 		return extra + " Give an independent assessment before discussion."
 	}
+	if !m.Private && m.Suggestion == "" && len(m.Roles) < 12 {
+		var missing []string
+		for _, k := range []string{"chair", "ba", "api", "arch", "scenario", "data", "qa", "security", "ux", "dev", "review", "docs"} {
+			if !slices.Contains(m.Roles, k) {
+				missing = append(missing, k)
+			}
+		}
+		extra += " Only for an essential missing specialty, explain why the person would help and end with [[invite:ROLE]] on a separate line instead of asking. The host decides. Absent roles: " + strings.Join(missing, ", ") + "."
+	}
 	if m.Followups < 2 {
 		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:host]] for the host, or [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(m.roundRecipients(), ", ") + ". Otherwise omit tags. Do not invent a reply."
 	}
@@ -139,12 +148,18 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 				if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
 					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
 					text = body
+				} else if kind == "invite" && !m.Private && !blind && !m.Voting && m.Suggestion == "" && len(m.Roles) < 12 && meetingNames[target][0] != "" && !slices.Contains(m.Roles, target) {
+					m.Suggestion, m.SuggestedBy = target, role
+					text = body
 				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && slices.Contains(m.roundRecipients(), target))) && len(m.Messages)+len(m.Pending) < 116 {
 					m.AskedBy = role
 					m.QuestionTo = target
 					m.Followups++
 					text = body
-					if target != "host" {
+					if target == "host" && len(m.Pending) > 0 {
+						m.QuestionTo = ""
+						m.AskedBy = ""
+					} else if target != "host" {
 						m.Pending = append([]string{target}, slices.DeleteFunc(m.Pending, func(v string) bool { return v == target })...)
 					}
 				}
@@ -168,6 +183,10 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 		targets = []string{in.Target}
 	} else if len(in.Roles) > 0 {
 		targets = slices.Clone(in.Roles)
+	} else if in.Action == "ask" {
+		if named := m.mentioned(in.Text, m.Roles); len(named) > 0 {
+			targets = named
+		}
 	}
 	for i, k := range targets {
 		if !slices.Contains(m.Roles, k) || slices.Contains(targets[:i], k) {
