@@ -12,3 +12,10 @@ Implementation branch. Physical devices and real provider acceptance require sep
 - Two additional Chromium checks passed in Persian at 1440. An indirect named question about yesterday resulted in two participant turns. Recording and approving a decision, accepting the private follow-up, and asking a second question produced a separate room with a single advisor and four messages. Responses used a synthetic model. No real voice playback verified.
 
 FR-005 follow-up, 2026-12-19. Focused Go race suite and 26 Node test files passed. Persian Chromium smoke with a synthetic chair reporting a missing Swagger verified the API attachment, authenticated download of version 3 of a test contract and subsequent participant turns. TestStudioContract checks role order, punctuation, scope and exclusion of description text. Only the active team contract is resolved, not arbitrary named or remote sources. At most eight method/path samples are shared with the model. Review quality, voice and VDI remain unverified.
+
+## Selection, opening and media checkpoint
+
+- 52 focused Linux Go race checks passed with the isolated harness above, including the 520 MiB SQLite round trip, meeting recovery and workspace boundaries. The final focused run after adding the optional video adapter passed 46 checks. These sets overlap. Node passed 27 tests plus five quality scripts.
+- Four Chromium layouts passed the synthetic microphone path through AudioWorklet, authenticated PCM transport, WAV encoding and a stub CLI. Each run checked that a selected rule appeared in the evidence panel and an excluded one did not.
+- A separate Persian desktop run observed an automatic round with no host message, played a generated test-pattern WebM from a stub renderer and verified video removal. This did not test a human face, Persian pronunciation, accuracy or real lip sync. Piper caption progression is estimated by elapsed audio time.
+- Release remains blocked on licensed speech and animation assets, more granular Swagger and specialty coverage, live model acceptance, Windows checks and physical VDI. No private records or device recordings are included.

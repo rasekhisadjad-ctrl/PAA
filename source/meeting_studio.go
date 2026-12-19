@@ -136,7 +136,10 @@ var meetingVoiceSlot = make(chan struct{}, 1)
 
 func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	w.Header().Set("Cache-Control", "no-store")
-	var in struct{ Text, Locale, Role string }
+	var in struct {
+		Text, Locale, Role string
+		Animated           bool
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 	if decodeJSON(r, &in) != nil || strings.TrimSpace(in.Text) == "" || len([]rune(in.Text)) > 4000 || !a.assistantScopeCurrent(bearerToken(r), *u) {
 		jsonError(w, 400, "ورودی صدا نامعتبر است")
@@ -189,6 +192,21 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	if _, e = file.Read(header[:]); e != nil || !bytes.Equal(header[:4], []byte("RIFF")) || string(header[8:]) != "WAVE" {
 		jsonError(w, 503, "صدای نامعتبر")
 		return
+	}
+	if in.Animated {
+		if clip := renderMeetingClip(r.Context(), in.Role, dir, path); clip != "" && a.assistantScopeCurrent(bearerToken(r), *u) {
+			video, err := os.Open(clip)
+			if err == nil {
+				defer video.Close()
+				w.Header().Set("Content-Type", "video/webm")
+				http.ServeContent(w, r, "reply.webm", time.Time{}, video)
+				return
+			}
+		}
+		if !a.assistantScopeCurrent(bearerToken(r), *u) {
+			jsonError(w, 403, "دسترسی تغییر کرده است")
+			return
+		}
 	}
 	w.Header().Set("Content-Type", "audio/wav")
 	http.ServeContent(w, r, "speech.wav", time.Time{}, file)

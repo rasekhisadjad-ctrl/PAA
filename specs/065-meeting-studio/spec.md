@@ -6,3 +6,7 @@
 - **FR-004** Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
 
 - **FR-005** Present readable Persian turns and route contract gaps to the API advisor with authorized, version-specific evidence and peer review.
+
+- **FR-006** Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
+
+- **FR-007** Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.

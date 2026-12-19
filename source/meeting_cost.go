@@ -95,6 +95,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 	}
 	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
 	context["speakerKey"] = role
+	if brief, ok := m.Arrivals[role]; ok {
+		context["arrivalBrief"] = brief
+	}
 	if c := m.Contract; c != nil {
 		context["sharedContract"] = map[string]any{"version": c.Version, "operationSample": c.Operations}
 	}

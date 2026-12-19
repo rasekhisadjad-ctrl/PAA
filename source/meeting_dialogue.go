@@ -138,6 +138,7 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	return extra
 }
 func (m *meetingRoom) acceptTurn(role, raw, at string) {
+	delete(m.Arrivals, role)
 	text := strings.TrimSpace(raw)
 	if m.QuestionTo == role {
 		m.QuestionTo = ""

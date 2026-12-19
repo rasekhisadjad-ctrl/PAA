@@ -71,6 +71,37 @@
       "tests": [
         "TestStudioContract"
       ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T009",
+      "code": [
+        "source/meeting_selection.go",
+        "source/meetings.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js"
+      ],
+      "tests": [
+        "TestStudioSelection",
+        "TestStudioStartOnce"
+      ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T010",
+      "code": [
+        "source/meeting_audio.go",
+        "source/web/meeting_media.js",
+        "source/web/meeting_stage.css",
+        "source/web/meeting_pcm.js",
+        "source/meeting_studio.go",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestStudioPCM",
+        "TestStudioVideoGuard"
+      ]
     }
   ]
 }

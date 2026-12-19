@@ -52,6 +52,7 @@ const meetingStudio=(()=>{
   const liveNote=document.createElement('div');liveNote.className='mt-audio-note';liveNote.setAttribute('role','status');floor.append(liveNote);
   const showNote=msg=>{liveNote.textContent=msg};
   const inviteNote=document.createElement('div');inviteNote.className='mt-bar';thread.insertBefore(inviteNote,el('entry'));
+  const briefBox=document.createElement('details');briefBox.className='mt-contract';briefBox.hidden=true;floor.append(briefBox);
   const receiptBox=document.createElement('div');work.prepend(receiptBox);
   const receipts=()=>arr(read().receipts);
   let currentPanel='',joining=false,joiningTimer,activeTurn=0;
@@ -86,7 +87,7 @@ const meetingStudio=(()=>{
     call.disabled=true;
     try{
      const profile={...m.profiles?.[v.advisor],name:v.name,face:m.profiles?.[v.advisor]?.face??keys.indexOf(v.advisor)};
-     const room=await post('/meetings',{title:Array.from(v.name+' · '+v.title).slice(0,176).join(''),roles:[v.advisor],profiles:{[v.advisor]:profile},private:true,connectionId:m.connectionId,model:m.model,locale:L('fa','en'),consent:true,budget:m.budget,analysisId:m.analysisId||0,scope:m.analysisId?'':(m.scope||m.reportScope||''),teamId:m.teamId||(!m.analysisId&&m.reportTeam)||0});
+     const room=await post('/meetings',{title:Array.from(v.name+' · '+v.title).slice(0,176).join(''),roles:[v.advisor],profiles:{[v.advisor]:profile},private:true,picks:m.picks,connectionId:m.connectionId,model:m.model,locale:L('fa','en'),consent:true,budget:m.budget,analysisId:m.analysisId||0,scope:m.analysisId?'':(m.scope||m.reportScope||''),teamId:m.teamId||(!m.analysisId&&m.reportTeam)||0});
      if(!live())return;
      const text=ask+' '+result(v.kind)+'\n'+excerpt;
      await post('/meetings/'+room.id,{action:'ask',revision:room.revision,locale:L('fa','en'),target:v.advisor,text});
@@ -100,6 +101,9 @@ const meetingStudio=(()=>{
    const m=read();
    inviteNote.hidden=!!(!m.suggestion||busy||m.working||m.pending?.length||m.questionTo||m.ended||m.archived);
    if(!inviteNote.hidden)inviteNote.innerHTML=esc(name(m.suggestedBy))+' · '+btn('acceptInvite',esc(L('دعوت از ','Invite ')+name(m.suggestion)))+btn('declineInvite',L('رد','Dismiss'));
+   const arrivals=Object.entries(m.arrivals||{});
+   briefBox.hidden=!arrivals.length;
+   if(arrivals.length)briefBox.innerHTML='<summary>'+L('خلاصهٔ ورود اعضا','Arrival briefs')+'</summary>'+arrivals.map(([k,b])=>'<b>'+esc(name(k))+'</b>'+[b.topic,...arr(b.decisions),...arr(b.open),...arr(b.recent)].map(v=>'<p dir="auto">'+esc(v)+'</p>').join('')).join('');
    button('endRoom').hidden=m.ended||m.archived;
    button('endRoom').disabled=!!(busy||m.working);
    const end=button('finish');if(end)end.hidden=true;
@@ -175,7 +179,12 @@ const meetingStudio=(()=>{
    let i=0;
    function join(){
     if(!live()||!joining||document.hidden){stopEntry();return}
-    const k=list[i];if(!k){joining=false;return}
+    const k=list[i];if(!k){
+     joining=false;
+     const room=read();
+     if(!currentPanel&&!state.pinned&&!room.messages?.length&&!room.pending?.length&&!room.ended&&!room.archived&&!el('input').value.trim()&&el('media').querySelector('button:last-child')?.getAttribute('aria-pressed')!=='true')void act('openDiscussion');
+     return
+    }
     tile(k)?.classList.remove('mt-arriving');
     const line=i===0?L('سلام بچه‌ها، من '+name(k)+' هستم. امروز دربارهٔ '+m.title.slice(0,70)+' حرف می‌زنیم.','Hi, I’m '+name(k)+'. Today we’ll discuss '+m.title.slice(0,70)+'.'):greet[i%greet.length];
     const last=el('latest');last.hidden=false;last.textContent=name(k)+' · '+line;

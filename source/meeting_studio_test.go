@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"os"
@@ -132,5 +133,82 @@ func TestStudioContract(t *testing.T) {
 	}
 	if cleanMeetingReply("سلام ,  بچه ها ?\n\n\nAPI /a?b=1") != "سلام، بچه‌ها؟\n\nAPI /a?b=1" {
 		t.Fatal("format")
+	}
+}
+
+func TestStudioSelection(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	run := a.store.runByIDLocked(11)
+	run.Analysis["businessRules"] = []any{"shown rule", "unselected text"}
+	a.store.state.Reviews = []ReviewDecision{{RunID: 11, Title: "Unclear contract", Question: "Check boundary"}, {RunID: 12, Question: "foreign content"}}
+	c, b := dsReq(t, a, "GET", "/api/meetings/sources?analysisId=11", tok, "")
+	var rows []meetingItem
+	if c != 200 || json.Unmarshal(b, &rows) != nil || strings.Contains(string(b), "foreign content") {
+		t.Fatal(c)
+	}
+	m := meetingRoom{AnalysisID: 11}
+	for _, r := range rows {
+		if r.Label == "shown rule" || r.Kind == "review" {
+			m.Picks = append(m.Picks, r.Ref)
+		}
+	}
+	raw, ok := a.meetingEvidence(u, &m, true)
+	if len(m.Picks) != 2 || !ok || !strings.Contains(raw, "Check boundary") || strings.Contains(raw, "unselected text") {
+		t.Fatal(raw)
+	}
+	m.Picks = append(m.Picks, "forged")
+	if _, ok = a.meetingEvidence(u, &m, true); ok {
+		t.Fatal("unbound selection")
+	}
+	m.Picks = m.Picks[:2]
+	a.store.state.Reviews[0].Question = "different"
+	if _, ok = a.meetingEvidence(u, &m, true); ok {
+		t.Fatal("stale review")
+	}
+	m.Messages = []meetingMessage{{"host", "Focus on deadlines", "now"}, {"decision", "Keep audit", "now"}}
+	m.recordArrival("api")
+	raw, _ = m.meetingPrompt("api", "")
+	if !strings.Contains(raw, "arrivalBrief") || !strings.Contains(raw, "Keep audit") {
+		t.Fatal("brief")
+	}
+}
+func TestStudioPCM(t *testing.T) {
+	a, tok := meetingFixture(t)
+	t.Setenv("PAA_WHISPER_BIN", "")
+	c, _ := dsReq(t, a, "POST", "/api/meetings/transcribe", tok, "x")
+	if c != 400 {
+		t.Fatal(c)
+	}
+	wav := meetingWAV(make([]byte, 32000))
+	if len(wav) != 32044 || string(wav[:4]) != "RIFF" || string(wav[8:12]) != "WAVE" || wav[24] != 128 || wav[25] != 62 {
+		t.Fatal("invalid header")
+	}
+}
+
+func TestStudioStartOnce(t *testing.T) {
+	a, tok := meetingFixture(t)
+	c, b := dsReq(t, a, "POST", "/api/meetings", tok, `{"title":"Topic","model":"meeting","connectionId":19,"roles":["chair","api"],"consent":true}`)
+	var m meetingRoom
+	if c != 200 || json.Unmarshal(b, &m) != nil {
+		t.Fatal(c)
+	}
+	path := "/api/meetings/" + m.ID
+	c, b = dsReq(t, a, "POST", path, tok, `{"revision":1,"action":"openDiscussion"}`)
+	if c != 200 || json.Unmarshal(b, &m) != nil || strings.Join(m.Pending, ",") != "chair,api" || len(m.Messages) != 0 {
+		t.Fatal(c)
+	}
+	c, _ = dsReq(t, a, "POST", path, tok, `{"revision":2,"action":"openDiscussion"}`)
+	if c != 409 {
+		t.Fatal("duplicate start")
+	}
+}
+func TestStudioVideoGuard(t *testing.T) {
+	t.Setenv("PAA_AVATAR_RENDERER", "")
+	if renderMeetingClip(context.Background(), "host", t.TempDir(), "input.wav") != "" {
+		t.Fatal("host rendering")
+	}
+	if renderMeetingClip(context.Background(), "chair", t.TempDir(), "input.wav") != "" {
+		t.Fatal("absent renderer")
 	}
 }

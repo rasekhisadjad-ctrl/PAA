@@ -11,3 +11,9 @@
 - [x] T007 FR-004 Allow the host to accept a private AI call after approval and ask follow-up questions in a separate single-advisor room.
 
 - [x] T008 FR-005 Verify Persian formatting, missing contracts, private rooms, selected team, bounded disclosure and reviewer ordering.
+
+- [x] T009 FR-006 Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
+
+- [x] T010 FR-007 Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
+
+- [ ] T011 Complete independent acceptance of role-specific licensed speech packs and renderer assets, natural motion and accurate word timings. Confirm provider, VDI and release gates with real equipment.

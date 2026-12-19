@@ -120,3 +120,18 @@ test('meeting call ceilings account for follow-ups, independent passes and votes
  assert.equal(context.limit(4,'challenge'),10);
  assert.equal(context.limit(1,'challenge'),3);
 });
+
+test('meeting PCM worklet batches signed mono samples and flushes once on stop',()=>{
+ let Processor;
+ const events=[];
+ const ctx={AudioWorkletProcessor:class{constructor(){this.port={postMessage:s=>events.push(s)}}},
+  registerProcessor(name,impl){assert.equal(name,'meeting-pcm');Processor=impl}};
+ vm.runInNewContext(js('meeting_pcm.js'),ctx);
+ const rec=new Processor();
+ rec.process([[new Float32Array(2048)]]);
+ rec.process([[[-2,0,1.5]]]);
+ rec.port.onmessage();
+ assert.equal(events[0].length,2048);
+ assert.deepEqual(Array.from(events[1]),[-32767,0,32767]);
+ assert.equal(events[2],null);
+});

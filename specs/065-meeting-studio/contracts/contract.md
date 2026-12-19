@@ -5,3 +5,7 @@ Start is a deliberate action with visible destination. Budget -1 means no room s
 Accepting a call opens a separate private room using the configured model and the named advisor. The host sees the destination first. The opening question uses at most 3200 characters of the approved document plus the selected room source. No microphone capture starts automatically.
 
 Only a Swagger-scope group may share the active team contract. Download requires existing authenticated team access. The model receives a bounded method/path sample with no raw files or examples. Never broaden a private conversation or explicit audience.
+
+GET /api/meetings/sources?analysisId=N returns safe labels with opaque references after authorization. Bind the selected subset on room creation. Reject stale or forged references. POST /api/meetings/transcribe receives bounded mono PCM at 16 kHz after microphone activation. Use an operator-supplied multilingual model, local process, deadline and temporary-file cleanup.
+
+Optional local video adapter. With explicitly selected server video and a configured renderer, call the operator-owned executable with positional arguments consisting of a known advisor key, a WAV path and a destination WebM path. It must mux the rendered animation and original speech into one playable WebM. Do not send images, credentials, transcripts or host camera frames to the renderer. Fall back to the original WAV on rendering failure.
