@@ -1,6 +1,6 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Keep package fixtures and Windows acceptance triggers aligned with embedded licensed fonts",
+  "reason": "Correct font build metadata and assert that packaged visual assets report no missing font",
   "reviewedAt": "2026-12-19T22:22:27.484317Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
@@ -33,7 +33,7 @@
     "scripts/audit_hashes.py": "2d15a4702464cee76da2e2aa26f71fb46e744d7d33cf25327adf693b196883a2",
     "scripts/draft_release.py": "de0fffbb1438f8e39a62f61b6638db973b9d99666ce933fab406d1c103f29ec8",
     "scripts/github_maintenance.py": "1be6a2c22f56618673b3190b528dd47170c3eb14eadc743a4f987cd0246c3edc",
-    "scripts/maintenance.py": "020ca9da3ab38f2139f243552667f5e75367adc5b38b021f7f61ad40e9c0f5f8",
+    "scripts/maintenance.py": "5eb71a8540d0fd227f2fbaf4a2d6c88428273bacf770dadc75db89d3592461f1",
     "scripts/paa.ps1": "ff8b57106ff5dacc7162cc702f2e05ac58b94f96c754d4d8e0bacde7fd1e7515",
     "scripts/package_existing.py": "067a7a348cca0fbb020eb08cfc3d358027240073839ffcba3c3a34d445e15ce2",
     "scripts/publish_existing.py": "e4dfb6845f0c830c86e7adb04809d4bdf1d9e92725defe2586b6edf11c41bb35",
@@ -41,7 +41,7 @@
     "scripts/test_draft_release.py": "1d25bbce14052322f2892687cdf1fac929a911fabb17b1f5c352fc6820b45f8f",
     "scripts/test_existing_package.py": "b6c2836ff49bead9876a26261728948be4d20a6ef770012bf5029960cfeff39c",
     "scripts/test_maintenance.py": "b5ce28ba3ab22da09e0bb5ca402545b29ded32dfb8953d67cec3822fdba0e2a3",
-    "scripts/test_package.py": "b0a3794ab0e5fbea8eb81434bea9b47417a02c902820244b17923f47aa2fa709",
+    "scripts/test_package.py": "74ebfbacf2e605b587f3739af62accd9476ac801b0412af3a193b773535af2fc",
     "scripts/test_project_skills.py": "06a63d5c351d011eb4c47f24ed70004f5f2173c758836580c4b2c3e5970de9a4",
     "scripts/test_repository_layout.py": "9c3ec930171a1efea9247ac6a5bbcd08b7191742f9c3e6b6cae8fc1ffa675d23",
     "scripts/test_validate_sdd.py": "72a2a5256a9a669bd88ff3c494bf92def0b5ec8484fb69be11807fc3e7b92f5c",

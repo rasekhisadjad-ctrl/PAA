@@ -53,6 +53,8 @@ class PackageTests(unittest.TestCase):
             self.assertNotIn('data/paa.db',z.namelist())
             manifest = json.loads(z.read('release-manifest.json'))
             self.assertEqual(manifest['sourceRevision'],self.revision)
+            self.assertEqual(manifest['missingVisualAssets'],[])
+            self.assertEqual(manifest['bundledVisualAssets'][0]['name'],'Vazirmatn 33.0.3')
             for name,digest in manifest['files'].items():
                 self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),digest)
 

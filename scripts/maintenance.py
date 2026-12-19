@@ -214,7 +214,8 @@ def build():
     metadata = {'version':read_version(),'revision':git('rev-parse','HEAD'),
                 'dirty':bool(git('status','--porcelain')),'compiler':compiler,
                 'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),
-                'missingVisualAssets':[p for p in ['source/web/Vazirmatn-VariableFont_wght.ttf','source/web/Vazirmatn.ttf'] if not (ROOT/p).exists()],
+                'bundledVisualAssets':[font_info],
+                'missingVisualAssets':[],
                 'nativeAcceptance':'not implied by compilation'}
     write_json(out/'build.json',metadata)
     print('Built '+str(binary),flush=True)
