@@ -13,6 +13,10 @@ const defaultMeetingBudget = 24000
 
 func (m *meetingRoom) spent() int { return m.Usage.TotalTokens + m.EstimatedTokens }
 func (m *meetingRoom) setBudget(n int) bool {
+	if n == -1 {
+		m.Budget = n
+		return true
+	}
 	if n < 4000 || n > 100000 || n < m.spent() {
 		return false
 	}
@@ -48,8 +52,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		size, limit = 14000, 1500
 	}
 	selected := map[int]string{}
+	first := m.JoinedAt[role]
 	lastHost := -1
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if m.Messages[i].Role == "host" {
 			lastHost = i
 			break
@@ -72,12 +77,12 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		selected[lastHost] = m.Messages[lastHost].Text
 		size = max(1200, size-len(selected[lastHost]))
 	}
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if m.Messages[i].Role == "decision" {
 			add(i, 680)
 		}
 	}
-	for i := len(m.Messages) - 1; i >= 0; i-- {
+	for i := len(m.Messages) - 1; i >= first; i-- {
 		if (m.Blind > 0 || m.Voting) && i > lastHost {
 			continue
 		}
@@ -90,13 +95,22 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		}
 	}
 	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
+	context["speakerKey"] = role
+	if brief, ok := m.Arrivals[role]; ok {
+		context["arrivalBrief"] = brief
+	}
+	if c := m.Contract; c != nil {
+		context["sharedContract"] = map[string]any{"version": c.Version, "operationSample": c.Operations, "explicitVersion": c.Historical, "changes": c.ChangeLabels}
+	}
+	context["roster"] = m.rosterData()
+	context["addressed"] = m.roundRecipients()
 	if profile, ok := m.Profiles[role]; ok {
 		context["participantStyleData"] = profile
 	}
 	if m.QuestionTo == role {
 		context["answerParticipant"] = m.AskedBy
 	}
-	if len(m.PreviousTasks) > 0 {
+	if len(m.PreviousTasks) > 0 && first == 0 {
 		context["lastStandupOpenTasks"] = m.PreviousTasks
 	}
 	if role == "minutes" {
@@ -104,7 +118,22 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["advisoryVotes"] = m.Votes
 	}
 	if evidence != "" {
-		if m.Scope == "daily" && role != "minutes" {
+		if len(m.Picks) > 0 && m.ReportScope == "" && m.Scope == "" {
+			var parts map[string]json.RawMessage
+			if json.Unmarshal([]byte(evidence), &parts) == nil {
+				switch role {
+				case "ba", "scenario", "ux":
+					if len(parts["businessRules"])+len(parts["scenarios"])+len(parts["review"])+len(parts["conflicts"]) > 0 {
+						delete(parts, "services")
+					}
+				case "api", "data", "security", "dev":
+					if len(parts["services"]) > 0 {
+						delete(parts, "scenarios")
+					}
+				}
+				context["evidence"] = parts
+			}
+		} else if m.ReportScope == "" && m.Scope == "daily" && role != "minutes" {
 			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.
 			var parts map[string]json.RawMessage
 			if json.Unmarshal([]byte(evidence), &parts) == nil {

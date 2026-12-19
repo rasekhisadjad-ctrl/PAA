@@ -1,0 +1,43 @@
+# Meeting studio
+
+Implementation branch. Physical devices and real provider acceptance require separate evidence.
+
+2026-12-19 development evidence
+
+- Passed focused Go race run for Meeting, Studio, SwaggerNotification and V192Workspaces. Isolated Linux Go 1.25.4 harness used local intake substitutes for unrelated PDF and image dependencies. Production Go toolchain and a full Windows build remain unverified.
+- Passed 26 Node test files and five quality scripts.
+- Chromium against local HTTP handlers and SQLite with a synthetic model endpoint passed Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Checked entry, absence of the old consent checkbox, initial unlimited room budget, member changes, minimize/restore preserving unsent text, matching host image and frame bounds, addressed turn, preview and approval, Review edits, DOCX/MD/PDF download and background progression.
+- No live provider, physical microphone, camera, installed Persian voice, OAuth, Windows or VDI assertions. Portraits are generated fictional still images. Entry greetings are local. Private work notifications support spoken playback and links. Facial lip synchronization and physical audio acceptance are outstanding. No public binaries or user data included.
+
+- Two additional Chromium checks passed in Persian at 1440. An indirect named question about yesterday resulted in two participant turns. Recording and approving a decision, accepting the private follow-up, and asking a second question produced a separate room with a single advisor and four messages. Responses used a synthetic model. No real voice playback verified.
+
+FR-005 follow-up, 2026-12-19. Focused Go race suite and 26 Node test files passed. Persian Chromium smoke with a synthetic chair reporting a missing Swagger verified the API attachment, authenticated download of version 3 of a test contract and subsequent participant turns. TestStudioContract checks role order, punctuation, scope and exclusion of description text. Only the active team contract is resolved, not arbitrary named or remote sources. At most eight method/path samples are shared with the model. Review quality, voice and VDI remain unverified.
+
+## Selection, opening and media checkpoint
+
+- 52 focused Linux Go race checks passed with the isolated harness above, including the 520 MiB SQLite round trip, meeting recovery and workspace boundaries. The final focused run after adding the optional video adapter passed 46 checks. These sets overlap. Node passed 27 tests plus five quality scripts.
+- Four Chromium layouts passed the synthetic microphone path through AudioWorklet, authenticated PCM transport, WAV encoding and a stub CLI. Each run checked that a selected rule appeared in the evidence panel and an excluded one did not.
+- A separate Persian desktop run observed an automatic round with no host message, played a generated test-pattern WebM from a stub renderer and verified video removal. This did not test a human face, Persian pronunciation, accuracy or real lip sync. Piper caption progression is estimated by elapsed audio time.
+- Release remains blocked on licensed speech and animation assets, more granular Swagger and specialty coverage, live model acceptance, Windows checks and physical VDI. No private records or device recordings are included.
+
+## Operation selection follow-up
+
+The final focused race set passed 47 checks. Node passed 27 tests. With fake records and model, four Chromium layouts passed selecting a Swagger operation, opening its version card, authenticated download and group review. Active version drift, foreign team denial and filtering of unselected operations passed in Go. The selector lists up to 5,000 active operations, with at most 20 picks. Full contract download is still a separate authenticated host action. The business and technical roles receive different portions of mixed selections. Other advisors can review the host-selected evidence and the shared transcript.
+
+## T013 · 2026-12-19
+
+A focused Go 1.25.4 race harness exercised the actual invitation, dialogue, prompt and arrival functions with unrelated dependencies stubbed. TestStudioInviteHandoff and TestStudioNames passed. The admission cutoff applies to new invites. Existing rooms without join indexes cannot infer older boundaries. The host can still see the complete room record.
+
+Chromium exercised the studio component in isolation with mocked actions in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Keyboard activation, safe rendering, request or dismissal and history passed. Three selected Node regressions passed. No full Go build, live model, microphone, avatar, Windows or VDI acceptance is inferred from this run.
+
+## T014 · 2026-12-19
+
+All 11 meeting-room Node tests passed, including four new checks for queue ordering, cancellation, Persian word offsets, failed utterances and long replies. An isolated Chromium media component played a synthetic WebM followed by a WAV in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. A second sequence was interrupted during video. No queued audio replayed and the tile, video element and caption cleared. The fetch transport was simulated. This did not test a real provider, a physical VDI device, a human face, a live worker or Persian pronunciation. Native boundaries and embedded timed cues take precedence when available. Caption progress without cues remains an estimate.
+
+## T015 · 2026-12-19
+
+All 14 meeting-room Node tests passed. New checks cover a delayed permission grant after navigation, a denied camera, local voice selection and visibility, server sample boundaries and loss of a redirected camera. Chromium exercised the lobby with fake microphone and camera streams in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. Keyboard activation, input level, stream replacement, camera preview, release on collapse and synthetic WAV playback passed. The single POST in each scenario was the sample voice request. No room or conversation model was invoked. The server response was a test tone. Signal detection does not certify intelligibility, speaker audibility, physical redirection, real voice quality or VDI readiness.
+
+## T016–T017
+
+A focused Go 1.25.4 race harness passed four tests for name routing, handoff, delegation and version selection. It exercised the production role and evidence code using fixture storage, stubbed authorization and a stub operation parser. Private rooms, named audiences, duplicate admission, revocation, queued speakers, changed comparison status and cross-team history were checked. Chromium component tests with mocked transport passed keyboard delegation and revocation as well as filtering, resetting stale picks and submitting one historical change in Persian Neon 1440, English Dotin 1360, Persian Dotin 390 and English Neon 414. The 14 meeting-room Node tests passed. No live model or VDI assertions.

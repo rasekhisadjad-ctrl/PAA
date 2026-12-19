@@ -89,6 +89,7 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 				break
 			}
 			role := m.Pending[0]
+			a.loadContract(&u, &m, role)
 			answer, e := a.meetingReply(ctx, cfg, &u, &m, role, evidence, m.Locale)
 			if e == errMeetingBudget {
 				m.WorkerNote = "budget"

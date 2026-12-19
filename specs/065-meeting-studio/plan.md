@@ -1,0 +1,15 @@
+# Meeting studio
+
+Bind a stable roster and explicit host context to each turn. Reuse scoped room storage and optimistic approvals. Render the stage separately from its controls. Exercise real handlers with synthetic data before pushing.
+
+Use a bounded local contract snapshot for the selected Swagger scope. Schedule the API role once per group round before peer review. Keep transcript text escaped and isolate mixed-direction fragments.
+
+Reuse workspace guards for every source read. Avoid raw document and telemetry disclosure. Give new advisors recent host intent and approved decisions. Stop microphone and playback on workspace exit or visibility loss.
+
+Store the admission boundary independently of the ephemeral arrival brief. Use the existing next-turn endpoint for approved responses. Exercise duplicate, stale, private, dismiss, busy and history boundaries.
+
+Test playback independently of the AI endpoint using deterministic utterance callbacks and local synthetic WAV/WebM fixtures. Verify muted and cancelled queues, mixed Persian/Latin text, visible worker deltas and late callbacks. Keep device and human voice acceptance separate.
+
+Use the existing media component script for an optional preflight under the lobby gear. Check late permission grants and disconnected tracks, voice unavailability, locale and teardown with browser fixtures. Keep user equipment acceptance separate.
+
+Share delegation enforcement between foreground and background turns on the server. Keep room-local grants separate from model input. Derive historical operation and change picks from authorized stored versions, retaining source identifiers only for local lookup.

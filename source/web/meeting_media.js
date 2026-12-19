@@ -1,3 +1,4 @@
+function meetingRolePitch(idx){return [1.05,0.96,1.1,0.91,1.02,0.98,0.94,1.07,1.03,0.92,0.95,1.08][idx%12]}
 window.paaMeetingMedia = function media(root,input,status){
  const L=(fa,en)=>paaLocalized(fa,en);
  const bar=root.querySelector('[data-m=media]');
@@ -48,17 +49,156 @@ window.paaMeetingMedia = function media(root,input,status){
   q('voice').onchange=()=>chosen.set(q('voiceRole').value,q('voice').value);
   synth?.addEventListener?.('voiceschanged',refresh);
  }
- const audio=button(L('خواندن پاسخ‌ها','Read replies'),()=>{
-  if(!enabled&&!voices().length)return status(L('صدای محلی مناسب این زبان روی دستگاه موجود نیست.','No local voice for this language.'));
-  enabled=!enabled;audio.setAttribute('aria-pressed',String(enabled));
-  if(!enabled)silence();
+ let synthesisRequest,output,warn=status;
+ const unavailable=new Map();
+ function label(){
+  audio.setAttribute('aria-pressed',String(enabled));
+  audio.textContent=enabled?L('قطع صدا','Mute'):L('پخش صدا','Play replies');
+ }
+ function enable(notify=status){warn=notify;enabled=true;unavailable.clear();label()}
+ const audio=button(L('پخش صدا','Play replies'),()=>{
+  if(enabled){enabled=false;silence();label();return}
+  if(!voices().length&&!root.isConnected)return status(L('صدای محلی موجود نیست.','No local voice.'));
+  enable(warn);warn('');
+  if(!voices().length)warn(L('پخش به صدای فارسی محلی نیاز دارد.','Local voice required for speech.'));
  });
+ async function piper(item,stamp){
+  const {msg,keys}=item;
+  const animated=q('playback')?.value==='video'&&root.dataset.motion!=='eco';
+  const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
+  const active=()=>playing===item&&stamp===sequence&&enabled&&!document.hidden&&root.isConnected;
+  if(!active())return;
+  const controller=synthesisRequest=new AbortController();
+  const requestTimeout=setTimeout(()=>controller.abort(),46000);
+  let url,sound;
+  try{
+   const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({animated,role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
+   if(!res.ok){
+    if(res.status===503&&active()){
+     unavailable.set(msg.role,Date.now()+30000);
+     warn(L('صدای سرور در دسترس نیست. تنظیمات پخش را بررسی کنید.','Server speech unavailable. Check playback settings.'));
+     if(voices().length)return await nativeSpeech(item,voices(),stamp);
+     return;
+    }
+    throw Error();
+   }
+   const blob=await res.blob();
+   clearTimeout(requestTimeout);
+   if(!active())return;
+   url=URL.createObjectURL(blob);
+   if(animated&&tile&&blob.type.startsWith('video/webm')){
+    sound=document.createElement('video');sound.playsInline=true;sound.className='mt-speaker-video';sound.src=url;tile.append(sound);
+   }else{
+    if(animated)warn(L('ویدیو آماده نشد. پاسخ صوتی پخش می‌شود.','Video unavailable. Playing audio.'));
+    sound=new Audio(url);
+   }
+   output=sound;
+   sound.volume=Number(q('volume')?.value??1);sound.playbackRate=Number(q('rate')?.value)||1;
+   const words=Array.from(msg.text.slice(0,4000).matchAll(/\S+/gu));
+   // Use muxed caption timings when the renderer supplies a caption track.
+   function timedCaption(){
+    for(const track of Array.from(sound.textTracks||[])){
+     if(!['captions','subtitles'].includes(track.kind))continue;
+     if(track.mode!=='hidden')track.mode='hidden';
+     const cue=track.activeCues?.[0];
+     if(cue?.text&&cc?.checked){q('captions').textContent=cue.text.slice(0,300);return true}
+    }
+    return false;
+   }
+   await new Promise((resolve,reject)=>{
+    let timer,finished=false;
+    const finish=error=>{
+     if(finished)return;
+     finished=true;clearTimeout(timer);
+     sound.onended=sound.onpause=sound.ontimeupdate=sound.onplaying=sound.onerror=null;
+     if(error)reject(error);else resolve();
+    };
+    const watchdog=()=>{clearTimeout(timer);timer=setTimeout(()=>finish(new Error('stalled media')),15000)};
+    item.cancel=()=>finish();
+    sound.onpause=sound.onended=()=>finish();
+    sound.onerror=()=>finish(new Error('media error'));
+    sound.onplaying=()=>{if(active()){tile?.classList.add('mt-voice','mt-articulate');caption(words,0)}};
+    sound.ontimeupdate=()=>{
+     if(!active()||!Number.isFinite(sound.duration)||!sound.duration)return;
+     watchdog();if(!timedCaption())caption(words,Math.floor(sound.currentTime/sound.duration*words.length));
+    };
+    watchdog();sound.play().catch(finish);
+   });
+  }finally{
+   clearTimeout(requestTimeout);
+   if(synthesisRequest===controller)synthesisRequest=null;
+   if(output===sound)output=null;
+   sound?.pause();
+   if(sound?.tagName==='VIDEO')sound.remove();
+   if(url)URL.revokeObjectURL(url);
+   if(active()){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}
+  }
+ }
+ let transcription;
+ async function recordLocal(turn){
+  const capture=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
+  let context,node,timer,stopping=false,frames=0;
+  const chunks=[],limit=45*16000,active=()=>turn===epoch&&root.isConnected&&!document.hidden;
+  function release(){
+   clearTimeout(timer);
+   capture.getTracks().forEach(t=>{t.onended=null;t.stop()});
+   if(node){node.port.onmessage=null;node.disconnect()}
+   if(context&&context.state!=='closed')void context.close().catch(()=>{});
+   if(rec===session)rec=null;
+   root.querySelector('.mt-host')?.classList.remove('mt-voice');
+   mic.setAttribute('aria-pressed','false');
+   mic.textContent=L('دیکته محلی','Local dictation');
+  }
+  async function finish(){
+   release();
+   if(!active()||frames<3200){if(active())status(L('صدا خیلی کوتاه است.','Recording too short.'));return}
+   const controller=transcription=new AbortController();
+   mic.disabled=true;status(L('در حال تبدیل گفتار…','Transcribing…'));
+   try{
+    const response=await fetch('/api/meetings/transcribe?lang='+L('fa','en'),{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!active())return;
+    const draft=input(),text=[draft.value,data.text].join(' ').trim();
+    draft.value=text.slice(0,4000);draft.oninput?.();draft.focus();
+    status(text.length>4000?L('بخشی از متن از حد مجاز گذشت.','Transcript clipped.'):L('متن را بررسی کنید.','Review the transcript.'));
+   }catch{if(active())status(L('تبدیل نشد. نصب Whisper روی سرور را بررسی کنید.','Check the Whisper installation on your PAA server.'))}
+   finally{transcription=null;mic.disabled=false}
+  }
+  const session={abort:release,stop(){
+   if(stopping)return;
+   stopping=true;clearTimeout(timer);node.port.postMessage('flush');
+   timer=setTimeout(()=>{release();if(active())status(L('ضبط قطع شد.','Recording interrupted.'))},1500);
+  }};
+  try{
+   if(!active())return release();
+   context=new AudioContext({sampleRate:16000});
+   await context.audioWorklet.addModule('/meeting_pcm.js');
+   await context.resume();
+   if(!active())return release();
+   node=new AudioWorkletNode(context,'meeting-pcm');
+   node.port.onmessage=({data})=>{
+    if(!active())return release();
+    if(data===null){void finish();return}
+    const part=data.subarray(0,limit-frames);
+    if(part.length){chunks.push(part);frames+=part.length}
+    if(frames>=limit)session.stop();
+   };
+   silence();rec=session;
+   context.createMediaStreamSource(capture).connect(node).connect(context.destination);
+   capture.getTracks().forEach(t=>t.onended=release);
+   mic.textContent=L('توقف و تبدیل','Stop and transcribe');mic.setAttribute('aria-pressed','true');
+   root.querySelector('.mt-host')?.classList.add('mt-voice');
+   timer=setTimeout(session.stop,45000);
+  }catch(e){release();throw e}
+ }
  const mic=button(L('دیکته محلی','Local dictation'),async()=>{
   if(rec){rec.stop();return}
   const R=window.SpeechRecognition;
   const lang=L('fa-IR','en-US'),turn=epoch;
   mic.disabled=true;
   try{
+   if(q('recognizer')?.value==='whisper')return await recordLocal(turn);
    if(!R||!('processLocally' in R.prototype)||!R.available||!navigator.mediaDevices)throw Error();
    // An exposed speech API alone does not mean a redirected microphone exists.
    const inputs=await navigator.mediaDevices.enumerateDevices();
@@ -94,41 +234,223 @@ window.paaMeetingMedia = function media(root,input,status){
   }catch{status(L('دیکته محلی در این مرورگر یا زبان در دسترس نیست.','Local dictation unavailable for this browser or language.'))}
   finally{mic.disabled=false}
  });
+ // A single owner controls sound, captions and the speaking badge, even if
+ // browser voices become available during server playback.
+ const waiting=[];
+ let playing=null;
+ const cc=q('cc');
+ if(cc)cc.onchange=()=>{if(!cc.checked)q('captions').textContent=''};
+ function caption(words,index){
+  if(!cc?.checked||!words.length)return;
+  const start=Math.floor(Math.min(words.length-1,Math.max(0,index))/8)*8;
+  q('captions').textContent=words.slice(start,start+8).map(w=>w[0]).join(' ');
+ }
+ function nativeSpeech(item,list,stamp){
+  const {msg,keys}=item;
+  const idx=Math.max(0,keys.indexOf(msg.role));
+  const utter=new SpeechSynthesisUtterance(msg.text);
+  utter.voice=list.find(v=>v.voiceURI===chosen.get(msg.role))||list[idx%list.length];
+  utter.lang=utter.voice.lang;
+  utter.pitch=meetingRolePitch(idx);
+  utter.rate=Number(q('rate')?.value)||1;
+  utter.volume=Number(q('volume')?.value??1);
+  const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
+  const words=Array.from(msg.text.matchAll(/\S+/gu));
+  return new Promise((resolve,reject)=>{
+   let finished=false,index=0,timeout;
+   const active=()=>!finished&&playing===item&&stamp===sequence&&root.isConnected&&!document.hidden;
+   function done(error){
+    if(finished)return;
+    finished=true;clearTimeout(timeout);clearTimeout(pulse);
+    tile?.classList.remove('mt-voice','mt-articulate');
+    audio.dataset.queued='';
+    if(stamp===sequence)q('captions').textContent='';
+    if(error)reject(error);else resolve();
+   }
+   function beat(){
+    if(!active())return;
+    caption(words,index);clearTimeout(pulse);
+    tile?.classList.add('mt-articulate');
+    pulse=setTimeout(()=>tile?.classList.remove('mt-articulate'),380);
+   }
+   item.cancel=()=>done();
+   utter.onstart=utter.onresume=()=>{if(active()){tile?.classList.add('mt-voice');beat()}};
+   utter.onboundary=e=>{
+    if(!active())return;
+    while(index+1<words.length&&words[index+1].index<=e.charIndex)index++;
+    beat();
+   };
+   utter.onpause=()=>{if(active())tile?.classList.remove('mt-voice','mt-articulate')};
+   utter.onend=()=>done();
+   utter.onerror=()=>done(new Error('speech interrupted'));
+   audio.dataset.queued='yes';
+   timeout=setTimeout(()=>{done(new Error('speech timed out'));synth.cancel()},Math.max(12000,msg.text.length*220/utter.rate));
+   try{synth.speak(utter)}catch(error){done(error)}
+  });
+ }
  function silence(){
   sequence++;
+  const active=playing;playing=null;
+  active?.cancel?.();active?.resolve();
+  for(const item of waiting.splice(0))item.resolve();
+  synthesisRequest?.abort();output?.pause();output=null;
   if(pulse)clearTimeout(pulse);
   if(q('captions'))q('captions').textContent='';
   if(enabled||audio.dataset.queued==='yes')synth?.cancel();
   audio.dataset.queued='';
   root.querySelectorAll('.mt-voice').forEach(n=>n.classList.remove('mt-voice','mt-articulate'));
  }
- function speak(msg,keys){
-  if(!enabled||rec||document.hidden||!root.isConnected)return;
-  const list=voices();if(!list.length)return;
-  const idx=Math.max(0,keys.indexOf(msg.role));
-  const utter=new SpeechSynthesisUtterance(msg.text);
-  utter.voice=list[idx%list.length];utter.lang=utter.voice.lang;
-  const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
-  const stamp=sequence;
-  utter.voice=list.find(v=>v.voiceURI===chosen.get(msg.role))||utter.voice;
-  utter.lang=utter.voice.lang;utter.rate=Number(q('rate')?.value)||1;
-  utter.volume=Number(q('volume')?.value??1);
-  function beat(index){
-   if(stamp!==sequence||!root.isConnected||document.hidden)return;
-   if(q('cc')?.checked)q('captions').textContent=msg.text.slice(Math.max(0,index-24),index+95);
-   if(pulse)clearTimeout(pulse);
-   tile?.classList.add('mt-articulate');
-   pulse=setTimeout(()=>tile?.classList.remove('mt-articulate'),380);
+ async function drain(){
+  if(playing)return;
+  while(waiting.length){
+   const item=playing=waiting.shift(),stamp=sequence;
+   try{
+    if(enabled&&!rec&&!document.hidden&&root.isConnected){
+     const list=voices();
+     const canRetry=(unavailable.get(item.msg.role)||0)<=Date.now();
+     const onServer=!list.length||['server','video'].includes(q('playback')?.value);
+     if(onServer&&canRetry)await piper(item,stamp);
+     else if(list.length)await nativeSpeech(item,list,stamp);
+    }
+   }catch{
+    if(stamp===sequence)warn(L('پخش این پاسخ ممکن نشد. متن در گفتگو هست.','This reply could not play. Its text is in the discussion.'));
+   }finally{
+    item.resolve();
+    if(playing!==item)return;
+    playing=null;
+   }
   }
-  utter.onstart=()=>{if(stamp===sequence){tile?.classList.add('mt-voice');beat(0)}};
-  utter.onboundary=e=>beat(e.charIndex||0);
-  utter.onpause=()=>tile?.classList.remove('mt-voice','mt-articulate');
-  utter.onresume=utter.onstart;
-  utter.onend=utter.onerror=()=>{if(stamp===sequence){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}};
-  audio.dataset.queued='yes';synth.speak(utter);
  }
- const close=()=>{epoch++;rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera();silence();enabled=false;audio.setAttribute('aria-pressed','false')};
+ function speak(msg,keys){
+  if(!enabled||rec||document.hidden||!root.isConnected)return Promise.resolve();
+  // Preserve the original transcript and links. Only the spoken copy is cleaned.
+  const text=String(msg?.text||'').replace(/\[\[(?:ask|vote|invite):[^\]\n]+\]\]|\[[a-zA-Z]+:\d+\]/g,'').trim();
+  if(!text)return Promise.resolve();
+  const server=!voices().length||['server','video'].includes(q('playback')?.value);
+  const fragments=[];
+  let rest=text;
+  const max=server?3900:230;
+  while(rest.length>max){
+   const head=rest.slice(0,max);
+   let cut=Math.max(...['. ','؟ ','? ','! ','\n'].map(s=>head.lastIndexOf(s)))+1;
+   if(cut<max/3)cut=head.lastIndexOf(' ');
+   if(cut<1)cut=max-(/[\uD800-\uDBFF]$/.test(head)?1:0);
+   fragments.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trimStart();
+  }
+  if(rest)fragments.push(rest);
+  const done=Promise.all(fragments.map(part=>new Promise(resolve=>waiting.push({msg:{role:msg.role,text:part},keys,resolve}))));
+  void drain();
+  return done;
+ }
+ if(q('playback'))q('playback').onchange=()=>{silence();enable(warn);warn('')};
+ const close=()=>{epoch++;transcription?.abort();rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera();silence();enabled=false;label()};
  const hide=()=>{if(document.hidden)close()};
  document.addEventListener('visibilitychange',hide);
- return {speak,silence,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
+ return {speak,silence,enable,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
+};
+
+// No room, transcript or analysis is required for these checks.
+window.paaMeetingCheck=function(root,keys){
+ const L=(fa,en)=>paaLocalized(fa,en);
+ const q=k=>root.querySelector('[data-m="'+k+'"]');
+ const panel=q('checkMedia'),meter=q('checkLevel'),video=q('checkVideo'),stop=q('checkStop');
+ const note=text=>{q('checkStatus').textContent=text};
+ const synth=window.speechSynthesis;
+ let epoch=0,closed=false,stream,context,timer,frame,controller,audio,url,utter;
+ const active=id=>!closed&&epoch===id&&root.isConnected&&panel.open&&!document.hidden;
+ function reset(message=''){
+  epoch++;clearTimeout(timer);if(frame)cancelAnimationFrame(frame);frame=null;
+  controller?.abort();controller=null;
+  if(stream)for(const track of stream.getTracks()){track.onended=null;track.stop()}
+  stream=null;
+  if(context)void context.close().catch(()=>{});context=null;
+  if(utter){utter=null;synth?.cancel()}
+  if(audio){audio.onended=audio.onerror=null;audio.pause();audio=null}
+  if(url){URL.revokeObjectURL(url);url=null}
+  meter.hidden=video.hidden=stop.hidden=true;meter.value=0;video.srcObject=null;
+  note(message);
+ }
+ function begin(){
+  reset(L('در حال بررسی…','Checking…'));
+  const id=epoch;
+  stop.hidden=false;
+  timer=setTimeout(()=>{if(epoch===id)reset(L('زمان بررسی تمام شد.','Check timed out.'))},20000);
+  return id;
+ }
+ async function device(camera){
+  if(!active(epoch))return;
+  const id=begin();
+  try{
+   const next=await navigator.mediaDevices.getUserMedia(camera?{video:{width:{ideal:320},height:{ideal:240}},audio:false}:{video:false,audio:true});
+   if(!active(id)){next.getTracks().forEach(t=>t.stop());return}
+   stream=next;
+   for(const track of stream.getTracks())track.onended=()=>{if(active(id))reset(L('اتصال دستگاه قطع شد.','Device disconnected.'))};
+   if(camera){
+    video.muted=true;video.srcObject=stream;video.hidden=false;
+    await video.play();
+    if(active(id))note(L('تصویر فقط روی همین دستگاه نمایش داده می‌شود.','Preview stays on this device.'));
+    return;
+   }
+   context=new AudioContext();
+   const analyser=context.createAnalyser();
+   analyser.fftSize=1024;
+   context.createMediaStreamSource(stream).connect(analyser);
+   await context.resume();
+   if(!active(id))return;
+   const samples=new Float32Array(analyser.fftSize);
+   let signal=false;
+   meter.hidden=false;
+   note(L('چند کلمه بگویید. صدا ذخیره یا ارسال نمی‌شود.','Speak briefly. Audio is neither saved nor sent.'));
+   function sample(){
+    if(!active(id))return;
+    analyser.getFloatTimeDomainData(samples);
+    let sum=0;for(const value of samples)sum+=value*value;
+    const rms=Math.sqrt(sum/samples.length);
+    meter.value=Math.min(1,rms*6);
+    if(!signal&&rms>.008){signal=true;note(L('سیگنال میکروفون دریافت شد.','Microphone signal detected.'))}
+    frame=requestAnimationFrame(sample);
+   }
+   sample();
+   clearTimeout(timer);
+   timer=setTimeout(()=>{if(active(id))reset(signal?L('سیگنال دریافت شد. میکروفون بسته شد.','Signal detected. Microphone stopped.'):L('سیگنال کافی نبود. ورودی صدا را بررسی کنید.','Low signal. Check your input device.'))},6000);
+  }catch{if(active(id))reset(L('دستگاه یا مجوز در دسترس نیست. اتصال به دسکتاپ مجازی را بررسی کنید.','Device or permission unavailable. Check desktop redirection.'))}
+ }
+ async function preview(){
+  if(!active(epoch))return;
+  const id=begin(),locale=L('fa','en'),role=q('checkRole').value;
+  const text=L('سلام، نتیجهٔ تراکنش شمارهٔ صد و بیست و سه را در سرویس پرداخت بررسی کردم.','Hello, I checked transaction number one hundred and twenty-three in the payment service.');
+  const finish=()=>{if(active(id))reset(L('پخش پایان یافت. اگر صدا نشنیدید، خروجی صدا را بررسی کنید.','Playback ended. If you heard nothing, check your output.'))};
+  const fail=()=>{if(active(id))reset(L('پخش ممکن نشد. موتور صدا و خروجی دستگاه را بررسی کنید.','Playback unavailable. Check the voice engine and audio output.'))};
+  try{
+   const list=synth?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===locale)||[];
+   if(q('checkEngine').value!=='server'){
+    if(!list.length){reset(L('صدای فارسی محلی پیدا نشد. گزینهٔ سرور را امتحان کنید.','No local English voice found. Try the server option.'));return}
+    utter=new SpeechSynthesisUtterance(text);
+    const index=Math.max(0,keys.indexOf(role));
+    utter.voice=list[index%list.length];utter.lang=utter.voice.lang;
+    utter.pitch=meetingRolePitch(index);
+    utter.onend=finish;utter.onerror=fail;
+    note(L('پخش صدای محلی','Playing local voice'));synth.speak(utter);return;
+   }
+   controller=new AbortController();
+   const res=await fetch('/api/meetings/voice',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({locale,role,text})});
+   if(!res.ok)throw Error();
+   const blob=await res.blob();
+   if(!active(id))return;
+   url=URL.createObjectURL(blob);audio=new Audio(url);
+   audio.onended=finish;audio.onerror=fail;
+   note(L('پخش نمونهٔ سرور','Playing server sample'));await audio.play();
+  }catch{fail()}
+ }
+ q('checkMic').onclick=()=>device(false);
+ q('checkCamera').onclick=()=>device(true);
+ q('checkVoice').onclick=preview;
+ stop.onclick=()=>reset(L('بررسی متوقف شد.','Check stopped.'));
+ q('checkEngine').onchange=q('checkRole').onchange=()=>reset();
+ const hide=()=>{if(document.hidden)reset()};
+ const collapse=()=>{if(!panel.open||!panel.parentElement?.open)reset()};
+ panel.addEventListener('toggle',collapse);panel.parentElement?.addEventListener('toggle',collapse);
+ document.addEventListener('visibilitychange',hide);
+ reset();
+ return ()=>{closed=true;reset();document.removeEventListener('visibilitychange',hide);panel.removeEventListener?.('toggle',collapse);panel.parentElement?.removeEventListener('toggle',collapse)};
 };

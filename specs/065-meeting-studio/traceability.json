@@ -1,0 +1,118 @@
+{
+  "requirements": [
+    {
+      "requirement": "FR-001",
+      "task": "T001",
+      "code": [
+        "source/meeting_studio.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_cost.go",
+        "source/meetings.go",
+        "source/meeting_invitation.go",
+        "source/meeting_contract.go",
+        "source/meeting_selection.go",
+        "source/web/meeting_studio.js",
+        "source/web/meeting_stage.css"
+      ],
+      "tests": [
+        "TestStudioNames",
+        "TestStudioReportAndInvitation",
+        "TestStudioInviteHandoff",
+        "TestStudioDelegation"
+      ]
+    },
+    {
+      "requirement": "FR-002",
+      "task": "T002",
+      "code": [
+        "source/meeting_cost.go",
+        "source/meetings.go",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestStudioSpend"
+      ]
+    },
+    {
+      "requirement": "FR-003",
+      "task": "T003",
+      "code": [
+        "source/web/meeting_stage.css",
+        "source/web/meeting_media.js",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js",
+        "source/web/index.html",
+        "source/web/meeting_faces.css",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestStudioSurface",
+        "TestStudioVoiceFallback"
+      ]
+    },
+    {
+      "requirement": "FR-004",
+      "task": "T004",
+      "code": [
+        "source/meeting_documents.go",
+        "source/meeting_studio.go",
+        "source/meetings.go",
+        "source/web/meeting_tools.js",
+        "source/web/swagger_notification_reports.js"
+      ],
+      "tests": [
+        "TestStudioReceipt"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T008",
+      "code": [
+        "source/meeting_contract.go",
+        "source/meeting_worker.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_stage.css"
+      ],
+      "tests": [
+        "TestStudioContract"
+      ]
+    },
+    {
+      "requirement": "FR-006",
+      "task": "T009",
+      "code": [
+        "source/meeting_selection.go",
+        "source/meetings.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js",
+        "source/meeting_contract.go"
+      ],
+      "tests": [
+        "TestStudioSelection",
+        "TestStudioStartOnce",
+        "TestStudioOperationSelection",
+        "TestStudioVersionPicks"
+      ]
+    },
+    {
+      "requirement": "FR-007",
+      "task": "T010",
+      "code": [
+        "source/meeting_audio.go",
+        "source/web/meeting_media.js",
+        "source/web/meeting_stage.css",
+        "source/web/meeting_pcm.js",
+        "source/meeting_studio.go",
+        "source/tests/meeting-room.test.cjs",
+        "source/web/meetings.js"
+      ],
+      "tests": [
+        "TestStudioPCM",
+        "TestStudioVideoGuard"
+      ]
+    }
+  ]
+}

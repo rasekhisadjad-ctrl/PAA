@@ -1,0 +1,23 @@
+# Meeting studio
+
+Start is a deliberate action with visible destination. Budget -1 means no room spending limit. An explicitly selected audience always wins. Only an authorized host may add a new advisor or approve a write. Notifications expose authorized results to the owner only.
+
+Accepting a call opens a separate private room using the configured model and the named advisor. The host sees the destination first. The opening question uses at most 3200 characters of the approved document plus the selected room source. No microphone capture starts automatically.
+
+Only a Swagger-scope group may share the active team contract. Download requires existing authenticated team access. The model receives a bounded method/path sample with no raw files or examples. Never broaden a private conversation or explicit audience.
+
+GET /api/meetings/sources?analysisId=N returns safe labels with opaque references after authorization. Bind the selected subset on room creation. Reject stale or forged references. POST /api/meetings/transcribe receives bounded mono PCM at 16 kHz after microphone activation. Use an operator-supplied multilingual model, local process, deadline and temporary-file cleanup.
+
+Optional local video adapter. With explicitly selected server video and a configured renderer, call the operator-owned executable with positional arguments consisting of a known advisor key, a WAV path and a destination WebM path. It must mux the rendered animation and original speech into one playable WebM. Do not send images, credentials, transcripts or host camera frames to the renderer. Fall back to the original WAV on rendering failure.
+
+GET /api/meetings/sources?swaggerTeam=N lists method and path labels for the authorized active team version. A room with operation picks must use only those operation labels as contract evidence. Revalidate the active version before every turn. Peers may discuss shared results. Direct excerpts are filtered by specialty, not a separate user permission boundary.
+
+An invite with answerNow=true must match a pending proposal and an idle, open, non-private room. Schedule exactly one specialist, without manufacturing a host message. A plain invite never grants a paid turn. Record requester, turn, target, reason and outcome. Skip raw pre-join turns in subsequent prompts. Preserve the existing optimistic revision and per-turn budget checks.
+
+Use one playback queue per room. Speech completion or explicit cancellation releases each item. Browser boundary offsets refer to the current utterance. When word timings are unavailable show bounded phrases and label estimated timing in acceptance notes. Never utter control tags or indexed citation markers. Playback errors must not block later speakers. Hidden pages and stale responses cannot restart playback or reopen a device.
+
+Lobby device checks require a separate user action per device. Do not send microphone samples, camera frames, host profile or meeting content. A playback test uses a fixed synthetic phrase and an existing advisor key only. Prefer installed language-matched local voices in automatic mode. A server sample may use the existing authenticated voice route. No AI or room creation request is allowed. Report signal and playback separately from human quality assessment.
+
+The host can grant or revoke one admission and one metered reply per absent specialist in a group room. No grant is implicit. Model text cannot set the policy. Only a new proposal in an open group discussion may use the grant, once the speakers finish. Private rooms, polls, challenges, named turns and pending host questions are excluded. Explicit grant does not authorize editing documents or sharing additional sources.
+
+Optional historical Swagger selection binds references to team, version and selected data. Check both versions for a recorded comparison. Do not send raw payloads or credentials. Reject invalid, stale or cross-team selections. The existing active-only path must retain its drift checks.

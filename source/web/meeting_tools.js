@@ -66,7 +66,7 @@ const meetingTools=(()=>{
    el('approved').innerHTML=latest?`<details><summary>${esc(latest.title)} · ${L('تأییدشده','Approved')}</summary>${box(latest.at,latest.text)}</details>
     <div class="mt-bar"><select data-m="style" aria-label="${L('قالب خروجی','Output theme')}">${opt('system',L('سامانه','System'),style==='system')}${opt('dotin',L('داتین','Dotin'),style==='dotin')}</select>
     ${['md','docx','pdf'].map(x=>btn('file-'+x,x.toUpperCase())).join('')}</div>`:'';
-   el('diff').innerHTML=draft?box(L('مقصد و منبع','Destination and source'),[targets[draft.kind],m.source||m.title].join(' · '))+
+   el('diff').innerHTML=draft?box(L('کارشناس، مقصد و منبع','Advisor, destination and source'),[name(draft.advisor)||'',targets[draft.kind],m.source||m.title].join(' · '))+
     (draft.before?box(L('قبل','Before'),draft.before):'')+box(L('پیشنهاد','Proposed'),draft.title+'\n'+draft.text)+
     (locked?'':`<div class="mt-bar">${btn('approve',L('تأیید و اعمال','Approve and apply'),'primary')}${btn('revise',L('ویرایش','Edit'))}${btn('reject',L('رد','Reject'))}</div>`):'';
    el('versions').innerHTML=arr(m.documentHistory).slice().reverse().map(v=>`<details><summary>${esc(v.title)} · ${v.state==='approved'?L('اعمال شد','Applied'):L('رد شد','Rejected')}</summary>${box(esc(targets[v.kind]+' · '+v.at),v.text)}</details>`).join('');

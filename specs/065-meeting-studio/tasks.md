@@ -1,0 +1,30 @@
+# Delivery and verification
+
+- [x] T001 FR-001 Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context.
+- [x] T002 FR-002 Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
+- [x] T003 FR-003 Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.
+- [x] T004 FR-004 Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
+
+- [ ] T005 Validate live model names, responses, speech, microphone, camera, reconnection, real usage and Windows VDI.
+- [ ] T006 Complete animated faces, verify local microphone and speaker quality and package verified Persian voices for supported Windows configurations.
+
+- [x] T007 FR-004 Allow the host to accept a private AI call after approval and ask follow-up questions in a separate single-advisor room.
+
+- [x] T008 FR-005 Verify Persian formatting, missing contracts, private rooms, selected team, bounded disclosure and reviewer ordering.
+
+- [x] T009 FR-006 Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
+
+- [x] T010 FR-007 Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
+
+- [ ] T011 Complete independent acceptance of role-specific licensed speech packs and renderer assets, natural motion and accurate word timings. Confirm provider, VDI and release gates with real equipment.
+
+- [x] T012 FR-006 Bind operation-level picks to an authorized active Swagger version. Prevent broad fallback on version changes and route selected analysis collections by advisor specialty.
+
+- [x] T013 FR-001 Record the proposing turn, approval or dismissal, and queue one answer only on explicit host acceptance. Restrict pre-admission transcript access to an onboarding brief.
+
+- [x] T014 FR-007 Serialize greetings, live replies and visible worker updates across speech engines. Discard stale callbacks, advance captions on word boundaries and cancel safely on hide.
+
+- [x] T015 FR-007 Check local microphone signal, camera preview and role-specific voice playback before the host starts a paid discussion. Stop media on collapse, navigation, interruption and timeout.
+
+- [x] T016 FR-001 Support per-specialist host delegation for one invitation and answer at a safe group-round boundary. Preserve host-only decisions, dismissal and revocation.
+- [x] T017 FR-006 Select explicit historical Swagger versions and associated individual verified changes without silently broadening scope or using the active version in their place.
