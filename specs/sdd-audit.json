@@ -1,11 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Run the Windows meeting acceptance build for every branch source or packaging change",
+  "reason": "Keep package fixtures and Windows acceptance triggers aligned with embedded licensed fonts",
   "reviewedAt": "2026-12-19T22:22:27.484317Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
-    ".github/workflows/meeting-acceptance.yml": "a2dc1891325cf728e7f23925c5b761c1e7b6fb98dd71dd39c95023c2953bc84a",
+    ".github/workflows/meeting-acceptance.yml": "65b062e330cba2f0f72f4c86fc98949d2e06acd3a728225de26b0c932759b17e",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
@@ -41,7 +41,7 @@
     "scripts/test_draft_release.py": "1d25bbce14052322f2892687cdf1fac929a911fabb17b1f5c352fc6820b45f8f",
     "scripts/test_existing_package.py": "b6c2836ff49bead9876a26261728948be4d20a6ef770012bf5029960cfeff39c",
     "scripts/test_maintenance.py": "b5ce28ba3ab22da09e0bb5ca402545b29ded32dfb8953d67cec3822fdba0e2a3",
-    "scripts/test_package.py": "dd4e664c69809decdf0ff8707cad9ad3a992dce2310aae6817afcd48c5362125",
+    "scripts/test_package.py": "b0a3794ab0e5fbea8eb81434bea9b47417a02c902820244b17923f47aa2fa709",
     "scripts/test_project_skills.py": "06a63d5c351d011eb4c47f24ed70004f5f2173c758836580c4b2c3e5970de9a4",
     "scripts/test_repository_layout.py": "9c3ec930171a1efea9247ac6a5bbcd08b7191742f9c3e6b6cae8fc1ffa675d23",
     "scripts/test_validate_sdd.py": "72a2a5256a9a669bd88ff3c494bf92def0b5ec8484fb69be11807fc3e7b92f5c",
