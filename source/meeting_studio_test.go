@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -93,5 +95,42 @@ func TestStudioReportAndInvitation(t *testing.T) {
 	}
 	if !a.attachReport(u, &m, "daily", 10) || m.ReportDay == "" {
 		t.Fatal("missing daily")
+	}
+}
+
+func TestStudioContract(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	path := filepath.Join(t.TempDir(), "current.json")
+	if err := os.WriteFile(path, []byte(`{"openapi":"3.0.0","paths":{"/items":{"get":{"description":"SECRET","responses":{"200":{"description":"OK"}}}}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.store.state.Swagger = []SwaggerVersion{{ID: 9, VersionNo: 3, TeamID: 10, IsCurrent: true, Path: path}}
+	m := meetingRoom{TeamID: 10, Scope: "swagger", Roles: []string{"chair", "qa", "api"}}
+	m.prepareRound(meetingInput{Action: "ask", Text: "بررسی قرارداد"})
+	m.Pending = m.Pending[1:]
+	m.acceptTurn("chair", "سوئگر نداریم\n[[ask:host]]", "now")
+	if m.QuestionTo != "" || strings.Join(m.Pending, ",") != "api,qa,chair" {
+		t.Fatal(m.Pending)
+	}
+	a.loadContract(u, &m, "api")
+	if m.Contract == nil || m.Contract.ID != 9 || !strings.Contains(strings.Join(m.Contract.Operations, " "), "GET /items") {
+		t.Fatal(m.Contract)
+	}
+	m.Pending = m.Pending[1:]
+	m.acceptTurn("api", "نسخه فعال آماده است", "now")
+	raw, _ := m.meetingPrompt("qa", "")
+	if m.Shared[2].Version != 3 || !strings.Contains(raw, "/items") || strings.Contains(raw, "SECRET") {
+		t.Fatal("evidence")
+	}
+	for _, v := range []meetingRoom{{Scope: "swagger", TeamID: 20}, {Scope: "swagger", TeamID: 10, meetingLive: meetingLive{Private: true}}, {Scope: "daily", TeamID: 10}, {Scope: "swagger", TeamID: 11}} {
+		v.ReviewContract = true
+		a.loadContract(u, &v, "api")
+		if v.Contract != nil {
+			t.Fatal("scope")
+		}
+	}
+	if cleanMeetingReply("سلام ,  بچه ها ?\n\n\nAPI /a?b=1") != "سلام، بچه‌ها؟\n\nAPI /a?b=1" {
+		t.Fatal("format")
 	}
 }

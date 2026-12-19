@@ -10,7 +10,8 @@
         "source/meetings.go"
       ],
       "tests": [
-        "TestStudioNames", "TestStudioReportAndInvitation"
+        "TestStudioNames",
+        "TestStudioReportAndInvitation"
       ]
     },
     {
@@ -38,7 +39,8 @@
         "source/tests/meeting-room.test.cjs"
       ],
       "tests": [
-        "TestStudioSurface", "TestStudioVoiceFallback"
+        "TestStudioSurface",
+        "TestStudioVoiceFallback"
       ]
     },
     {
@@ -53,6 +55,21 @@
       ],
       "tests": [
         "TestStudioReceipt"
+      ]
+    },
+    {
+      "requirement": "FR-005",
+      "task": "T008",
+      "code": [
+        "source/meeting_contract.go",
+        "source/meeting_worker.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_stage.css"
+      ],
+      "tests": [
+        "TestStudioContract"
       ]
     }
   ]

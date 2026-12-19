@@ -95,6 +95,9 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 	}
 	context := map[string]any{"topic": m.Title, "turns": turns, "omittedTurns": len(m.Messages) - len(turns)}
 	context["speakerKey"] = role
+	if c := m.Contract; c != nil {
+		context["sharedContract"] = map[string]any{"version": c.Version, "operationSample": c.Operations}
+	}
 	context["roster"] = m.rosterData()
 	context["addressed"] = m.roundRecipients()
 	if profile, ok := m.Profiles[role]; ok {
@@ -111,7 +114,7 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["advisoryVotes"] = m.Votes
 	}
 	if evidence != "" {
-		if m.ReportScope=="" && m.Scope == "daily" && role != "minutes" {
+		if m.ReportScope == "" && m.Scope == "daily" && role != "minutes" {
 			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.
 			var parts map[string]json.RawMessage
 			if json.Unmarshal([]byte(evidence), &parts) == nil {

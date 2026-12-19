@@ -223,7 +223,7 @@ const paaMeetings=(()=>{
   const hints={
    '':L('پیوست اختیاری است. می‌توانید درباره هر موضوعی گفتگو کنید.','An analysis is optional. Discuss any topic.'),
    team:L('وضعیت تحلیل‌ها و موارد بازبینی باز در فضای فعلی','Analysis status and open reviews in this workspace'),
-   swagger:L('چهار رویداد اخیر، نمونه تغییرات و وضعیت اعتبار مقایسه','Four recent events, examples and verification status'),
+   swagger:L('تغییرات اخیر و نمونهٔ مسیرهای قرارداد فعال تیم برای مدل، فایل نسخه برای اعضای مجاز','Recent changes and active route samples for the model, file for authorized users'),
    models:L('مصرف، موفقیت و زمان پردازش تحلیل‌های قابل مشاهدهٔ تیم. دقت مدل اندازه‌گیری نشده است.','Usage, completion and processing time of visible team analyses. Accuracy is unmeasured.'),
    daily:L('فعالیت دیروز به وقت تهران، موانع باز، تصمیم‌های ثبت‌شده و پیشنهاد گام بعد','Yesterday in Tehran, open blockers, recorded decisions and proposed next steps')
   };
@@ -387,13 +387,24 @@ const paaMeetings=(()=>{
    q(root,'timer').textContent=[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n=>String(n).padStart(2,'0')).join(':');
   };
   tick();state.ticker=setInterval(tick,1000);
+  function messageBody(turn){
+   const text=turn.text||'';
+   if(!keys.includes(turn.role))return esc(text);
+   const blocks=text.split(/\n{2,}/).filter(Boolean);
+   return blocks.map(block=>'<p class="mt-prose" dir="'+(/[؀-ۿ]/.test(block)?'rtl':'auto')+'">'+block.split(/(\x60[^\x60\n]+\x60|(?:GET|POST|DELETE|PUT|PATCH) +\/[^\s]+|[a-zA-Z][\w./:-]*)/g).map((part,i)=>i%2?'<bdi dir="ltr">'+esc(part)+'</bdi>':esc(part)).join('')+'</p>').join('');
+  }
+  function contractCard(turn){
+   const card=m.shared?.[turn];
+   if(!card)return '';
+   return '<details class="mt-contract"><summary>'+esc(L('قرارداد فعال در زمان بررسی · نسخهٔ ','Contract at review · version ')+card.version)+'</summary>'+arr(card.operations).map(op=>'<div dir="ltr">'+esc(op)+'</div>').join('')+btn('contract-'+turn,L('دریافت همین نسخه','Download this version'))+'</details>';
+  }
   const renderLog=()=>{
    const dest=q(root,'log'),latest=q(root,'latest'),last=arr(m.messages).at(-1);
    latest.hidden=!last;
-   if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+esc(last.text)+'</div>';
+   if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+messageBody(last)+'</div>';
    q(root,'total').textContent=arr(m.messages).length+' / 120';
    dest.innerHTML=arr(m.messages).map((turn,i)=>`<article class="mt-msg mt-${esc(turn.role)}" style="--mc:${roles[turn.role]?.[4]||'var(--mt-accent)'}">
-    <header><b>${esc(name(turn.role))}</b><time>${esc(new Date(turn.at).toLocaleTimeString(L('fa-IR','en'),{hour:'2-digit',minute:'2-digit'}))}</time></header><div dir="auto">${esc(turn.text)}</div>${m.turnSources?.[i+1]?btn('proof-'+(i+1),L('بررسی شواهد نوبت ','Inspect evidence for turn ')+(i+1))+'<div hidden class="mt-proof" role="status"></div>':''}</article>`).join('')||`<div class="mt-empty">${meetingTools.mark()}<p>${L('از یک نفر یا چند نفر سؤال کنید.','Ask one or more participants a question.')}</p></div>`;
+    <header><b>${esc(name(turn.role))}</b><time>${esc(new Date(turn.at).toLocaleTimeString(L('fa-IR','en'),{hour:'2-digit',minute:'2-digit'}))}</time></header><div dir="auto">${messageBody(turn)}</div>${contractCard(i+1)}${m.turnSources?.[i+1]?btn('proof-'+(i+1),L('بررسی شواهد نوبت ','Inspect evidence for turn ')+(i+1))+'<div hidden class="mt-proof" role="status"></div>':''}</article>`).join('')||`<div class="mt-empty">${meetingTools.mark()}<p>${L('از یک نفر یا چند نفر سؤال کنید.','Ask one or more participants a question.')}</p></div>`;
    dest.scrollTop=dest.scrollHeight;
   };
   function updateMembers(){
@@ -482,6 +493,11 @@ const paaMeetings=(()=>{
   }
   async function act(key){
    if(studio.handle(key))return;
+   if(key.startsWith('contract-')){
+    const card=m.shared?.[Number(key.slice(9))];
+    if(card)await paaFileDownload('/api/teams/'+Number(card.team)+'/swagger-monitor/versions/'+Number(card.id)+'/download');
+    return
+   }
    if(key.startsWith('proof-')){
     const turn=Number(key.slice(6)),panel=q(root,'log').children[turn-1]?.querySelector('.mt-proof');
     if(!panel)return;

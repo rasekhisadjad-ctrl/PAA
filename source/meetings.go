@@ -45,11 +45,17 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
-	ReportTeam  int    `json:"reportTeam,omitempty"`
-	ReportScope string `json:"reportScope,omitempty"`
-	ReportDay   string `json:"reportDay,omitempty"`
-	Suggestion  string `json:"suggestion,omitempty"`
-	SuggestedBy string `json:"suggestedBy,omitempty"`
+	ContractPosted    bool                    `json:"contractPosted,omitempty"`
+	ReportFingerprint string                  `json:"reportFingerprint,omitempty"`
+	GroupRound        bool                    `json:"groupRound,omitempty"`
+	ReviewContract    bool                    `json:"reviewContract,omitempty"`
+	Contract          *meetingContract        `json:"contract,omitempty"`
+	Shared            map[int]meetingContract `json:"shared,omitempty"`
+	ReportTeam        int                     `json:"reportTeam,omitempty"`
+	ReportScope       string                  `json:"reportScope,omitempty"`
+	ReportDay         string                  `json:"reportDay,omitempty"`
+	Suggestion        string                  `json:"suggestion,omitempty"`
+	SuggestedBy       string                  `json:"suggestedBy,omitempty"`
 
 	Receipts []meetingReceipt `json:"receipts,omitempty"`
 
@@ -164,7 +170,11 @@ func (a *App) meetingEvidence(u *User, m *meetingRoom, includeExcerpt bool) (str
 		}
 		m.Fingerprint = base.Fingerprint
 		brief := meetingRoom{TeamID: m.ReportTeam, Scope: m.ReportScope, Day: m.ReportDay}
-		return a.meetingBrief(u, &brief, includeExcerpt)
+		result, allowed := a.meetingBrief(u, &brief, includeExcerpt)
+		if allowed && includeExcerpt {
+			m.ReportFingerprint = brief.Fingerprint
+		}
+		return result, allowed
 	}
 	if m.Scope != "" || m.TeamID != 0 {
 		return a.meetingBrief(u, m, includeExcerpt)
@@ -252,6 +262,8 @@ func (h *assistantHub) meetingList(prefix string) ([]meetingRoom, error) {
 		var m meetingRoom
 		if json.Unmarshal(raw, &m) == nil {
 			m.TurnSources = nil
+			m.Contract = nil
+			m.Shared = nil
 			m.Messages = nil
 			m.Documents = nil
 			m.Draft = nil
@@ -403,7 +415,11 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 		}
 		if readingSource {
 			turn, e := strconv.Atoi(r.URL.Query().Get("turn"))
-			if e != nil || turn < 1 || turn > len(m.Messages) || m.Fingerprint == "" || m.TurnSources[turn] != m.Fingerprint {
+			fingerprint := m.Fingerprint
+			if m.ReportTeam > 0 {
+				fingerprint = m.ReportFingerprint
+			}
+			if e != nil || turn < 1 || turn > len(m.Messages) || fingerprint == "" || m.TurnSources[turn] != fingerprint {
 				jsonError(w, 409, "منبع این نوبت در دسترس نیست")
 				return
 			}
@@ -627,6 +643,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 403, "فضای کاری تغییر کرده است")
 				return
 			}
+			a.loadContract(u, &m, role)
 			answer, e := a.meetingReply(turnCtx, cfg, u, &m, role, evidence, in.Locale)
 			if e == errMeetingBudget {
 				jsonError(w, 409, "بودجهٔ توکن برای نوبت بعد کافی نیست. بودجه را تغییر دهید یا نوبت‌ها را لغو کنید")

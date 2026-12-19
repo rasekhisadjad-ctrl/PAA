@@ -196,7 +196,7 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 
 // Restrict any extra report to one team for the lifetime of the transcript.
 func (a *App) attachReport(u *User, m *meetingRoom, scope string, id int) bool {
-	if id <= 0 || (scope != "daily" && scope != "models") || (m.TeamID != 0 && m.TeamID != id) || (m.ReportTeam != 0 && m.ReportTeam != id) {
+	if id <= 0 || (scope != "daily" && scope != "models" && scope != "swagger") || (m.TeamID != 0 && m.TeamID != id) || (m.ReportTeam != 0 && m.ReportTeam != id) {
 		return false
 	}
 	if m.AnalysisID != 0 {

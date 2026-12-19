@@ -109,6 +109,14 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	}
 	levels := []string{"Focus on the key decision.", "Use specialist evidence and precise source references.", "Test assumptions and edge cases.", "Give a falsifiable counterexample and explicit acceptance gate.", "Challenge the proposal as a red-team reviewer, test failure and recovery without inventing dissent."}
 	extra := " You are " + role + ". " + levels[m.Level] + " Address the previous question directly. Use only the selected language for all prose, including questions."
+	extra += " Use short, coherent paragraphs. In Persian use correct punctuation and half-spaces. Keep English identifiers intact. Give one point per line and number only multi-step actions. Ask a teammate first. Do not interrogate the host."
+	if m.ReviewContract {
+		if m.Contract == nil {
+			extra += " No readable active contract is verified yet. Do not claim a file was shared or invent API details. Identify the gap briefly."
+		} else {
+			extra += " The attached sharedContract is an authorized sample from the active team version, not a complete specification. The API advisor introduces it. Each peer checks a different concrete risk against the sample. The chair closes with next steps. Never assume an operation is absent from the complete document based on a sample."
+		}
+	}
 	if m.Voting {
 		return extra + " Give your own reasoned advisory vote without assuming agreement. End with exactly one separate line [[vote:yes]], [[vote:no]] or [[vote:abstain]]."
 	}
@@ -156,7 +164,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 					m.QuestionTo = target
 					m.Followups++
 					text = body
-					if target == "host" && len(m.Pending) > 0 {
+					if target == "host" && (len(m.Pending) > 0 || m.ReviewContract) {
 						m.QuestionTo = ""
 						m.AskedBy = ""
 					} else if target != "host" {
@@ -166,12 +174,29 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			}
 		}
 	}
+	if role != "minutes" {
+		text = cleanMeetingReply(text)
+	}
 	m.Messages = append(m.Messages, meetingMessage{role, assistantLimitText(text, 14000), at})
-	if m.Fingerprint != "" {
+	if role == "chair" && contractWord.MatchString(text) && contractGap.MatchString(text) {
+		m.requestContract()
+	}
+	if role == "api" && m.ReviewContract && m.Contract != nil && !m.ContractPosted {
+		m.ContractPosted = true
+		if m.Shared == nil {
+			m.Shared = map[int]meetingContract{}
+		}
+		m.Shared[len(m.Messages)] = *m.Contract
+	}
+	fingerprint := m.Fingerprint
+	if m.ReportTeam > 0 {
+		fingerprint = m.ReportFingerprint
+	}
+	if fingerprint != "" {
 		if m.TurnSources == nil {
 			m.TurnSources = make(map[int]string)
 		}
-		m.TurnSources[len(m.Messages)] = m.Fingerprint
+		m.TurnSources[len(m.Messages)] = fingerprint
 	}
 	if len(m.Pending) == 0 {
 		m.Voting = false
@@ -199,6 +224,13 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	m.Blind = 0
 	m.WorkerNote = ""
 	m.Voting = in.Action == "vote"
+	m.GroupRound = in.Action == "ask" && in.Target == "" && len(in.Roles) == 0 && len(targets) == len(m.Roles)
+	m.ReviewContract = false
+	m.ContractPosted = false
+	m.Contract = nil
+	if m.GroupRound && contractWord.MatchString(in.Text) {
+		m.requestContract()
+	}
 	if m.Voting {
 		m.BallotTurn = len(m.Messages) + 1
 	}

@@ -200,12 +200,12 @@ const meetingStudio=(()=>{
    return true;
   }
   async function report(text){
-   const m=read(),scope=/دیروز|yesterday/i.test(text)?'daily':/عملکرد.*(مدل|هوش)|(?:مدل|هوش).*عملکرد|model performance|compare models/i.test(text)?'models':'';
+   const m=read(),scope=/سو[ئاآ]?گر|سواگر|swagger|openapi/i.test(text)?'swagger':/دیروز|yesterday/i.test(text)?'daily':/عملکرد.*(مدل|هوش)|(?:مدل|هوش).*عملکرد|model performance|compare models/i.test(text)?'models':'';
    if(!scope||scope===(m.reportScope||m.scope))return {};
    const team=m.reportTeam||m.teamId||paaWorkspace()?.teamId;
    const teams=arr(await get('/teams')).filter(t=>!team||t.id===team);
    if(!teams.length){showNote(L('گزارش تیمی در دسترس نیست.','Team report unavailable.'));return {}}
-   const label=L('خلاصهٔ مجاز '+(scope==='daily'?'کارهای دیروز':'عملکرد مدل‌ها')+' برای مدل این جلسه ارسال شود؟','Share the authorized '+(scope==='daily'?'daily':'model performance')+' summary with the selected model?');
+   const label=L('خلاصهٔ مجاز '+(scope==='swagger'?'تغییرات و مسیرهای قرارداد فعال Swagger':scope==='daily'?'کارهای دیروز':'عملکرد مدل‌ها')+' برای مدل این جلسه ارسال شود؟','Share the authorized '+(scope==='swagger'?'Swagger changes and active paths':scope==='daily'?'daily':'model performance')+' summary with the selected model?');
    const title=t=>t.titleFa||t.name;
    const index=teams.length===1?(confirm(label+' '+title(teams[0]))?0:-1):Number(prompt(label+'\n'+teams.map((t,i)=>(i+1)+' · '+title(t)).join('\n')))-1;
    return teams[index]?{scope,teamId:teams[index].id}:null;

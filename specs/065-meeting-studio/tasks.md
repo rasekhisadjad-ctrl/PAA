@@ -9,3 +9,5 @@
 - [ ] T006 Complete animated faces, verify local microphone and speaker quality and package verified Persian voices for supported Windows configurations.
 
 - [x] T007 FR-004 Allow the host to accept a private AI call after approval and ask follow-up questions in a separate single-advisor room.
+
+- [x] T008 FR-005 Verify Persian formatting, missing contracts, private rooms, selected team, bounded disclosure and reviewer ordering.
