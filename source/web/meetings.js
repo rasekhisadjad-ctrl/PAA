@@ -419,7 +419,9 @@ const paaMeetings=(()=>{
    finally{busy=false;if(live())paint()}
   }
   const desk=meetingTools.tools({root,q,btn,opt,name,job,keys,field,read:()=>m,perform,note:s=>status(root,s)});
-  const studio=meetingStudio.attach({state,root,read:()=>m,q,keys,name,job,btn,perform,live,act,leave});
+  const studio=meetingStudio.attach({state,root,read:()=>m,q,keys,name,job,btn,perform,live,act,leave,enterPrivate:id=>{
+   entry=id;meetingStudio.ring();go('/meetings?room='+id);
+  }});
   function poll(){
    clearTimeout(state.poll);
    state.poll=setTimeout(async()=>{

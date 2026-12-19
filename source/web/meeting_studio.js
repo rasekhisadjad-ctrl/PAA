@@ -25,7 +25,7 @@ const meetingStudio=(()=>{
    node.innerHTML=rows.map(v=>`<article class="mt-inbox"><b>${esc(v.name)}</b> · ${esc(result(v.kind))}<p dir="auto">${esc(v.title)}</p><a data-nav href="${link(v)}">${L('مشاهدهٔ کار و پیام خصوصی','Open work and private message')}</a></article>`).join('')||L('هنوز کاری تأیید نشده است.','No approved work yet.');
   }catch{node.textContent=L('دریافت پیام‌ها ممکن نشد.','Messages unavailable.')}
  }
- function attach({state,root,read,q,keys,name,job,btn,perform,live,act,leave}){
+ function attach({state,root,read,q,keys,name,job,btn,perform,live,act,leave,enterPrivate}){
   const el=k=>q(root,k),find=s=>root.querySelector(s),button=k=>find('[data-do="'+k+'"]');
   const top=find('.mt-head .mt-buttons'),floor=find('.mt-floor'),thread=find('.mt-thread');
   const drawers={};
@@ -72,8 +72,28 @@ const meetingStudio=(()=>{
    const d=arr(read().documentHistory).find(d=>d.id===v.id&&d.state==='approved');if(!d)return;
    const note=v.name+' · '+result(v.kind)+' — '+v.title;
    receiptBox.className='mt-item';
-   receiptBox.innerHTML=`<small>${L('پیام خصوصی','Private message')}</small><p>${esc(note)}</p><div dir="auto">${esc(d.text)}</div>${btn('listen',L('شنیدن توضیح','Listen'))}${v.analysisId&&['rule','review','reviewEdit'].includes(v.kind)?`<a data-nav href="/analysis/${Number(v.analysisId)}${v.kind==='rule'?'':'?tab=review'}">${L('مشاهدهٔ تحلیل','View analysis')}</a>`:''}`;
+   receiptBox.innerHTML=`<small>${L('پیام خصوصی','Private message')}</small><p>${esc(note)}</p><div dir="auto">${esc(d.text)}</div>${btn('listen',L('شنیدن توضیح','Listen'))}${btn('privateCall',L('پذیرش تماس خصوصی','Accept private call'),'primary')}${v.analysisId&&['rule','review','reviewEdit'].includes(v.kind)?`<a data-nav href="/analysis/${Number(v.analysisId)}${v.kind==='rule'?'':'?tab=review'}">${L('مشاهدهٔ تحلیل','View analysis')}</a>`:''}`;
    receiptBox.querySelector('button').onclick=()=>{state.media?.enable(showNote);state.media?.speak({role:v.advisor,text:note+'. '+d.text.slice(0,480)},keys)};
+   const call=receiptBox.querySelector('[data-do=privateCall]');
+   call.onclick=async e=>{
+    e.stopPropagation();
+    const m=read();
+    if(call.disabled||!live()||!call.isConnected)return;
+    const excerpt=Array.from(d.text).slice(0,3200).join('');
+    const ask=L('این کار تأیید و ثبت شده. خودمونی توضیح بده چی عوض شده و قدم بعدی چیه. فقط بر اساس همین گزیده جواب بده.', 'This work was approved and saved. Explain what changed and what to do next using only this excerpt.');
+    const disclosure=L('برای گفت‌وگوی خصوصی، گزیدهٔ کار و منبع جلسه با این مدل به اشتراک گذاشته می‌شود.','The work excerpt and meeting source will be shared with this model for the private conversation.');
+    if(!confirm(disclosure+' '+m.model+' · '+v.name))return;
+    call.disabled=true;
+    try{
+     const profile={...m.profiles?.[v.advisor],name:v.name,face:m.profiles?.[v.advisor]?.face??keys.indexOf(v.advisor)};
+     const room=await post('/meetings',{title:Array.from(v.name+' · '+v.title).slice(0,176).join(''),roles:[v.advisor],profiles:{[v.advisor]:profile},private:true,connectionId:m.connectionId,model:m.model,locale:L('fa','en'),consent:true,budget:m.budget,analysisId:m.analysisId||0,scope:m.analysisId?'':(m.scope||m.reportScope||''),teamId:m.teamId||(!m.analysisId&&m.reportTeam)||0});
+     if(!live())return;
+     const text=ask+' '+result(v.kind)+'\n'+excerpt;
+     await post('/meetings/'+room.id,{action:'ask',revision:room.revision,locale:L('fa','en'),target:v.advisor,text});
+     if(live())enterPrivate(room.id);
+    }catch{if(live())alert(L('تماس برقرار نشد. دسترسی منبع و مدل را بررسی کنید.','Call unavailable. Check source and model access.'))}
+    finally{call.disabled=false}
+   };
    if(!read().ended)state.media?.speak({role:v.advisor,text:note},keys);
   }
   function sync(busy){
@@ -147,6 +167,7 @@ const meetingStudio=(()=>{
    if(m.ended||m.archived)return;
    state.media?.enable?.(showNote);
    if(!state.fresh)return;
+   if(m.private&&m.pending?.length){void act('resume');return}
    const list=m.roles.slice();joining=true;
    const tile=k=>find('.mt-seat[data-role="'+k+'"]');
    list.forEach(k=>tile(k)?.classList.add('mt-arriving'));

@@ -6,4 +6,6 @@
 - [x] T004 FR-004 Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
 
 - [ ] T005 Validate live model names, responses, speech, microphone, camera, reconnection, real usage and Windows VDI.
-- [ ] T006 Complete animated faces, interactive private calls and package verified Persian voices for supported Windows configurations.
+- [ ] T006 Complete animated faces, verify local microphone and speaker quality and package verified Persian voices for supported Windows configurations.
+
+- [x] T007 FR-004 Allow the host to accept a private AI call after approval and ask follow-up questions in a separate single-advisor room.
