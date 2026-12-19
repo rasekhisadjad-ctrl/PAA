@@ -1,11 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Embed reviewed Vazirmatn 33.0.3 with OFL license and enforce Windows package validation",
+  "reason": "Run the Windows meeting acceptance build for every branch source or packaging change",
   "reviewedAt": "2026-12-19T22:22:27.484317Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
-    ".github/workflows/meeting-acceptance.yml": "d79597350a32230403f9c29db0b58fbd8d0108333eb5e8e4b10fadf9995f6c35",
+    ".github/workflows/meeting-acceptance.yml": "a2dc1891325cf728e7f23925c5b761c1e7b6fb98dd71dd39c95023c2953bc84a",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",

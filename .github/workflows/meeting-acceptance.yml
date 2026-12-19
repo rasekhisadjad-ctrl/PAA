@@ -2,7 +2,12 @@ name: Meeting studio Windows acceptance build
 on:
   push:
     branches: [feat/065-meeting-studio]
-    paths: [.github/workflows/meeting-acceptance.yml]
+    paths:
+      - .github/workflows/meeting-acceptance.yml
+      - scripts/maintenance.py
+      - source/**
+      - THIRD_PARTY_NOTICES.txt
+      - docs/SOURCE_ASSET_NOTICE_FA.md
 permissions:
   contents: read
 jobs:
