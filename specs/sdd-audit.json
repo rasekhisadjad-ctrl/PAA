@@ -1,6 +1,6 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Correct font build metadata and assert that packaged visual assets report no missing font",
+  "reason": "Record successful embedded-font Windows candidate and verified package checksum",
   "reviewedAt": "2026-12-19T22:22:27.484317Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
@@ -23,7 +23,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "9ad85206be64fad1f029912efe4cc2fbcc1643b331adbf39ac83e723f1f3dee0",
+    "WORKBOARD.md": "b4d9e70b9c6b7173bdf38577777facf3ef886e362b2b88125a28fd44b59c579e",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",
@@ -701,6 +701,6 @@
     "source/web/Vazirmatn-OFL.txt": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
     "source/web/Vazirmatn.ttf": "696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
-    "specs/065-meeting-studio/convergence-report.md": "522bc1b8918dcb58ddc711fa158558d27a36759e50f6f8dd8689b1c08e3ea1d8"
+    "specs/065-meeting-studio/convergence-report.md": "53263ca0a8efe1bddfe0985d7faeb55ea6a7cd1ffaecac5739888ec7938d56ec"
   }
 }
