@@ -195,3 +195,10 @@ body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){visibility:hidden}
 .mt-immersive .mt-invite-context{flex:1 0 100%;min-width:0;overflow-wrap:anywhere;line-height:1.75}
 .mt-immersive .mt-invite-context p,.mt-immersive .mt-invite-log p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
 .mt-immersive .mt-invite-log article{border-block-end:1px solid var(--mt-border);padding-block:10px}
+.meeting .mt-device-check{margin-block:12px;padding:12px;border:1px solid var(--mt-border);border-radius:14px;min-width:0}
+.meeting .mt-device-check summary{cursor:pointer;font-weight:600}
+.meeting .mt-device-check .mt-bar{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+.meeting .mt-device-check output{line-height:1.9;overflow-wrap:anywhere}
+.meeting .mt-device-check :is(video,meter):not([hidden]){display:block;width:min(100%,320px);margin:10px auto}
+.meeting .mt-device-check video{border-radius:12px;background:#0d1622;aspect-ratio:4/3;object-fit:cover}
+.meeting .mt-device-check [hidden]{display:none!important}

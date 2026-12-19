@@ -9,3 +9,5 @@ Reuse workspace guards for every source read. Avoid raw document and telemetry d
 Store the admission boundary independently of the ephemeral arrival brief. Use the existing next-turn endpoint for approved responses. Exercise duplicate, stale, private, dismiss, busy and history boundaries.
 
 Test playback independently of the AI endpoint using deterministic utterance callbacks and local synthetic WAV/WebM fixtures. Verify muted and cancelled queues, mixed Persian/Latin text, visible worker deltas and late callbacks. Keep device and human voice acceptance separate.
+
+Use the existing media component script for an optional preflight under the lobby gear. Check late permission grants and disconnected tracks, voice unavailability, locale and teardown with browser fixtures. Keep user equipment acceptance separate.

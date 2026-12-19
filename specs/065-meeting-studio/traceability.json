@@ -104,7 +104,8 @@
         "source/web/meeting_stage.css",
         "source/web/meeting_pcm.js",
         "source/meeting_studio.go",
-        "source/tests/meeting-room.test.cjs"
+        "source/tests/meeting-room.test.cjs",
+        "source/web/meetings.js"
       ],
       "tests": [
         "TestStudioPCM",

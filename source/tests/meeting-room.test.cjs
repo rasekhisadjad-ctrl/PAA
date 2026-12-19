@@ -204,3 +204,58 @@ test('long Persian replies keep all phrases in sequence before the next speaker'
  assert.equal(utterances.slice(0,-1).map(u=>u.text).join(' '),text);
  media.close();
 });
+
+function preflightFixture(devices){
+ const fields={};
+ for(const k of ['checkMedia','checkMic','checkCamera','checkVoice','checkStatus','checkStop','checkLevel','checkVideo','checkEngine','checkRole'])fields[k]={open:true,hidden:false,value:'',setAttribute(){},addEventListener(){}};
+ fields.checkRole.value='api';
+ const handlers={},utterances=[],requests=[];
+ const document={hidden:false,addEventListener:(k,v)=>handlers[k]=v,removeEventListener:k=>delete handlers[k]};
+ const context={window:{speechSynthesis:{getVoices:()=>[{localService:false,lang:'fa'},{localService:true,lang:'fa-IR'}],speak:u=>utterances.push(u),cancel(){}}},
+  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},document,navigator:{mediaDevices:devices},paaLocalized:fa=>fa,
+  token:()=>'',fetch:async(url,opts)=>{requests.push([url,JSON.parse(opts.body)]);return {ok:false}},AbortController,setTimeout,clearTimeout};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const root={isConnected:true,querySelector:s=>fields[s.split('"')[1]]};
+ const close=context.window.paaMeetingCheck(root,['chair','api']);
+ return {fields,handlers,close,utterances,requests,document};
+}
+
+test('device checks release a late microphone grant on navigation without sending audio',async()=>{
+ let resolve,stops=0;
+ const {fields,close,requests}=preflightFixture({getUserMedia:()=>new Promise(r=>resolve=r)});
+ const grant=fields.checkMic.onclick();
+ close();resolve({getTracks:()=>[{stop(){stops++}}]});await grant;
+ assert.equal(stops,1);assert.deepEqual(requests,[]);
+});
+
+test('preview respects language, keeps hidden devices off and only sends a fixed server sample',async()=>{
+ const {fields,handlers,close,utterances,requests,document}=preflightFixture({getUserMedia:async()=>{throw Error('denied')}});
+ await fields.checkCamera.onclick();
+ assert.equal(fields.checkVideo.hidden,true);
+ fields.checkVoice.onclick();
+ assert.equal(utterances[0].voice.localService,true);
+ assert.match(utterances[0].text,/تراکنش/);
+ document.hidden=true;handlers.visibilitychange();
+ assert.equal(fields.checkStop.hidden,true);
+ await fields.checkVoice.onclick();assert.equal(utterances.length,1);
+ document.hidden=false;
+ fields.checkEngine.value='server';
+ await fields.checkVoice.onclick();
+ assert.equal(requests.length,1);assert.equal(requests[0][0],'/api/meetings/voice');
+ assert.deepEqual(requests[0][1],{locale:'fa',role:'api',text:utterances[0].text});
+ close();
+});
+
+test('losing a redirected camera releases preview and restores a usable lobby',async()=>{
+ const track={stop(){this.stopped=true}};
+ const {fields,close,requests}=preflightFixture({getUserMedia:async()=>({getTracks:()=>[track]})});
+ fields.checkVideo.play=async()=>{};
+ await fields.checkCamera.onclick();
+ assert.equal(fields.checkVideo.hidden,false);
+ track.onended();
+ assert.equal(track.stopped,true);
+ assert.equal(fields.checkVideo.srcObject,null);
+ assert.equal(fields.checkStop.hidden,true);
+ assert.equal(requests.length,0);
+ close();
+});

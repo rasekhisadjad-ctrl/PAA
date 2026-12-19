@@ -139,7 +139,7 @@ const paaMeetings=(()=>{
   document.body.classList.remove('in-meeting');
   clearTimeout(watcher);watchVersion++;
   if(!current)return;
-  if(current.frame)cancelAnimationFrame(current.frame);clearInterval(current.ticker);clearTimeout(current.poll);current.stop=true;current.abort?.abort();current.media?.close();current=null;
+  if(current.frame)cancelAnimationFrame(current.frame);clearInterval(current.ticker);clearTimeout(current.poll);current.stop=true;current.abort?.abort();current.media?.close();current.closeCheck?.();current=null;
  }
  async function mount(root){
   leave();
@@ -205,10 +205,28 @@ const paaMeetings=(()=>{
    ${picker(p,cs)}
    ${field(L('بودجهٔ تقریبی کل جلسه (توکن)','Estimated meeting budget (tokens)'),`<select data-m="budget">${[-1,4000,12000,24000,48000,100000].map(n=>opt(n,n<0?L('نامحدود در جلسه','No room limit'):n,n===-1)).join('')}</select>`)}
    <small data-m="cost"></small>
+   <details class="mt-device-check" data-m="checkMedia">
+    <summary>${L('بررسی صدا و تصویر پیش از ورود','Check audio and video before joining')}</summary>
+    <p>${L('این بررسی جلسه‌ای نمی‌سازد. میکروفون و دوربین فقط روی این دستگاه بررسی می‌شوند. برای صدای سرور فقط جملهٔ نمونه و نقش ارسال می‌شود.','No meeting is created. Microphone and camera checks stay on this device. Server playback sends only a sample phrase and role for this language.')}</p>
+    <div class="mt-grid">
+     ${field(L('صدای نمونه','Sample voice'),`<select data-m="checkRole">${keys.map(k=>opt(k,name(k))).join('')}</select>`)}
+     ${field(L('موتور پخش نمونه','Sample engine'),`<select data-m="checkEngine">${opt('local',L('روی دستگاه','On device'))}${opt('server',L('سرور PAA','PAA server'))}</select>`)}
+    </div>
+    <div class="mt-bar">
+     <button type="button" class="btn ghost" data-m="checkVoice">${L('پخش نمونه','Play sample')}</button>
+     <button type="button" class="btn ghost" data-m="checkMic">${L('میکروفون · ۶ ثانیه','Microphone · 6 seconds')}</button>
+     <button type="button" class="btn ghost" data-m="checkCamera">${L('پیش‌نمایش دوربین','Camera preview')}</button>
+     <button type="button" hidden class="btn ghost" data-m="checkStop">${L('توقف','Stop')}</button>
+    </div>
+    <output role="status" data-m="checkStatus"></output>
+    <meter min="0" max="1" hidden data-m="checkLevel" aria-label="${L('سطح صدا','Input level')}"></meter>
+    <video hidden muted playsinline data-m="checkVideo"></video>
+   </details>
    </details><p class="mt-disclosure" data-m="destination"></p>
    <div class="mt-bar">${btn('start',L('شروع جلسه','Start meeting'),'primary')}<span role="status" data-m="note"></span></div></section>
    <aside><div data-m="preview"></div><section class="mt-panel"><h2>${L('جلسه‌های قبلی','Recent meetings')}</h2><input data-m="search" aria-label="${L('جستجو','Search')}" placeholder="${L('جستجو بر اساس موضوع','Search by topic')}"><div data-m="history"></div></section></aside></div>`;
   const read=bindPicker(root,p,cs);
+  state.closeCheck=window.paaMeetingCheck(root,keys);
   function destination(){const choice=read();q(root,'destination').textContent=L('با شروع، اعضا خودکار با این مدل گفتگو می‌کنند و منابع انتخابی ارسال می‌شوند • ','Starting opens an automatic discussion and shares selected sources with ')+(choice.model||L('مدل انتخاب نشده','Choose a model'))}
   destination();
   function editAdvisor(){
@@ -308,6 +326,7 @@ const paaMeetings=(()=>{
     try{
      await request('/meetings/settings',{method:'PUT',body:JSON.stringify({...p,profiles:copy})});
      profiles=copy;editAdvisor();lastPreview=undefined;
+     q(root,'checkRole').options[keys.indexOf(k)].textContent=name(k);
      const row=checks.find(i=>i.value===k).parentElement;
      row.querySelector('b').textContent=name(k);row.querySelector('small').textContent=job(k);row.title=job(k);
      refresh();status(root,L('شخصیت ذخیره شد.','Advisor saved.'));
@@ -325,6 +344,7 @@ const paaMeetings=(()=>{
    if(!body.title||!body.roles.length||!body.connectionId||!body.model)return status(root,L('موضوع، اعضا و مدل را بررسی کنید.','Check topic, members and model.'));
    try{
     b.disabled=true;
+    q(root,'checkStop').click();q(root,'checkMedia').open=false;
     const m=await post('/meetings',body);
     if(state===current){entry=m.id;meetingStudio.ring();go('/meetings?room='+m.id)}
    }catch(err){status(root,err.message)}finally{b.disabled=false}
