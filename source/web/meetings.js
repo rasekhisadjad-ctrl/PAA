@@ -258,27 +258,52 @@ const paaMeetings=(()=>{
   }
   const parts=q(root,'parts'),subsetMode=q(root,'subsetMode'),items=q(root,'items');
   let selectionKey='',loadSequence=0;
+  const version=document.createElement('select'),filter=document.createElement('input');
+  version.setAttribute('aria-label',L('نسخهٔ قرارداد','Contract version'));
+  filter.type='search';filter.placeholder=L('جستجو در منابع','Search sources');
+  filter.setAttribute('aria-label',filter.placeholder);
+  version.hidden=filter.hidden=true;items.before(version,filter);
+  filter.oninput=()=>{
+   const value=filter.value.toLowerCase().trim();
+   for(const node of items.querySelectorAll('label'))node.hidden=!node.textContent.toLowerCase().includes(value);
+  };
+  async function loadItems(seq){
+   items.replaceChildren();filter.value='';filter.hidden=true;
+   items.textContent=L('در حال بررسی منابع…','Reading sources…');
+   try{
+    const rows=arr(await get('/meetings/sources?'+(scope.value==='swagger'?'swaggerTeam='+Number(team.value)+'&version='+Number(version.value||0):'analysisId='+Number(source.value))));
+    if(seq!==loadSequence||!root.isConnected)return;
+    const kinds={swaggerChange:L('تغییر تأییدشده','Verified change'),swagger:'Swagger',businessRules:L('قاعده','Rule'),scenarios:L('سناریو','Scenario'),conflicts:L('تعارض','Conflict'),services:L('سرویس','Service'),review:L('بازبینی','Review')};
+    items.innerHTML=rows.map(v=>`<label class="mt-check"><input type="checkbox" value="${esc(v.ref)}"><span>${esc(kinds[v.kind])} · ${Number(v.position)} — <bdi>${esc(v.label)}</bdi></span></label>`).join('')||L('موردی پیدا نشد.','No items available.');
+    filter.hidden=rows.length<2;filter.oninput();
+   }catch{if(seq===loadSequence)items.textContent=L('دریافت منابع ممکن نشد.','Sources unavailable.')}
+  };
+
+  version.onchange=()=>loadItems(++loadSequence);
   subsetMode.onclick=async()=>{
    const seq=++loadSequence;
    items.hidden=!items.hidden;
    subsetMode.setAttribute('aria-pressed',String(!items.hidden));
    subsetMode.textContent=items.hidden?L('انتخاب موارد مشخص','Choose specific items'):L('بازگشت به گزیدهٔ پیش‌فرض','Use default excerpt');
-   items.replaceChildren();
+   items.replaceChildren();version.replaceChildren();version.hidden=filter.hidden=true;
    if(items.hidden)return;
-   items.textContent=L('در حال بررسی منابع…','Reading sources…');
-   try{
-    const rows=arr(await get('/meetings/sources?'+(scope.value==='swagger'?'swaggerTeam='+Number(team.value):'analysisId='+Number(source.value))));
-    if(seq!==loadSequence||!root.isConnected)return;
-    const kinds={swagger:'Swagger',businessRules:L('قاعده','Rule'),scenarios:L('سناریو','Scenario'),conflicts:L('تعارض','Conflict'),services:L('سرویس','Service'),review:L('بازبینی','Review')};
-    items.innerHTML=rows.map(v=>`<label class="mt-check"><input type="checkbox" value="${esc(v.ref)}"><span>${esc(kinds[v.kind])} · ${Number(v.position)} — <bdi>${esc(v.label)}</bdi></span></label>`).join('')||L('موردی پیدا نشد.','No items available.');
-   }catch{if(seq===loadSequence)items.textContent=L('دریافت منابع ممکن نشد.','Sources unavailable.')}
+   if(scope.value==='swagger'){
+    items.textContent=L('در حال بررسی نسخه‌ها…','Checking versions…');
+    try{
+     const versions=arr(await get('/meetings/sources?swaggerTeam='+Number(team.value)+'&versions=1'));
+     if(seq!==loadSequence||!root.isConnected)return;
+     version.innerHTML=opt('0',L('نسخهٔ فعال','Active version'))+versions.map(v=>opt(v.id,L('نسخهٔ ','Version ')+v.version+' · '+String(v.createdAt||'').slice(0,10))).join('');
+     version.hidden=false;
+    }catch{if(seq===loadSequence)items.textContent=L('نسخه‌ها در دسترس نیستند.','Versions unavailable.');return}
+   }
+   await loadItems(seq);
   };
   function applyScope(){
    const mode=scope.value;
    const key=mode==='swagger'&&team.value?'swagger-'+team.value:mode?'':source.value;
    parts.hidden=!key;
    if(selectionKey!==key){
-    selectionKey=key;loadSequence++;items.replaceChildren();items.hidden=true;parts.open=false;
+    selectionKey=key;loadSequence++;items.replaceChildren();version.hidden=filter.hidden=true;version.replaceChildren();items.hidden=true;parts.open=false;
     subsetMode.setAttribute('aria-pressed','false');subsetMode.textContent=L('انتخاب موارد مشخص','Choose specific items');
    }
    team.parentElement.hidden=!mode;source.parentElement.hidden=!!mode;
@@ -338,6 +363,7 @@ const paaMeetings=(()=>{
    if(type.value==='10'&&picked().length!==1)return status(root,L('فقط یک نفر را برای جلسه خصوصی انتخاب کنید.','Select one advisor for a private meeting.'));
    const body={...read(),profiles,private:type.value==='10',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value?Number(team.value):0,budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
    if(!parts.hidden&&!items.hidden){
+    if(body.scope==='swagger')body.swaggerVersionId=Number(version.value||0);
     body.picks=[...items.querySelectorAll('input:checked')].map(x=>x.value);
     if(!body.picks.length||body.picks.length>20)return status(root,L('یک تا بیست مورد انتخاب کنید.','Select 1–20 items.'));
    }
@@ -449,7 +475,7 @@ const paaMeetings=(()=>{
   function contractCard(turn){
    const card=m.shared?.[turn];
    if(!card)return '';
-   return '<details class="mt-contract"><summary>'+esc(L('قرارداد فعال در زمان بررسی · نسخهٔ ','Contract at review · version ')+card.version)+'</summary>'+arr(card.operations).map(op=>'<div dir="ltr">'+esc(op)+'</div>').join('')+btn('contract-'+turn,L('دریافت همین نسخه','Download this version'))+'</details>';
+   return '<details class="mt-contract"><summary>'+esc(L('قرارداد انتخابی · نسخهٔ ','Selected contract · version ')+card.version)+'</summary>'+[...arr(card.operations),...arr(card.changeLabels)].map(op=>'<div dir="ltr">'+esc(op)+'</div>').join('')+btn('contract-'+turn,L('دریافت همین نسخه','Download this version'))+'</details>';
   }
   const renderLog=()=>{
    const dest=q(root,'log'),expanded=Array.from(dest.querySelectorAll('.mt-contract[open] button'),b=>b.dataset.do),latest=q(root,'latest'),last=arr(m.messages).at(-1);
@@ -499,7 +525,8 @@ const paaMeetings=(()=>{
      if(!live())return;
      if(next.revision<m.revision)return;
      const added=arr(next.messages).slice(arr(m.messages).length);
-     m=next;renderLog();desk();paint();
+     const joined=next.roles.length!==m.roles.length;
+     m=next;if(joined)updateMembers();renderLog();desk();paint();
      if(!m.ended&&!m.archived&&!document.hidden){
       for(const row of added)if(keys.includes(row.role)||row.role==='minutes')state.media?.speak(row,keys);
      }
@@ -542,12 +569,13 @@ const paaMeetings=(()=>{
     const next=await post('/meetings/'+m.id,{action,revision:m.revision,locale:L('fa','en'),...more},{background:true,signal:abort.signal});
     if(!live())return;
     if(action==='delete')return go('/meetings');
+    const added=arr(next.messages).slice(arr(m.messages).length),joined=next.roles.length!==m.roles.length;
     m=next;profiles=m.profiles||{};
-    if(['invite','removeMember','renameAdvisor'].includes(action))updateMembers();renderLog();desk();
+    if(joined||['invite','removeMember','renameAdvisor'].includes(action))updateMembers();renderLog();desk();
     if(action==='decision'&&m.draft)studio.panel('work');
     if(action==='approve')studio.receipt(m.receipts?.at(-1));
     if(action==='invite'&&more.text)state.media?.speak(m.messages.at(-1),keys);
-    if(['next','minutes'].includes(action))state.media?.speak(m.messages.at(-1),keys);
+    if(['next','minutes'].includes(action))for(const row of added)state.media?.speak(row,keys);
    }finally{clearTimeout(timer)}
   }
   async function act(key){

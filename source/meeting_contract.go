@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"regexp"
 	"slices"
@@ -9,10 +10,12 @@ import (
 )
 
 type meetingContract struct {
-	Team       int      `json:"team"`
-	ID         int      `json:"id"`
-	Version    int      `json:"version"`
-	Operations []string `json:"operations"`
+	Historical   bool     `json:"historical,omitempty"`
+	ChangeLabels []string `json:"changeLabels,omitempty"`
+	Team         int      `json:"team"`
+	ID           int      `json:"id"`
+	Version      int      `json:"version"`
+	Operations   []string `json:"operations"`
 }
 
 var contractGap = regexp.MustCompile(`(?i)ندار|نیست|نیاز|دسترسی|پیدا|بفرست|بذار|بگذار|لازم|کمبود|موجود|missing|unavailable|need|share|not found|don't have|do not have|no swagger|cannot find|can't find|[؟?]`)
@@ -90,9 +93,18 @@ func (a *App) loadContract(u *User, m *meetingRoom, role string) {
 	m.Contract = a.activeContract(u, m.contractTeam(), 8)
 }
 func (a *App) activeContract(u *User, team, limit int) *meetingContract {
+	return a.versionContract(u, team, 0, limit)
+}
+func (a *App) versionContract(u *User, team, id, limit int) *meetingContract {
 	s := a.store
 	s.mu.RLock()
 	v := s.currentSwaggerLocked(team)
+	if id > 0 {
+		v = s.swaggerByIDLocked(id)
+		if v != nil && v.TeamID != team {
+			v = nil
+		}
+	}
 	if v == nil || !s.workspaceTeamAllowedLocked(u, team) || !s.hasTeamAccessLocked(u.ID, u.Role, team) || (u.WorkspaceMode == "team" && team != u.WorkspaceTeamID) {
 		s.mu.RUnlock()
 		return nil
@@ -144,7 +156,7 @@ func (a *App) pickedSwagger(u *User, m *meetingRoom) (string, bool) {
 		return "", false
 	}
 	if m.Pinned == nil {
-		all := a.activeContract(u, m.TeamID, 5000)
+		all := a.versionContract(u, m.TeamID, m.SwaggerVersionID, 5000)
 		if all == nil {
 			return "", false
 		}
@@ -152,11 +164,16 @@ func (a *App) pickedSwagger(u *User, m *meetingRoom) (string, bool) {
 		for _, v := range all.items() {
 			pool[v.Ref] = v.Label
 		}
-		pinned := &meetingContract{Team: all.Team, ID: all.ID, Version: all.Version}
+		pinned := &meetingContract{Team: all.Team, ID: all.ID, Version: all.Version, Historical: m.SwaggerVersionID > 0}
+		m.ChangePicks = nil
 		for _, ref := range m.Picks {
 			label, ok := pool[ref]
 			if !ok {
-				return "", false
+				if slices.Contains(m.ChangePicks, ref) {
+					return "", false
+				}
+				m.ChangePicks = append(m.ChangePicks, ref)
+				continue
 			}
 			pinned.Operations = append(pinned.Operations, label)
 			delete(pool, ref)
@@ -167,11 +184,83 @@ func (a *App) pickedSwagger(u *User, m *meetingRoom) (string, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	v := s.currentSwaggerLocked(m.TeamID)
+	if m.SwaggerVersionID > 0 {
+		v = s.swaggerByIDLocked(m.SwaggerVersionID)
+	}
+	if v == nil || v.TeamID != m.TeamID || m.Pinned.Historical != (m.SwaggerVersionID > 0) {
+		return "", false
+	}
 	if v == nil || v.ID != m.Pinned.ID || v.VersionNo != m.Pinned.Version || m.Pinned.Team != m.TeamID || !s.workspaceTeamAllowedLocked(u, m.TeamID) || !s.hasTeamAccessLocked(u.ID, u.Role, m.TeamID) || (u.WorkspaceMode == "team" && m.TeamID != u.WorkspaceTeamID) {
 		return "", false
 	}
 	m.Source = assistantTeamTitle(*s.teamByIDLocked(m.TeamID))
-	m.Fingerprint = assistantFingerprint(m.Pinned)
-	b, e := json.Marshal(map[string]any{"version": m.Pinned.Version, "operations": m.Pinned.Operations})
+	view := map[string]any{"version": m.Pinned.Version, "operations": m.Pinned.Operations}
+	if m.Pinned.Historical {
+		view["explicitVersion"] = true
+	}
+	if len(m.ChangePicks) > 0 {
+		pool := map[string]meetingItem{}
+		for _, row := range s.meetingChangesLocked(m.TeamID, m.Pinned.ID) {
+			pool[row.Ref] = row
+		}
+		changes := []any{}
+		m.Pinned.ChangeLabels = nil
+		for _, ref := range m.ChangePicks {
+			row, ok := pool[ref]
+			if !ok {
+				return "", false
+			}
+			changes = append(changes, row.value)
+			m.Pinned.ChangeLabels = append(m.Pinned.ChangeLabels, row.Label)
+		}
+		view["changes"] = changes
+	}
+	fp := assistantFingerprint(m.Pinned)
+	if m.Fingerprint != "" && m.Fingerprint != fp {
+		return "", false
+	}
+	m.Fingerprint = fp
+	b, e := json.Marshal(view)
 	return string(b), e == nil
+}
+
+// Call with the store locked. Raw examples and source URLs never enter the room.
+func (s *Store) meetingChangesLocked(team, id int) []meetingItem {
+	rows := []meetingItem{}
+	dest := s.swaggerByIDLocked(id)
+	if dest == nil || dest.TeamID != team {
+		return rows
+	}
+	for i := len(s.state.SwaggerMonitorEvents) - 1; i >= 0; i-- {
+		event := s.state.SwaggerMonitorEvents[i]
+		if event.TeamID != team || event.ToVersionID != id || event.availabilityEvent() || event.comparisonStatus() != "VERIFIED" {
+			continue
+		}
+		prev := s.swaggerByIDLocked(event.FromVersionID)
+		if prev == nil || prev.TeamID != team || prev.ID == dest.ID {
+			continue
+		}
+		for j, ch := range event.Changes {
+			op, _, _ := strings.Cut(ch.Operation, "?")
+			label := fmt.Sprintf("v%d → v%d · %s · %s · %s · %s", prev.VersionNo, dest.VersionNo, assistantLimitText(op, 160), assistantLimitText(ch.Kind, 60), assistantLimitText(ch.Location, 90), assistantLimitText(ch.Field, 130))
+			ref := assistantFingerprint([]any{team, prev.ID, prev.Checksum, id, dest.Checksum, event.ID, j, label, ch.Breaking})
+			item := map[string]any{"change": label, "breaking": ch.Breaking, "position": j + 1}
+			rows = append(rows, meetingItem{"swaggerChange", j + 1, label, ref, item})
+			if len(rows) >= 1000 {
+				return rows
+			}
+		}
+	}
+	return rows
+}
+
+func (s *Store) meetingVersionsLocked(team int) []map[string]any {
+	versions := []map[string]any{}
+	for i := len(s.state.Swagger) - 1; i >= 0; i-- {
+		v := s.state.Swagger[i]
+		if v.TeamID == team {
+			versions = append(versions, map[string]any{"id": v.ID, "version": v.VersionNo, "active": v.IsCurrent, "createdAt": v.CreatedAt})
+		}
+	}
+	return versions
 }

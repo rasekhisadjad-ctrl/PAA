@@ -114,7 +114,7 @@ func (m *meetingRoom) dialogueRules(role string) string {
 		if m.Contract == nil {
 			extra += " No readable active contract is verified yet. Do not claim a file was shared or invent API details. Identify the gap briefly."
 		} else {
-			extra += " The attached sharedContract is an authorized sample from the active team version, not a complete specification. The API advisor introduces it. Each peer checks a different concrete risk against the sample. The chair closes with next steps. Never assume an operation is absent from the complete document based on a sample."
+			extra += " The attached sharedContract is an authorized sample from the selected team version, not a complete specification. The API advisor introduces it. When explicitVersion is true name the version and do not call it current. A changes-only selection is not evidence of full schema coverage. Each peer checks a different concrete risk against the sample. The chair closes with next steps. Never assume an operation is absent from the complete document based on a sample."
 		}
 	}
 	if m.Voting {
@@ -210,6 +210,9 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		m.TurnSources[len(m.Messages)] = fingerprint
 	}
 	if len(m.Pending) == 0 {
+		if !single && role != "minutes" {
+			m.applyDelegation(at)
+		}
 		m.Voting = false
 	}
 }
@@ -229,6 +232,7 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 			return false
 		}
 	}
+	m.RoundStart = len(m.Messages)
 	m.Recipients = slices.Clone(targets)
 	m.Pending = targets
 	m.Followups = 0
@@ -239,7 +243,7 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	m.ReviewContract = false
 	m.ContractPosted = false
 	m.Contract = nil
-	if m.GroupRound && contractWord.MatchString(in.Text) {
+	if m.GroupRound && (contractWord.MatchString(in.Text) || bulkQuestion.MatchString(in.Text) && m.contractTeam() > 0) {
 		previous := m.Suggestion
 		m.requestContract()
 		if previous == "" && m.Suggestion == "api" {

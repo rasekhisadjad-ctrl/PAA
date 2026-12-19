@@ -202,3 +202,6 @@ body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){visibility:hidden}
 .meeting .mt-device-check :is(video,meter):not([hidden]){display:block;width:min(100%,320px);margin:10px auto}
 .meeting .mt-device-check video{border-radius:12px;background:#0d1622;aspect-ratio:4/3;object-fit:cover}
 .meeting .mt-device-check [hidden]{display:none!important}
+.mt-immersive .mt-delegation{padding:10px;border:1px solid var(--mt-border);border-radius:14px}
+.mt-immersive .mt-delegation .mt-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-block:8px}
+.mt-immersive .mt-delegation span{overflow-wrap:anywhere}

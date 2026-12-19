@@ -298,3 +298,89 @@ func TestStudioInviteHandoff(t *testing.T) {
 		t.Fatal("plain invitation")
 	}
 }
+
+func TestStudioDelegation(t *testing.T) {
+	m := meetingRoom{Roles: []string{"chair", "ba"}, Title: "Batch", Budget: -1}
+	if m.delegate("chair", true) || m.delegate("invalid", true) || !m.delegate("api", true) {
+		t.Fatal("grant scope")
+	}
+	m.prepareRound(meetingInput{Action: "ask", Text: "partial failure"})
+	m.Pending = m.Pending[1:]
+	m.acceptTurn("chair", "Can we check per-row outcomes?\n[[invite:api]]", "t")
+	if len(m.Roles) != 2 || len(m.Pending) != 1 {
+		t.Fatal("interrupted another speaker")
+	}
+	m.Pending = nil
+	m.acceptTurn("ba", "I will check the business rules.", "t")
+	if m.InvitedSpeaker != "api" || len(m.Pending) != 1 || m.Pending[0] != "api" || len(m.Delegated) != 0 || len(m.Invitations) != 1 || m.Invitations[0].Outcome != "delegated" {
+		t.Fatal("not scheduled exactly once", m)
+	}
+	if !strings.Contains(m.Messages[len(m.Messages)-1].Text, "نیکا") {
+		t.Fatal("no explanation")
+	}
+	m.Pending = nil
+	m.acceptTurn("api", "One question\n[[invite:qa]]", "t")
+	if len(m.Pending) > 0 || m.Suggestion != "" || len(m.Invitations) != 1 {
+		t.Fatal("cascade")
+	}
+	if !m.delegate("qa", true) || !m.delegate("qa", false) {
+		t.Fatal("revoke")
+	}
+	m.prepareRound(meetingInput{Action: "ask", Text: "next"})
+	m.Pending = nil
+	m.acceptTurn("chair", "Need test cases\n[[invite:qa]]", "t")
+	if m.Suggestion != "qa" || len(m.Pending) > 0 {
+		t.Fatal("revocation ignored")
+	}
+	m.dismissProposal("t")
+	m.Private = true
+	if m.delegate("qa", true) {
+		t.Fatal("private")
+	}
+	m.Private = false
+	if !m.delegate("qa", true) {
+		t.Fatal("grant")
+	}
+	m.prepareRound(meetingInput{Action: "ask", Target: "chair"})
+	m.Pending = nil
+	m.acceptTurn("chair", "Need test cases\n[[invite:qa]]", "t")
+	if m.InvitedSpeaker != "" || len(m.Roles) != 3 {
+		t.Fatal("named audience broadened")
+	}
+}
+
+func TestStudioVersionPicks(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	path := filepath.Join(t.TempDir(), "history.json")
+	if err := os.WriteFile(path, []byte(`{"openapi":"3.0.0","paths":{"/sample":{"post":{"responses":{}}}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s := a.store
+	s.state.Swagger = []SwaggerVersion{{ID: 7, TeamID: 10, VersionNo: 1}, {ID: 8, TeamID: 10, VersionNo: 2, Path: path, Checksum: "stored"}, {ID: 9, TeamID: 10, VersionNo: 3, IsCurrent: true}, {ID: 99, TeamID: 20, VersionNo: 1}}
+	change := SwaggerMonitorFieldChange{Kind: "FIELD_ADDED", Operation: "POST /sample?redacted=true", Field: "amount", Before: "SECRET", After: "SECRET"}
+	s.state.SwaggerMonitorEvents = []SwaggerMonitorEvent{{ID: 12, TeamID: 10, ComparisonRevision: swaggerComparisonRevision, FromVersionID: 7, ToVersionID: 8, Changes: []SwaggerMonitorFieldChange{change}}}
+	rows := s.meetingChangesLocked(10, 8)
+	if len(rows) != 1 || strings.Contains(rows[0].Label, "SECRET") || strings.Contains(rows[0].Label, "redacted") {
+		t.Fatal(rows)
+	}
+	m := meetingRoom{TeamID: 10, Scope: "swagger", SwaggerVersionID: 8, Picks: []string{rows[0].Ref}}
+	raw, ok := a.pickedSwagger(u, &m)
+	if !ok || !strings.Contains(raw, "amount") || strings.Contains(raw, "SECRET") || strings.Contains(raw, "redacted") || m.Pinned.ID != 8 {
+		t.Fatal("history", raw)
+	}
+	m.SwaggerVersionID = 99
+	if _, ok = a.pickedSwagger(u, &m); ok {
+		t.Fatal("cross-team")
+	}
+	m.SwaggerVersionID = 8
+	s.state.SwaggerMonitorEvents[0].ComparisonLimited = true
+	if _, ok = a.pickedSwagger(u, &m); ok {
+		t.Fatal("changed status")
+	}
+	s.state.SwaggerMonitorEvents[0].ComparisonLimited = false
+	s.state.Swagger[0].TeamID = 20
+	if _, ok = a.pickedSwagger(u, &m); ok {
+		t.Fatal("foreign source version")
+	}
+}

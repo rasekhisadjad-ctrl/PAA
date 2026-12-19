@@ -45,6 +45,10 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	ChangePicks       []string                `json:"changePicks,omitempty"`
+	SwaggerVersionID  int                     `json:"swaggerVersionId,omitempty"`
+	RoundStart        int                     `json:"roundStart,omitempty"`
+	Delegated         map[string]bool         `json:"delegated,omitempty"`
 	JoinedAt          map[string]int          `json:"joinedAt,omitempty"`
 	ProposalTurn      int                     `json:"proposalTurn,omitempty"`
 	Invitations       []meetingInvitation     `json:"invitations,omitempty"`
@@ -90,17 +94,18 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
-	AnswerNow bool                      `json:"answerNow,omitempty"`
-	Picks     []string                  `json:"picks,omitempty"`
-	ReviewRef string                    `json:"reviewRef"`
-	Level     int                       `json:"level"`
-	Private   bool                      `json:"private"`
-	Profiles  map[string]meetingProfile `json:"profiles"`
-	Owner     string                    `json:"owner"`
-	Due       string                    `json:"due"`
-	Scope     string                    `json:"scope,omitempty"`
-	TeamID    int                       `json:"teamId,omitempty"`
-	Budget    int                       `json:"budget,omitempty"`
+	SwaggerVersionID int                       `json:"swaggerVersionId,omitempty"`
+	AnswerNow        bool                      `json:"answerNow,omitempty"`
+	Picks            []string                  `json:"picks,omitempty"`
+	ReviewRef        string                    `json:"reviewRef"`
+	Level            int                       `json:"level"`
+	Private          bool                      `json:"private"`
+	Profiles         map[string]meetingProfile `json:"profiles"`
+	Owner            string                    `json:"owner"`
+	Due              string                    `json:"due"`
+	Scope            string                    `json:"scope,omitempty"`
+	TeamID           int                       `json:"teamId,omitempty"`
+	Budget           int                       `json:"budget,omitempty"`
 	meetingChoice
 	Title      string   `json:"title"`
 	AnalysisID int      `json:"analysisId"`
@@ -373,6 +378,11 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			jsonError(w, 422, "یک تا بیست مورد انتخاب کنید")
 			return
 		}
+		if in.SwaggerVersionID < 0 || in.SwaggerVersionID > 0 && (in.Scope != "swagger" || len(in.Picks) == 0 || in.AnalysisID != 0) {
+			jsonError(w, 422, "نسخه یا انتخاب قرارداد نامعتبر است")
+			return
+		}
+		m.SwaggerVersionID = in.SwaggerVersionID
 		m.Picks = in.Picks
 		m.Started = now()
 		m.Level = in.Level
@@ -549,6 +559,9 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			m.Roles = slices.Delete(m.Roles, i, i+1)
 			delete(m.Arrivals, in.Target)
 			delete(m.JoinedAt, in.Target)
+			if in.Target == "chair" {
+				m.Delegated = nil
+			}
 			if m.SuggestedBy == in.Target {
 				m.dismissProposal(now())
 			}
@@ -572,6 +585,11 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			}
 			p.Name = in.Text
 			m.Profiles[in.Target] = p
+		case "delegateInvite", "revokeInvite":
+			if !m.delegate(in.Target, in.Action == "delegateInvite") {
+				jsonError(w, 409, "امکان تغییر اختیار دعوت در وضعیت فعلی وجود ندارد")
+				return
+			}
 		case "dismissInvite":
 			m.dismissProposal(now())
 		case "invite":

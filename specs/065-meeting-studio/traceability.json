@@ -17,7 +17,8 @@
       "tests": [
         "TestStudioNames",
         "TestStudioReportAndInvitation",
-        "TestStudioInviteHandoff"
+        "TestStudioInviteHandoff",
+        "TestStudioDelegation"
       ]
     },
     {
@@ -92,7 +93,8 @@
       "tests": [
         "TestStudioSelection",
         "TestStudioStartOnce",
-        "TestStudioOperationSelection"
+        "TestStudioOperationSelection",
+        "TestStudioVersionPicks"
       ]
     },
     {

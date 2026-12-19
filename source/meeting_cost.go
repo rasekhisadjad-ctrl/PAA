@@ -100,7 +100,7 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["arrivalBrief"] = brief
 	}
 	if c := m.Contract; c != nil {
-		context["sharedContract"] = map[string]any{"version": c.Version, "operationSample": c.Operations}
+		context["sharedContract"] = map[string]any{"version": c.Version, "operationSample": c.Operations, "explicitVersion": c.Historical, "changes": c.ChangeLabels}
 	}
 	context["roster"] = m.rosterData()
 	context["addressed"] = m.roundRecipients()

@@ -40,6 +40,10 @@ const meetingStudio=(()=>{
   const rename=document.createElement('div');rename.className='mt-bar';
   rename.innerHTML=`<select data-m="advisor" aria-label="${L('عضو','Member')}"></select><input data-m="alias" maxlength="45" aria-label="${L('نام جدید','New name')}">${btn('alias',L('تغییر نام عضو','Rename member'))}`;
   settings.append(rename);
+  const permissions=document.createElement('details');permissions.className='mt-delegation';settings.append(permissions);
+  permissions.innerHTML='<summary>'+L('اختیار دعوت هماهنگ‌کننده','Facilitator permissions')+'</summary><p>'+L('هر مجوز فقط برای همین جلسه، یک بار ورود و یک پاسخ با مصرف توکن است. برای بقیهٔ اعضا تأیید شما لازم است.','Each grant allows one invitation and one metered reply in this room. All other invitations require approval.')+'</p><div></div>';
+  const grants=permissions.querySelector('div');
+  let grantsKey='';
   settings.insertAdjacentHTML('beforeend',btn('focusSpeaker',L('تمرکز روی گوینده','Speaker focus')));
   button('focusSpeaker').setAttribute('aria-pressed','false');
   if(root.requestFullscreen)settings.insertAdjacentHTML('beforeend',btn('fullscreen',L('تمام‌صفحه','Full screen')));
@@ -88,7 +92,7 @@ const meetingStudio=(()=>{
     call.disabled=true;
     try{
      const profile={...m.profiles?.[v.advisor],name:v.name,face:m.profiles?.[v.advisor]?.face??keys.indexOf(v.advisor)};
-     const room=await post('/meetings',{title:Array.from(v.name+' · '+v.title).slice(0,176).join(''),roles:[v.advisor],profiles:{[v.advisor]:profile},private:true,picks:m.picks,connectionId:m.connectionId,model:m.model,locale:L('fa','en'),consent:true,budget:m.budget,analysisId:m.analysisId||0,scope:m.analysisId?'':(m.scope||m.reportScope||''),teamId:m.teamId||(!m.analysisId&&m.reportTeam)||0});
+     const room=await post('/meetings',{title:Array.from(v.name+' · '+v.title).slice(0,176).join(''),roles:[v.advisor],profiles:{[v.advisor]:profile},private:true,swaggerVersionId:m.swaggerVersionId,picks:m.picks,connectionId:m.connectionId,model:m.model,locale:L('fa','en'),consent:true,budget:m.budget,analysisId:m.analysisId||0,scope:m.analysisId?'':(m.scope||m.reportScope||''),teamId:m.teamId||(!m.analysisId&&m.reportTeam)||0});
      if(!live())return;
      const text=ask+' '+result(v.kind)+'\n'+excerpt;
      await post('/meetings/'+room.id,{action:'ask',revision:room.revision,locale:L('fa','en'),target:v.advisor,text});
@@ -107,10 +111,21 @@ const meetingStudio=(()=>{
     inviteNote.innerHTML='<div class="mt-invite-context"><b>'+esc(label)+'</b><p dir="auto">'+esc(reason.slice(0,320))+'</p></div>'+
      btn('acceptInvite',L('دعوت و دریافت یک پاسخ','Invite and request one reply'))+btn('declineInvite',L('رد','Dismiss'));
    }
+   permissions.hidden=!!(m.private||m.ended||m.archived||!m.roles.includes('chair'));
+   const absent=keys.filter(k=>k!=='chair'&&!m.roles.includes(k));
+   const signature=JSON.stringify([absent,m.delegated,m.suggestion]);
+   if(signature!==grantsKey){
+    grantsKey=signature;
+    grants.innerHTML=absent.map(k=>'<div class="mt-bar"><span>'+esc(name(k)+' · '+job(k))+'</span>'+btn('permit-'+k,m.delegated?.[k]?L('لغو مجوز','Revoke'):L('مجوز یک‌بار','Allow once'))+'</div>').join('')||L('همهٔ اعضا حاضرند.','Everyone is present.');
+   }
+   for(const node of grants.querySelectorAll('button')){
+    const k=node.dataset.do.slice(7);
+    node.disabled=!!(busy||m.working||m.pending?.length||m.questionTo||m.suggestion===k);
+   }
    const history=arr(m.invitations);
    log.hidden=!history.length;
    if(history.length)log.innerHTML='<summary>'+L('تاریخچهٔ دعوت‌ها','Invitation history')+'</summary>'+history.slice().reverse().map(v=>{
-    const outcome=v.outcome==='dismissed'?L('رد شد','Dismissed'):v.outcome==='requested'?L('دعوت و درخواست پاسخ','Invited for a reply'):L('وارد شد','Joined');
+    const outcome=v.outcome==='delegated'?L('دعوت با مجوز قبلی','Invited by permission'):v.outcome==='dismissed'?L('رد شد','Dismissed'):v.outcome==='requested'?L('دعوت و درخواست پاسخ','Invited for a reply'):L('وارد شد','Joined');
     return '<article><b>'+esc([name(v.requester),name(v.target),job(v.target),outcome].join(' · '))+'</b><p dir="auto">'+esc(v.reason)+'</p><small>'+esc((v.turn?L('نوبت ','Turn ')+v.turn+' · ':'')+new Date(v.at).toLocaleString(L('fa-IR','en')))+'</small></article>';
    }).join('');
    const arrivals=Object.entries(m.arrivals||{});
@@ -150,6 +165,11 @@ const meetingStudio=(()=>{
   };
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&currentPanel){panel('');button('gear').focus()}});
   function handle(key){
+   if(key?.startsWith('permit-')){
+    const k=key.slice(7);
+    if(keys.includes(k))void perform(read().delegated?.[k]?'revokeInvite':'delegateInvite',{target:k});
+    return true
+   }
    if(key==='declineInvite'){void perform('dismissInvite',{});return true}
    if(key==='acceptInvite'){
     const m=read(),target=m.suggestion;
@@ -221,7 +241,7 @@ const meetingStudio=(()=>{
      if(m.roles.includes(k)||!normalized.includes(' '+name(k).toLowerCase()+' '))continue;
      if(!/دعوت|بیار|بپرس|نظر|invite|ask|opinion/i.test(text))continue;
      const why=L(name(k)+' رو دعوت می‌کنم تا از دید '+job(k)+' به این بحث کمک کنه.','I’ll bring in '+name(k)+' for '+job(k)+'.');
-     if(!confirm(why))return false;
+     if(!m.delegated?.[k]&&!confirm(why))return false;
      if(!await perform('invite',{target:k,text:why}))return false;
     }
    }

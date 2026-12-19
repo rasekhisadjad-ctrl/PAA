@@ -1,5 +1,10 @@
 package main
 
+import (
+	"regexp"
+	"slices"
+)
+
 type meetingInvitation struct {
 	Requester string `json:"requester"`
 	Turn      int    `json:"turn"`
@@ -40,6 +45,7 @@ func (m *meetingRoom) admit(in meetingInput, at string) bool {
 	if !m.invite(in.Target) {
 		return false
 	}
+	delete(m.Delegated, in.Target)
 	m.recordArrival(in.Target)
 	if m.JoinedAt == nil {
 		m.JoinedAt = map[string]int{}
@@ -63,3 +69,60 @@ func (m *meetingRoom) admit(in meetingInput, at string) bool {
 	}
 	return true
 }
+
+// A delegation is room-local, granted by a host action only, and consumed
+// when that specialist joins. Model control tags can only suggest a role.
+func (m *meetingRoom) delegate(target string, grant bool) bool {
+	if m.Private || m.Ended || m.Archived || m.Working || meetingNames[target][0] == "" || target == "chair" {
+		return false
+	}
+	if !grant {
+		delete(m.Delegated, target)
+		return true
+	}
+	if len(m.Pending) > 0 || m.QuestionTo != "" || slices.Contains(m.Roles, target) || m.Suggestion == target || !slices.Contains(m.Roles, "chair") {
+		return false
+	}
+	if m.Delegated == nil {
+		m.Delegated = map[string]bool{}
+	}
+	m.Delegated[target] = true
+	return true
+}
+
+func (m *meetingRoom) applyDelegation(at string) {
+	k := m.Suggestion
+	if m.ProposalTurn <= m.RoundStart && m.ProposalTurn != 0 {
+		return
+	}
+	if k == "" || !m.Delegated[k] || !m.GroupRound || m.Voting || m.Blind > 0 || m.QuestionTo != "" || len(m.Pending) > 0 || m.InvitedSpeaker != "" || !slices.Contains(m.Roles, "chair") {
+		return
+	}
+	if m.Budget > 0 && m.spent() >= m.Budget {
+		return
+	}
+	who := m.displayName(k, m.Locale)
+	reason := m.Title
+	if n := m.ProposalTurn; n > 0 && n <= len(m.Messages) {
+		reason = m.Messages[n-1].Text
+	}
+	reason = assistantLimitText(reason, 240)
+	if k == "api" && bulkQuestion.MatchString(reason) {
+		reason = "آیا قرارداد سرویس برای هر ردیف نتیجهٔ جداگانه دارد؟"
+		if m.Locale == "en" {
+			reason = "Does the contract report a separate result for each row?"
+		}
+	}
+	line := who + " رو دعوت کردم تا این موضوع رو بررسی کنه. " + reason
+	if m.Locale == "en" {
+		line = "I invited " + who + " to review this point. " + reason
+	}
+	if m.admit(meetingInput{Target: k, Text: line, AnswerNow: true}, at) {
+		m.Invitations[len(m.Invitations)-1].Outcome = "delegated"
+		brief := m.Arrivals[k]
+		brief.Request = reason
+		m.Arrivals[k] = brief
+	}
+}
+
+var bulkQuestion = regexp.MustCompile(`(?i)گروهی|دسته[ ‌]?ای|batch|bulk`)

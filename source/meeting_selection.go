@@ -24,12 +24,36 @@ func (a *App) meetingSources(w http.ResponseWriter, r *http.Request, u *User) {
 			jsonError(w, 400, "تیم نامعتبر است")
 			return
 		}
-		card := a.activeContract(u, team, 5000)
+		if r.URL.Query().Get("versions") == "1" {
+			s := a.store
+			s.mu.RLock()
+			if !s.workspaceTeamAllowedLocked(u, team) || !s.hasTeamAccessLocked(u.ID, u.Role, team) || (u.WorkspaceMode == "team" && team != u.WorkspaceTeamID) {
+				s.mu.RUnlock()
+				jsonError(w, 404, "تیم در دسترس نیست")
+				return
+			}
+			versions := s.meetingVersionsLocked(team)
+			s.mu.RUnlock()
+			jsonWrite(w, 200, versions)
+			return
+		}
+		version := 0
+		if key := r.URL.Query().Get("version"); key != "" {
+			version, err = strconv.Atoi(key)
+			if err != nil || version < 0 {
+				jsonError(w, 400, "نسخه نامعتبر است")
+				return
+			}
+		}
+		card := a.versionContract(u, team, version, 5000)
 		if card == nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
 			jsonError(w, 404, "قرارداد فعال در دسترس نیست")
 			return
 		}
-		jsonWrite(w, 200, card.items())
+		a.store.mu.RLock()
+		changes := a.store.meetingChangesLocked(team, card.ID)
+		a.store.mu.RUnlock()
+		jsonWrite(w, 200, append(card.items(), changes...))
 		return
 	}
 	id, err := strconv.Atoi(r.URL.Query().Get("analysisId"))
