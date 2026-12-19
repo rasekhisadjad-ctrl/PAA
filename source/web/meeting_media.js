@@ -359,10 +359,11 @@ window.paaMeetingMedia = function media(root,input,status){
   return done;
  }
  if(q('playback'))q('playback').onchange=()=>{silence();enable(warn);warn('')};
- const close=()=>{epoch++;transcription?.abort();rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera();silence();enabled=false;label()};
+ const stopCapture=()=>{epoch++;transcription?.abort();rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera()};
+ const close=()=>{stopCapture();silence();enabled=false;label()};
  const hide=()=>{if(document.hidden)close()};
  document.addEventListener('visibilitychange',hide);
- return {speak,silence,enable,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
+ return {speak,silence,enable,stopCapture,voices:refresh,close(){unlink();document.removeEventListener('visibilitychange',hide);close()}};
 };
 
 // No room, transcript or analysis is required for these checks.

@@ -105,6 +105,7 @@ func main() {
 	} else {
 		log.Print("Swagger automatic monitoring temporarily paused by explicit PAA_SWAGGER_AUTO=0")
 	}
+	go app.meetingScheduleLoop()
 	go app.autoBackupLoop()
 	addr := "127.0.0.1:8765"
 	if bind := strings.TrimSpace(os.Getenv("PAA_BIND")); bind != "" {

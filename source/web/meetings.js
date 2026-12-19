@@ -205,6 +205,18 @@ const paaMeetings=(()=>{
    ${picker(p,cs)}
    ${field(L('بودجهٔ تقریبی کل جلسه (توکن)','Estimated meeting budget (tokens)'),`<select data-m="budget">${[-1,4000,12000,24000,48000,100000].map(n=>opt(n,n<0?L('نامحدود در جلسه','No room limit'):n,n===-1)).join('')}</select>`)}
    <small data-m="cost"></small>
+   <label class="mt-check"><input type="checkbox" data-m="delegateTopic">${L('ادارهٔ این جلسهٔ گروهی تا پایان، حتی خارج از صفحه · یک تماس اضافه برای جمع‌بندی','Run this group topic to completion, even off-page · one extra call for minutes')}</label>
+   <details class="mt-person" data-m="schedule"><summary>${L('برنامهٔ دیلی و جلسهٔ فوری','Daily and incident schedule')}</summary>
+    <p>${L('یک تیم در این فضای کاری. با سرور روشن و ورود معتبر، خلاصهٔ مجاز برای مدل و بودجهٔ انتخابی بالا ارسال می‌شود. هر جلسه می‌تواند هزینه داشته باشد. نتیجه در جلسه‌های قبلی است.','One team in this workspace. Requires a running server and signed-in session. Shares permitted summaries using the model and budget above. Each meeting may incur charges. See Recent meetings for results.')}</p>
+    <div class="mt-grid">
+    ${field(L('تیم برنامه','Scheduled team'),`<select data-m="scheduleTeam">${opt('',L('انتخاب تیم','Choose team'))}${teams.map(t=>opt(t.id,t.titleFa||t.name,t.id===presetTeam)).join('')}</select>`)}
+    ${field(L('هر روز به وقت تهران','Daily time in Tehran'),'<input type="time" data-m="dailyTime" value="09:00">')}
+    </div>
+    <label class="mt-check"><input data-m="dailyAuto" type="checkbox">${L('دیلی فعالیت‌های دیروز','Stand-up on yesterday’s activity')}</label>
+    <label class="mt-check"><input data-m="failureAuto" type="checkbox">${L('جلسهٔ فوری برای هر تحلیل ناموفق یا متوقف‌شدهٔ جدید','Discuss each new failed or AI-interrupted analysis')}</label>
+    <button type="button" class="btn ghost" data-m="saveSchedule" disabled>${L('ذخیرهٔ برنامه با مدل انتخابی','Save schedule with selected model')}</button>
+    <output role="status" data-m="scheduleNote"></output>
+   </details>
    <details class="mt-device-check" data-m="checkMedia">
     <summary>${L('بررسی صدا و تصویر پیش از ورود','Check audio and video before joining')}</summary>
     <p>${L('این بررسی جلسه‌ای نمی‌سازد. میکروفون و دوربین فقط روی این دستگاه بررسی می‌شوند. برای صدای سرور فقط جملهٔ نمونه و نقش ارسال می‌شود.','No meeting is created. Microphone and camera checks stay on this device. Server playback sends only a sample phrase and role for this language.')}</p>
@@ -227,6 +239,27 @@ const paaMeetings=(()=>{
    <aside><div data-m="preview"></div><section class="mt-panel"><h2>${L('جلسه‌های قبلی','Recent meetings')}</h2><input data-m="search" aria-label="${L('جستجو','Search')}" placeholder="${L('جستجو بر اساس موضوع','Search by topic')}"><div data-m="history"></div></section></aside></div>`;
   const read=bindPicker(root,p,cs);
   state.closeCheck=window.paaMeetingCheck(root,keys);
+  const schedule=q(root,'schedule'),savePlan=q(root,'saveSchedule'),planNote=q(root,'scheduleNote');
+  function showPlan(plan){
+   if(plan.teamId)q(root,'scheduleTeam').value=String(plan.teamId);
+   q(root,'dailyTime').value=plan.at||'09:00';
+   q(root,'dailyAuto').checked=!!plan.daily;
+   q(root,'failureAuto').checked=!!plan.incidents;
+   planNote.textContent=plan.daily||plan.incidents?L('برنامه فعال است · ','Schedule active · ')+plan.model:L('زمان‌بندی خاموش است','Scheduling off');
+   savePlan.disabled=false;
+  }
+  schedule.ontoggle=async()=>{
+   if(!schedule.open||schedule.dataset.loaded)return;
+   schedule.dataset.loaded='1';
+   try{showPlan(await get('/meetings/schedule'))}
+   catch{delete schedule.dataset.loaded;planNote.textContent=L('برنامه دریافت نشد. دوباره باز کنید.','Schedule unavailable. Reopen to retry.')}
+  };
+  savePlan.onclick=async()=>{
+   const body={...read(),daily:q(root,'dailyAuto').checked,incidents:q(root,'failureAuto').checked,at:q(root,'dailyTime').value,teamId:Number(q(root,'scheduleTeam').value),locale:L('fa','en'),budget:Number(q(root,'budget').value)};
+   savePlan.disabled=true;
+   try{showPlan(await request('/meetings/schedule',{method:'PUT',body:JSON.stringify(body)}))}
+   catch(err){savePlan.disabled=false;planNote.textContent=err.status===409?L('جلسه در حال اجراست. پس از توقف یا پایان دوباره ذخیره کنید.','Stop the current meeting or wait until it ends, then save again.'):L('ذخیره نشد. تیم، ساعت و مدل را بررسی کنید.','Could not save. Check team, time and model.')}
+  };
   function destination(){const choice=read();q(root,'destination').textContent=L('با شروع، اعضا خودکار با این مدل گفتگو می‌کنند و منابع انتخابی ارسال می‌شوند • ','Starting opens an automatic discussion and shares selected sources with ')+(choice.model||L('مدل انتخاب نشده','Choose a model'))}
   destination();
   function editAdvisor(){
@@ -307,6 +340,7 @@ const paaMeetings=(()=>{
     subsetMode.setAttribute('aria-pressed','false');subsetMode.textContent=L('انتخاب موارد مشخص','Choose specific items');
    }
    team.parentElement.hidden=!mode;source.parentElement.hidden=!!mode;
+   q(root,'delegateTopic').parentElement.hidden=type.value==='10';
    type.parentElement.hidden=!!mode;
    q(root,'hint').textContent=mode&&!teams.length?L('تیم مجاز در دسترس نیست.','No team available.'):hints[mode];
    const next=mode?[topics[mode],team.value?team.selectedOptions[0].text:''].filter(Boolean).join(' · '):(source.value?source.selectedOptions[0].text:'');
@@ -361,7 +395,7 @@ const paaMeetings=(()=>{
    if(b.dataset.do!=='start')return;
    if(scope.value&&!team.value)return status(root,L('ابتدا تیم را انتخاب کنید.','Choose a team first.'));
    if(type.value==='10'&&picked().length!==1)return status(root,L('فقط یک نفر را برای جلسه خصوصی انتخاب کنید.','Select one advisor for a private meeting.'));
-   const body={...read(),profiles,private:type.value==='10',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value?Number(team.value):0,budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
+   const body={...read(),profiles,autonomous:type.value!=='10'&&q(root,'delegateTopic').checked,private:type.value==='10',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value?Number(team.value):0,budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
    if(!parts.hidden&&!items.hidden){
     if(body.scope==='swagger')body.swaggerVersionId=Number(version.value||0);
     body.picks=[...items.querySelectorAll('input:checked')].map(x=>x.value);
@@ -527,12 +561,16 @@ const paaMeetings=(()=>{
      const added=arr(next.messages).slice(arr(m.messages).length);
      const joined=next.roles.length!==m.roles.length;
      m=next;if(joined)updateMembers();renderLog();desk();paint();
-     if(!m.ended&&!m.archived&&!document.hidden){
-      for(const row of added)if(keys.includes(row.role)||row.role==='minutes')state.media?.speak(row,keys);
+     if((!m.ended||m.autonomous)&&!m.archived&&!document.hidden){
+      for(const row of added)if(keys.includes(row.role)||row.role==='minutes')playReply(row);
      }
      if(!m.working){sessionStorage.removeItem('mt-running');toast(workerMessage(m.workerNote))}
     }catch(e){if(live()&&[401,403,404,409].includes(e.status))return go('/meetings');if(live())poll()}
    },1600);
+  }
+  function playReply(row){
+   const playback=state.media?.speak(row,keys);
+   if(m.autonomous&&m.ended&&row.role==='minutes')playback?.finally(()=>state.media?.close());
   }
   const paint=(speaker='')=>{
    const pending=m.pending?.length,closed=m.ended||m.archived,waiting=m.questionTo==='host',working=m.working;
@@ -557,7 +595,10 @@ const paaMeetings=(()=>{
    q(root,'inviteBar').hidden=closed||m.private||m.roles.length>=keys.length;
    root.querySelector('[data-do="invite"]').disabled=busy||working||!!pending||waiting;
    q(root,'media').hidden=closed;q(root,'sound').hidden=closed;
-   if(closed)state.media?.close();
+   if(closed){
+    if(m.autonomous&&m.ended&&!m.archived)state.media?.stopCapture();
+    else state.media?.close();
+   }
    q(root,'actions').innerHTML=busy||working?'':`${!closed?btn('finish',L('پایان جلسه','End meeting'),'mt-end'):''}${m.archived?btn('restore',L('بازگردانی','Restore')):btn('archive',L('آرشیو','Archive'))+btn('rename',L('تغییر نام','Rename'))}${btn('delete',L('حذف جلسه','Delete meeting'))}`;
    studio.sync(busy);
    status(root,speaker?name(speaker)+L(' در حال بررسی است…',' is thinking…'):closed?L('جلسه بسته است.','Meeting closed.'):waiting?name(m.askedBy)+L(' از شما سؤال دارد.',' has a question for you.'):pending&&m.workerNote?workerMessage(m.workerNote):pending?L('نوبت بعدی','Next participant')+' · '+name(m.pending[0]):'');
@@ -575,7 +616,7 @@ const paaMeetings=(()=>{
     if(action==='decision'&&m.draft)studio.panel('work');
     if(action==='approve')studio.receipt(m.receipts?.at(-1));
     if(action==='invite'&&more.text)state.media?.speak(m.messages.at(-1),keys);
-    if(['next','minutes'].includes(action))for(const row of added)state.media?.speak(row,keys);
+    if(['next','minutes'].includes(action))for(const row of added)playReply(row);
    }finally{clearTimeout(timer)}
   }
   async function act(key){

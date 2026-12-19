@@ -169,6 +169,16 @@ test('speech is serialized across speakers and late events cannot interrupt a ne
  second.onend();await b;media.close();
 });
 
+test('ending capture preserves the last speaker and queued draft minutes',async()=>{
+ const {media,utterances}=playbackFixture();
+ const reply=media.speak({role:'qa',text:'راه‌حل'},['qa']);
+ media.stopCapture();
+ const final=media.speak({role:'minutes',text:'جمع‌بندی'},['qa']);
+ utterances[0].onend();await reply;await new Promise(setImmediate);
+ assert.equal(utterances[1].text,'جمع‌بندی');
+ utterances[1].onend();await final;media.close();
+});
+
 test('cancel drains waiting speech without replay and releases the active turn',async()=>{
  const {media,utterances,captions,classes}=playbackFixture();
  const one=media.speak({role:'qa',text:'یک'},['qa']);

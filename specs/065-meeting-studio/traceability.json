@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-008",
+      "task": "T019",
+      "code": ["source/main.go", "source/meeting_schedule.go", "source/meeting_worker.go", "source/meetings.go", "source/meeting_dialogue.go", "source/web/meetings.js", "source/web/meeting_media.js", "source/web/meeting_studio.js"],
+      "tests": ["TestStudioSchedule", "TestStudioAutonomous"]
+    },
+    {
       "requirement": "FR-001",
       "task": "T001",
       "code": [

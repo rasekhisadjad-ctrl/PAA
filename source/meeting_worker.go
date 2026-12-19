@@ -47,6 +47,8 @@ func (a *App) bindMeeting(token string, u User, w *meetingWorker) func() {
 func (a *App) workerActive(key string) bool { _, ok := a.meetingWorkers.Load(key); return ok }
 
 func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m meetingRoom) {
+	// Peer routing can reorder the queue while the creation response is encoded.
+	m.Pending = append([]string(nil), m.Pending...)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	worker := &meetingWorker{m.ID, cancel}
 	unbind := a.bindMeeting(token, u, worker)
@@ -76,7 +78,11 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 			}
 		}()
 		m.Working = false
-		for i := 0; i < 12 && len(m.Pending) > 0 && m.QuestionTo != "host"; i++ {
+		limit := 12
+		if m.Autonomous {
+			limit = 16
+		}
+		for i := 0; i < limit && len(m.Pending) > 0 && m.QuestionTo != "host"; i++ {
 			if ctx.Err() != nil || !a.assistantScopeCurrent(token, u) {
 				break
 			}

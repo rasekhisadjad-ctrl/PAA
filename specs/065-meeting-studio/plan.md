@@ -15,3 +15,5 @@ Use the existing media component script for an optional preflight under the lobb
 Share delegation enforcement between foreground and background turns on the server. Keep room-local grants separate from model input. Derive historical operation and change picks from authorized stored versions, retaining source identifiers only for local lookup.
 
 Keep a bounded reusable local inference process off the login path. Stop it on cancellation or idle timeout. Verify WAV generation, warm inference, word mapping and cancellation using synthetic input. No model files in version control.
+
+Use a server timer with persistent daily and incident claims. Serialize against interactive work. Check permission and status again before model access. Reuse the meeting worker, budget, cancellation and history. Exercise Tehran boundaries, incident isolation, host deflection and finalization.

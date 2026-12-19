@@ -207,7 +207,7 @@ const meetingStudio=(()=>{
    if(id){receipt(receipts().find(v=>v.id===id));return}
    if(m.ended||m.archived)return;
    state.media?.enable?.(showNote);
-   if(!state.fresh)return;
+   if(!state.fresh||m.autonomous)return;
    if(m.private&&m.pending?.length){void act('resume');return}
    const list=m.roles.slice();joining=true;
    const tile=k=>find('.mt-seat[data-role="'+k+'"]');

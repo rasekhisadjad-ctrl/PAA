@@ -45,6 +45,9 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	Autonomous        bool                    `json:"autonomous,omitempty"`
+	IncidentID        int                     `json:"incidentId,omitempty"`
+	IncidentStamp     string                  `json:"incidentStamp,omitempty"`
 	ChangePicks       []string                `json:"changePicks,omitempty"`
 	SwaggerVersionID  int                     `json:"swaggerVersionId,omitempty"`
 	RoundStart        int                     `json:"roundStart,omitempty"`
@@ -94,6 +97,7 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
+	Autonomous       bool                      `json:"autonomous,omitempty"`
 	SwaggerVersionID int                       `json:"swaggerVersionId,omitempty"`
 	AnswerNow        bool                      `json:"answerNow,omitempty"`
 	Picks            []string                  `json:"picks,omitempty"`
@@ -119,6 +123,8 @@ type meetingInput struct {
 }
 
 func (a *App) meetingRoutes(m *http.ServeMux) {
+	m.HandleFunc("GET /api/meetings/schedule", a.auth(a.scheduleHTTP))
+	m.HandleFunc("PUT /api/meetings/schedule", a.auth(a.scheduleHTTP))
 	m.HandleFunc("GET /api/meetings/sources", a.auth(a.meetingSources))
 	m.HandleFunc("POST /api/meetings/transcribe", a.auth(a.meetingTranscribe))
 	m.HandleFunc("GET /api/meetings/receipts", a.auth(a.meetingReceipts))
@@ -178,6 +184,9 @@ func (a *App) meetingSettingsHTTP(w http.ResponseWriter, r *http.Request, u *Use
 }
 
 func (a *App) meetingEvidence(u *User, m *meetingRoom, includeExcerpt bool) (string, bool) {
+	if m.IncidentID != 0 {
+		return a.incidentBrief(u, m, includeExcerpt)
+	}
 	if m.ReportTeam > 0 {
 		base := *m
 		base.ReportTeam = 0
@@ -387,6 +396,10 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 		m.Started = now()
 		m.Level = in.Level
 		m.Private = in.Private
+		m.Autonomous = in.Autonomous && !m.Private
+		if m.Autonomous {
+			m.prepareRound(meetingInput{Action: "ask"})
+		}
 		m.Profiles = in.Profiles
 		if in.Budget != 0 && !m.setBudget(in.Budget) {
 			jsonError(w, 422, "بودجه توکن نامعتبر است")
@@ -715,7 +728,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 409, "نوبت متوقف شد")
 				return
 			}
-			if role != "minutes" {
+			if in.Action == "next" {
 				m.Pending = m.Pending[1:]
 			}
 			m.WorkerNote = ""
@@ -730,6 +743,11 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 	if err = h.save(prefix+m.ID, m); err != nil {
 		jsonError(w, 500, "ذخیره جلسه ناموفق بود")
 		return
+	}
+	if id == "" && m.Autonomous {
+		unlock = false
+		a.startMeetingWorker(h, *u, token, prefix+m.ID, m)
+		m.Working = true
 	}
 	jsonWrite(w, 200, m)
 }
@@ -778,6 +796,18 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 		rules += " Start the discussion from the topic now. Make one specific observation grounded in available evidence or propose one practical step. Respond to earlier speakers. No further introductions, no host questions or requests to start."
 	}
 	rules += m.dialogueRules(role)
+	if m.Autonomous {
+		rules += " The host delegated this topic. Never wait for the host or use a host tag. Talk directly to peers. Use short, informal, warm turns, one idea at a time. In Persian use everyday phrases like «بچه‌ها، بیایم اول این مورد رو چک کنیم» without repeating a script. Leave missing decisions open."
+		if m.IncidentID != 0 {
+			rules += " Investigate this incomplete run. The cause category is only a hypothesis. Suggest a verification step, safe recovery and prevention. No blind retries."
+		}
+		if m.Scope == "daily" {
+			rules += " Separate yesterday’s recorded completions, changes and blockers from current totals. If empty say so. Discuss a useful product improvement."
+		}
+		if role == "minutes" {
+			rules += " Close with a short readable recap, one concrete proposed improvement, a suggested specialist and a measurable check. Do not claim approval or implementation."
+		}
+	}
 	if evidence != "" {
 		rules += " Cite supplied evidence arrays with [collection:index] using the original key and zero-based row, e.g. [services:0]. Never cite absent rows."
 	}

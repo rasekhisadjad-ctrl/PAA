@@ -1,5 +1,7 @@
 # Delivery and verification
 
+- [x] T019 FR-008 Persist separate daily and incident preferences per workspace, suppress duplicates and finish delegated topics without waiting for the host.
+
 - [x] T001 FR-001 Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context.
 - [x] T002 FR-002 Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
 - [x] T003 FR-003 Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.

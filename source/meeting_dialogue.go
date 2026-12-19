@@ -161,7 +161,9 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			kind, target, ok := strings.Cut(tag, ":")
 			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
 				body := strings.TrimSpace(text[:i])
-				if single && (kind == "ask" || kind == "invite") {
+				if m.Autonomous && kind == "ask" && target == "host" {
+					text = body
+				} else if single && (kind == "ask" || kind == "invite") {
 					text = body
 				} else if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
 					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
@@ -214,6 +216,13 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			m.applyDelegation(at)
 		}
 		m.Voting = false
+		if m.Autonomous && len(m.Pending) == 0 {
+			if role == "minutes" {
+				m.Ended = true
+			} else {
+				m.Pending = []string{"minutes"}
+			}
+		}
 	}
 }
 func (m *meetingRoom) prepareRound(in meetingInput) bool {
