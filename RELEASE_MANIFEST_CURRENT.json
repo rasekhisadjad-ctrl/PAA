@@ -8,8 +8,15 @@
   "dataSchemaChanged": false,
   "fullBackupFormat": "PAABACKUP2; PAABACKUP1 restore supported",
   "limitations": [
-    "Windows VDI, live AI/OAuth and target monorepo acceptance remain separate.",
-    "The Vazirmatn variable font source asset is unavailable."
+    "Windows VDI, live AI/OAuth and target monorepo acceptance remain separate."
   ],
-  "previousRelease": "2.0.58"
+  "previousRelease": "2.0.58",
+  "bundledAssets": [
+    {
+      "name": "Vazirmatn 33.0.3",
+      "license": "SIL OFL 1.1",
+      "sourceRevision": "6e553e33489a8f9dfaccc76860a2e3f3c1e66de7",
+      "embedded": true
+    }
+  ]
 }

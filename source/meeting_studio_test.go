@@ -396,3 +396,15 @@ func TestStudioWordTiming(t *testing.T) {
 		}
 	}
 }
+
+
+func TestStudioEmbeddedVazirmatn(t *testing.T) {
+	font, err := webFS.ReadFile("web/Vazirmatn.ttf")
+	if err != nil || len(font) < 200000 || string(font[:4]) != "\x00\x01\x00\x00" {
+		t.Fatalf("embedded Vazirmatn is missing or invalid: %v (%d bytes)", err, len(font))
+	}
+	licenseText, err := webFS.ReadFile("web/Vazirmatn-OFL.txt")
+	if err != nil || !strings.Contains(string(licenseText), "SIL OPEN FONT LICENSE Version 1.1") {
+		t.Fatalf("embedded Vazirmatn license is missing or invalid: %v", err)
+	}
+}

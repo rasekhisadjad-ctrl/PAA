@@ -40,6 +40,23 @@ def write_json(path, value):
     path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 
 
+def validate_vazirmatn_asset(root=ROOT):
+    font = root/'source/web/Vazirmatn.ttf'
+    license_file = root/'source/web/Vazirmatn-OFL.txt'
+    data = font.read_bytes()
+    license_text = license_file.read_text(encoding='utf-8')
+    if len(data) < 200_000 or data[:4] != b'\x00\x01\x00\x00':
+        raise ValueError('Embedded Vazirmatn asset is missing or invalid')
+    if 'SIL OPEN FONT LICENSE Version 1.1' not in license_text:
+        raise ValueError('Vazirmatn OFL 1.1 license text is missing')
+    return {
+        'name': 'Vazirmatn 33.0.3',
+        'sourceRevision': '6e553e33489a8f9dfaccc76860a2e3f3c1e66de7',
+        'sha256': hashlib.sha256(data).hexdigest(),
+        'licenseSHA256': hashlib.sha256(license_file.read_bytes()).hexdigest(),
+    }
+
+
 def go_test_counts(output):
     counts = dict.fromkeys(('pass','fail','skip'),0)
     for line in output.splitlines():
@@ -186,6 +203,7 @@ def check(browser=False, race=False):
 
 
 def build():
+    font_info = validate_vazirmatn_asset()
     compiler = subprocess.check_output(['go','version'],text=True).strip()
     if not re.search(r'\bgo'+re.escape(GO_VERSION)+r'\b',compiler):
         raise ValueError('Install the pinned Go '+GO_VERSION+' compiler before building')
@@ -245,6 +263,7 @@ def create_package(root, revision):
     def load(name):
         return json.loads((root/name).read_text(encoding='utf-8'))
     require_checks(load('.artifacts/checks.json'),revision)
+    font_info = validate_vazirmatn_asset(root)
     build_info = load('dist/build.json')
     binary = root/'dist/ProductAnalysisAgent.exe'
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
@@ -261,7 +280,7 @@ def create_package(root, revision):
     files = {'ProductAnalysisAgent.exe':binary}
     for name in ['START_PRODUCT_ANALYSIS_AGENT.cmd','STOP_PRODUCT_ANALYSIS_AGENT.cmd','START_PAA_SILENT.vbs',
                  'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','LICENSE','THIRD_PARTY_NOTICES.txt',
-                 'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
+                 'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt','source/web/Vazirmatn-OFL.txt']:
         files[Path(name).name] = root/name
     payload = {}
     for name,file in files.items():
@@ -271,6 +290,7 @@ def create_package(root, revision):
     manifest = {'version':read_version(root),'sourceRevision':revision,'target':'windows/amd64',
                 'compiler':build_info['compiler'],'status':'release candidate; publication requires successful full release workflow',
                 'files':{name:hashlib.sha256(data).hexdigest() for name,data in sorted(payload.items())},
+                'bundledVisualAssets':build_info.get('bundledVisualAssets',[font_info]),
                 'missingVisualAssets':build_info.get('missingVisualAssets',[]),
                 'acceptanceLimit':'Native startup is not Windows VDI, live AI/OAuth or target monorepo acceptance.'}
     payload['release-manifest.json'] = (json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8')

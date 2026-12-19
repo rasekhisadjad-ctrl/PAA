@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review 065 Windows acceptance artifact with scoped branch trigger and no release permissions",
-  "reviewedAt": "2026-12-19T18:11:34.004767+00:00",
+  "reason": "Embed reviewed Vazirmatn 33.0.3 with OFL license and enforce Windows package validation",
+  "reviewedAt": "2026-12-19T22:22:27.484317Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -22,7 +22,7 @@
     "RESET_LOCAL_DATA.cmd": "1f85f8d87c16e3741e98d1ac5a37c90003e6c076f3b196911dc77786071185ff",
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
-    "THIRD_PARTY_NOTICES.txt": "f2a2b777cba6fefbbdbb8a69c27e2389283c1df0e9bb68f33283ed7e5dcb5918",
+    "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
     "WORKBOARD.md": "8d86a30672fe28faada7b844880b01e48cfc9188738749189a86fbce3c5cda0c",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
@@ -33,7 +33,7 @@
     "scripts/audit_hashes.py": "2d15a4702464cee76da2e2aa26f71fb46e744d7d33cf25327adf693b196883a2",
     "scripts/draft_release.py": "de0fffbb1438f8e39a62f61b6638db973b9d99666ce933fab406d1c103f29ec8",
     "scripts/github_maintenance.py": "1be6a2c22f56618673b3190b528dd47170c3eb14eadc743a4f987cd0246c3edc",
-    "scripts/maintenance.py": "549188a7ca5ec9d417ef43ca4abf6ae1da6d3b685e20ee5682ae703f09ba017f",
+    "scripts/maintenance.py": "020ca9da3ab38f2139f243552667f5e75367adc5b38b021f7f61ad40e9c0f5f8",
     "scripts/paa.ps1": "ff8b57106ff5dacc7162cc702f2e05ac58b94f96c754d4d8e0bacde7fd1e7515",
     "scripts/package_existing.py": "067a7a348cca0fbb020eb08cfc3d358027240073839ffcba3c3a34d445e15ce2",
     "scripts/publish_existing.py": "e4dfb6845f0c830c86e7adb04809d4bdf1d9e92725defe2586b6edf11c41bb35",
@@ -149,7 +149,7 @@
     "source/meeting_schedule_test.go": "ca67325053ea6992bf33cb81cf21ca28988b5d6599d3c711931788622d2b4b37",
     "source/meeting_selection.go": "32d2fc4060a21915334dc8105dfd156a0386c2f14968bbe4ff0686d4156088f7",
     "source/meeting_studio.go": "82073d18a885ba40238381ff8cdc1e2d550d69dd55370c52e89a904c44c8c195",
-    "source/meeting_studio_test.go": "56327dd96426fc238bea9c6123a0e8a9c92123ef3d7cde210f1e777e0a77198f",
+    "source/meeting_studio_test.go": "7356a5a1448bc89137ba6286c3904930e321681e2530fdc09c4390900e8af140",
     "source/meeting_vits.go": "1ddc439c2c1460b3025f7628018fe9485a58e2ac1283ad6d18ad5b227af24e72",
     "source/meeting_voice.py": "825e428dcfe262853266f4ad8c7249328425d2f186563ba5ee544ad0c30dc157",
     "source/meeting_worker.go": "e04189d4945acafa20192654de4e12e97b3599015ed6e5efeededdcceb9e9b95",
@@ -696,7 +696,9 @@
     "specs/065-meeting-studio/contracts/contract.md": "198f249fe0bc43495645e87136f830e463cd8aadc8bd76d065f30295b7d17469",
     "specs/065-meeting-studio/plan.md": "53d994949a7126072bc807eb98642bb3f46012ca568e46ecdcb91e6e39f11a05",
     "specs/065-meeting-studio/spec.md": "14a51a2fec7eda016d757f0f4a831aab506d314a355236aef8f2ad467a44d699",
-    "specs/065-meeting-studio/tasks.md": "449b7ddf31033e6f8757ed6b3e1ebf8e29885802a4abb4bb7086cb9c6d5348fd",
-    "specs/065-meeting-studio/traceability.json": "473d76bbff01d0419d508e16af7b4dfc3e6309b61cd7025985bded9589008df2"
+    "specs/065-meeting-studio/tasks.md": "648d7c34814b81baa0a62c8db1b18593074831281297a887b0ea603cf87e2e0e",
+    "specs/065-meeting-studio/traceability.json": "ce972b1c168af7082428f1c8cd6f6580c1f555bd964ccc68621978881a47f15c",
+    "source/web/Vazirmatn-OFL.txt": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+    "source/web/Vazirmatn.ttf": "696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca"
   }
 }
