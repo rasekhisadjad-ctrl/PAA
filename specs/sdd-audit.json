@@ -1,10 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review 065 local advisor motion, speech alignment and voice distribution",
-  "reviewedAt": "2026-12-19T18:02:01.289884+00:00",
+  "reason": "Review 065 Windows acceptance artifact with scoped branch trigger and no release permissions",
+  "reviewedAt": "2026-12-19T18:07:08.878804+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
+    ".github/workflows/meeting-acceptance.yml": "d79597350a32230403f9c29db0b58fbd8d0108333eb5e8e4b10fadf9995f6c35",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
@@ -22,7 +23,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "f2a2b777cba6fefbbdbb8a69c27e2389283c1df0e9bb68f33283ed7e5dcb5918",
-    "WORKBOARD.md": "df6a456893d4107700488b073aaf5547d5f032134f8071da1ed6dc724bbf064f",
+    "WORKBOARD.md": "11e1cc78404b9cc9d7ca05a2299493ed9841f183b8a6fe067273a250132f7d44",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/history/inventory.json": "08b5fe2f7fd4a2129503d26c29173b3821f0ed5ca8fa831782cde8bee6703830",
