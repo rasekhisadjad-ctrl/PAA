@@ -178,7 +178,7 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 	var speechErr error
-	var timing string
+	var timing voiceTiming
 	text := strings.Join(strings.Fields(in.Text), " ")
 	if python != "" {
 		timing, speechErr = renderVits(ctx, python, weights, text, path)
@@ -202,8 +202,11 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 		jsonError(w, 503, "صدای نامعتبر")
 		return
 	}
-	if timing != "" {
-		w.Header().Set("X-PAA-Word-Ms", timing)
+	if timing.Words != "" {
+		w.Header().Set("X-PAA-Word-Ms", timing.Words)
+	}
+	if timing.Mouth != "" {
+		w.Header().Set("X-PAA-Mouth", timing.Mouth)
 	}
 	if in.Animated {
 		if clip := renderMeetingClip(r.Context(), in.Role, dir, path); clip != "" && a.assistantScopeCurrent(bearerToken(r), *u) {

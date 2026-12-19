@@ -32,3 +32,5 @@
 - [x] T017 FR-006 Select explicit historical Swagger versions and associated individual verified changes without silently broadening scope or using the active version in their place.
 
 - [x] T018 FR-007 Render Persian speech with a locally supplied VITS model, normalize spoken banking numbers and technical terms and provide word timing from the same inference. Keep customer text off the command line.
+
+- [x] T020 FR-007 Render the current synthetic speaker locally, following audio and Persian articulation timing. Keep silence, pause, cancellation, reduced motion and resource fallback safe.

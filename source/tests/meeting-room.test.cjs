@@ -14,6 +14,37 @@ test('meeting AI is isolated and does not change analysis or assistant defaults'
  assert.match(js('app.js'),/\/meetings\?analysis=/);
 });
 
+test('available local voices cover the active roster before reuse and respect pins',()=>{
+ const context={window:{}};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const voices=['a','b','c'].map(voiceURI=>({voiceURI}));
+ const pins=new Map([['qa','b'],['chair','uninstalled']]);
+ const assigned=context.meetingRosterVoices(['chair','qa','arch'],voices,pins);
+ assert.equal(assigned.get('qa').voiceURI,'b');
+ assert.equal(new Set(assigned.values()).size,3);
+ assert.equal(context.meetingRosterVoices(['qa','api'],[],pins).size,0);
+ const few=context.meetingRosterVoices(['chair','qa','arch'],voices.slice(0,2),pins);
+ assert.equal(new Set(few.values()).size,2);
+});
+
+test('portrait articulation tracks PCM silence, backward seeks and labial closure',()=>{
+ const context={window:{}};
+ vm.runInNewContext(js('meeting_motion.js'),context);
+ const {track}=context.window.paaMeetingMotion;
+ const wav=Buffer.alloc(44+16000*2);
+ wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+ wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+ wav.writeUInt32LE(16000,24);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(32000,40);
+ for(let i=4000;i<12000;i++)wav.writeInt16LE(Math.round(6000*Math.sin(i/9)),44+i*2);
+ const sample=track(wav.buffer,'2'.repeat(10)+'1'.repeat(5)+'3'.repeat(10));
+ assert.equal(sample(.02)[0],0);
+ assert.equal(sample(.47)[0],0);
+ assert.ok(sample(.68)[0]>.2);
+ assert.equal(sample(.95)[0],0);
+ assert.ok(sample(.31)[0]>.2);
+ assert.equal(track(wav.buffer.slice(0,40),''),null);
+});
+
 test('missing redirected devices keep text enabled without starting recognizer',async()=>{
  const controls=[], messages=[];
  let probes=0;

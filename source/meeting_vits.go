@@ -78,11 +78,13 @@ func stopVitsLocked() {
 	p.cmd.Wait()
 }
 
-func renderVits(ctx context.Context, python, model, text, path string) (string, error) {
+type voiceTiming struct{ Words, Mouth string }
+
+func renderVits(ctx context.Context, python, model, text, path string) (voiceTiming, error) {
 	voiceProcess.Lock()
 	defer voiceProcess.Unlock()
 	if err := ctx.Err(); err != nil {
-		return "", err
+		return voiceTiming{}, err
 	}
 	p := voiceProcess.worker
 	if p == nil || p.python != python || p.model != model {
@@ -97,17 +99,17 @@ func renderVits(ctx context.Context, python, model, text, path string) (string, 
 		}
 		input, e := cmd.StdinPipe()
 		if e != nil {
-			return "", e
+			return voiceTiming{}, e
 		}
 		output, e := cmd.StdoutPipe()
 		if e != nil {
 			input.Close()
-			return "", e
+			return voiceTiming{}, e
 		}
 		if e = cmd.Start(); e != nil {
 			input.Close()
 			output.Close()
-			return "", e
+			return voiceTiming{}, e
 		}
 		p = &vitsProcess{python: python, model: model, cmd: cmd, input: input, output: json.NewDecoder(output)}
 		voiceProcess.worker = p
@@ -118,6 +120,7 @@ func renderVits(ctx context.Context, python, model, text, path string) (string, 
 	var response struct {
 		OK    bool
 		Marks []int
+		Mouth string
 	}
 	done := make(chan error, 1)
 	go func() {
@@ -131,11 +134,11 @@ func renderVits(ctx context.Context, python, model, text, path string) (string, 
 	case <-ctx.Done():
 		stopVitsLocked()
 		<-done
-		return "", ctx.Err()
+		return voiceTiming{}, ctx.Err()
 	case err := <-done:
 		if err != nil {
 			stopVitsLocked()
-			return "", err
+			return voiceTiming{}, err
 		}
 	}
 	var timer *time.Timer
@@ -148,7 +151,10 @@ func renderVits(ctx context.Context, python, model, text, path string) (string, 
 	})
 	p.idle = timer
 	if !response.OK {
-		return "", errors.New("speech unavailable")
+		return voiceTiming{}, errors.New("speech unavailable")
 	}
-	return wordTiming(response.Marks, text), nil
+	if len(response.Mouth) > 3000 || strings.Trim(response.Mouth, "012345") != "" {
+		response.Mouth = ""
+	}
+	return voiceTiming{wordTiming(response.Marks, text), response.Mouth}, nil
 }

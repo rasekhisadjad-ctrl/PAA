@@ -37,7 +37,7 @@ func TestStudioSpend(t *testing.T) {
 	}
 }
 func TestStudioSurface(t *testing.T) {
-	for _, f := range []string{"meeting_faces.css", "meeting_studio.js", "meeting_stage.css"} {
+	for _, f := range []string{"meeting_faces.css", "meeting_studio.js", "meeting_stage.css", "meeting_motion.js"} {
 		if b, e := webFS.ReadFile("web/" + f); e != nil || len(b) < 500 {
 			t.Fatal(f)
 		}

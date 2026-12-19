@@ -55,6 +55,7 @@ def generate(model, tok, text, path, torch, np):
     if sum(map(len,normalized))>12000:
         raise ValueError("utterance too long")
     starts=[]
+    shapes=[]
     chunks=[]
     begin=0
     while begin<len(words):
@@ -107,6 +108,16 @@ def generate(model, tok, text, path, torch, np):
                 raise ValueError("invalid speech")
             if len(frames)==len(phrase)*(2 if tok.add_blank else 1)+int(tok.add_blank) and sum(frames)>0:
                 cumulative=np.cumsum([0]+frames)
+                # Sample the original character durations on the audio timeline.
+                # Empty/unsupported characters never create a new spoken syllable.
+                stride=2 if tok.add_blank else 1
+                boundaries=cumulative[::stride][:len(phrase)]
+                while len(shapes)<3001 and (len(shapes)*40+20)*rate < (offset+len(audio))*1000:
+                    sample=(len(shapes)*40+20)*rate/1000-offset
+                    char=phrase[max(0,int(np.searchsorted(boundaries,sample*cumulative[-1]/len(audio),side="right"))-1)]
+                    shapes.append("1" if char in "بپم" else "2" if char in "اآعَ" else
+                                  "3" if char in "وُ" else "4" if char in "یِ" else
+                                  "5" if char in "ف" else "0")
                 for pos in positions:
                     n=int(cumulative[pos*(2 if tok.add_blank else 1)])
                     starts.append((offset+len(audio)*n//sum(frames))*1000//rate)
@@ -116,7 +127,7 @@ def generate(model, tok, text, path, torch, np):
             offset+=len(audio)
         if not offset:
             raise ValueError("empty")
-    return starts if aligned else []
+    return (starts,"".join(shapes) if len(shapes)<=3000 else "") if aligned else ([], "")
 
 def main():
     import numpy as np
@@ -130,9 +141,9 @@ def main():
         try:
             request=json.loads(line)
             del line
-            marks=generate(model,tok,request["text"],request["path"],torch,np)
+            marks,mouth=generate(model,tok,request["text"],request["path"],torch,np)
             del request
-            print(json.dumps({"ok":True,"marks":marks}),flush=True)
+            print(json.dumps({"ok":True,"marks":marks,"mouth":mouth}),flush=True)
         except Exception:
             line=request=None
             print('{"ok":false}',flush=True)

@@ -109,6 +109,7 @@
       "code": [
         "source/meeting_audio.go",
         "source/meeting_vits.go",
+        "source/web/meeting_motion.js",
         "source/meeting_voice.py",
         "source/web/meeting_media.js",
         "source/web/meeting_stage.css",

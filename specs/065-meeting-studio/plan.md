@@ -17,3 +17,5 @@ Share delegation enforcement between foreground and background turns on the serv
 Keep a bounded reusable local inference process off the login path. Stop it on cancellation or idle timeout. Verify WAV generation, warm inference, word mapping and cancellation using synthetic input. No model files in version control.
 
 Use a server timer with persistent daily and incident claims. Serialize against interactive work. Check permission and status again before model access. Reuse the meeting worker, budget, cancellation and history. Exercise Tehran boundaries, incident isolation, host deflection and finalization.
+
+Use a shared, active-speaker-only WebGL mesh with separate jaw and oral surfaces. Read PCM locally. Compare quiet and voiced frames, cancellation, language/theme combinations and an actual offline model. Visual acceptance remains separate from transport tests.

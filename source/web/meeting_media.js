@@ -13,6 +13,22 @@ function meetingWordClock(raw,count){
   return Math.max(0,low-1);
  };
 }
+function meetingRosterVoices(roster,voices,pins){
+ const result=new Map(),used=new Set();
+ if(!voices.length)return result;
+ for(const role of roster){
+  const pinned=voices.find(v=>v.voiceURI&&v.voiceURI===pins.get(role));
+  if(pinned){result.set(role,pinned);used.add(pinned)}
+ }
+ let repeat=0;
+ for(const role of roster){
+  if(result.has(role))continue;
+  const voice=voices.find(v=>!used.has(v))||voices[repeat++%voices.length];
+  used.add(voice);result.set(role,voice);
+ }
+ return result;
+}
+
 window.paaMeetingMedia = function media(root,input,status){
  const L=(fa,en)=>paaLocalized(fa,en);
  const bar=root.querySelector('[data-m=media]');
@@ -20,13 +36,20 @@ window.paaMeetingMedia = function media(root,input,status){
  let stream,rec,enabled=false,epoch=0,sequence=0;
  const q=k=>root.querySelector('[data-m="'+k+'"]');
  const chosen=new Map();
+ const members=()=>Array.from(q('voiceRole')?.options||[],option=>option.value);
  let pulse;
  function refresh(){
   const target=q('voice'),id=q('voiceRole').value;
   if(!target?.replaceChildren||!id)return;
-  target.replaceChildren(new Option(L('صدای خودکار','Automatic voice'),''));
-  for(const v of voices())target.add(new Option(v.name,v.voiceURI));
-  target.value=chosen.get(id)||'';
+  const list=voices(),roster=members(),assigned=meetingRosterVoices(roster,list,chosen);
+  const voice=assigned.get(id);
+  const summary=voice?L('خودکار · ','Auto · ')+voice.name:L('صدای محلی موجود نیست','No local voice');
+  target.replaceChildren(new Option(summary,''));
+  for(const v of list)target.add(new Option(v.name,v.voiceURI));
+  target.value=list.some(v=>v.voiceURI===chosen.get(id))?chosen.get(id):'';
+  const note=q('voiceCoverage');
+  if(note)note.textContent=list.length<roster.length?
+   L('تعداد صداهای محلی این زبان کمتر از اعضاست. برای صداهای بیشتر، تنظیمات سرور را بررسی کنید.','Fewer local voices than members for this language. Check server voices for more options.'):'';
  }
  function unlink(){synth?.removeEventListener?.('voiceschanged',refresh)}
 
@@ -57,10 +80,17 @@ window.paaMeetingMedia = function media(root,input,status){
   stream?.getTracks().forEach(t=>t.stop());stream=null;
   video.srcObject=null;video.hidden=true;camera.setAttribute('aria-pressed','false');
  }
- const voices=()=>synth?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(L('fa','en')))||[];
+ const voices=()=>{
+  const seen=new Set();
+  return synth?.getVoices().filter(v=>{
+   const key=v.voiceURI||v.name;
+   if(!v.localService||v.lang.toLowerCase().split(/[-_]/)[0]!==L('fa','en')||seen.has(key))return false;
+   seen.add(key);return true;
+  })||[];
+ };
  if(q('voiceRole')&&q('voice')&&q('voiceRole').addEventListener){
   q('voiceRole').onchange=refresh;
-  q('voice').onchange=()=>chosen.set(q('voiceRole').value,q('voice').value);
+  q('voice').onchange=()=>{chosen.set(q('voiceRole').value,q('voice').value);refresh()};
   synth?.addEventListener?.('voiceschanged',refresh);
  }
  let synthesisRequest,output,warn=status;
@@ -84,7 +114,7 @@ window.paaMeetingMedia = function media(root,input,status){
   if(!active())return;
   const controller=synthesisRequest=new AbortController();
   const requestTimeout=setTimeout(()=>controller.abort(),46000);
-  let url,sound;
+  let url,sound,stopMotion;
   try{
    const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({animated,role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
    if(!res.ok){
@@ -105,6 +135,16 @@ window.paaMeetingMedia = function media(root,input,status){
    }else{
     if(animated)warn(L('ویدیو آماده نشد. پاسخ صوتی پخش می‌شود.','Video unavailable. Playing audio.'));
     sound=new Audio(url);
+    if(tile&&window.paaMeetingMotion&&root.dataset.motion!=='eco'&&blob.size<=24*1024*1024){
+     try{
+      const sample=window.paaMeetingMotion.track(await blob.arrayBuffer(),res.headers?.get?.('X-PAA-Mouth'));
+      if(!active())return;
+      if(sample)stopMotion=window.paaMeetingMotion.attach(root,tile,()=>{
+       if(sound.paused||sound.ended||sound.seeking||sound.readyState<3||!active())return [0,0];
+       return sample(sound.currentTime);
+      });
+     }catch{/* Unsupported audio must still play. */}
+    }
    }
    output=sound;
    sound.volume=Number(q('volume')?.value??1);sound.playbackRate=Number(q('rate')?.value)||1;
@@ -142,6 +182,7 @@ window.paaMeetingMedia = function media(root,input,status){
    });
   }finally{
    clearTimeout(requestTimeout);
+   stopMotion?.();
    if(synthesisRequest===controller)synthesisRequest=null;
    if(output===sound)output=null;
    sound?.pause();
@@ -265,7 +306,7 @@ window.paaMeetingMedia = function media(root,input,status){
   const {msg,keys}=item;
   const idx=Math.max(0,keys.indexOf(msg.role));
   const utter=new SpeechSynthesisUtterance(msg.text);
-  utter.voice=list.find(v=>v.voiceURI===chosen.get(msg.role))||list[idx%list.length];
+  utter.voice=meetingRosterVoices(members(),list,chosen).get(msg.role)||list[idx%list.length];
   utter.lang=utter.voice.lang;
   utter.pitch=meetingRolePitch(idx);
   utter.rate=Number(q('rate')?.value)||1;
@@ -273,11 +314,12 @@ window.paaMeetingMedia = function media(root,input,status){
   const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
   const words=Array.from(msg.text.matchAll(/\S+/gu));
   return new Promise((resolve,reject)=>{
-   let finished=false,index=0,timeout;
+   let finished=false,index=0,timeout,stopMotion,until=0;
    const active=()=>!finished&&playing===item&&stamp===sequence&&root.isConnected&&!document.hidden;
    function done(error){
     if(finished)return;
     finished=true;clearTimeout(timeout);clearTimeout(pulse);
+    stopMotion?.();
     tile?.classList.remove('mt-voice','mt-articulate');
     audio.dataset.queued='';
     if(stamp===sequence)q('captions').textContent='';
@@ -286,6 +328,14 @@ window.paaMeetingMedia = function media(root,input,status){
    function beat(){
     if(!active())return;
     caption(words,index);clearTimeout(pulse);
+    if(tile&&window.paaMeetingMotion){
+     until=performance.now()+Math.min(390,(words[index]?.[0].length||1)*64)/utter.rate;
+     stopMotion??=window.paaMeetingMotion.attach(root,tile,()=>{
+      const left=until-performance.now();
+      if(!active()||left<=0)return [0,0];
+      return [.43*Math.sin(left*.017)**2,0];
+     });
+    }
     tile?.classList.add('mt-articulate');
     pulse=setTimeout(()=>tile?.classList.remove('mt-articulate'),380);
    }
@@ -296,7 +346,7 @@ window.paaMeetingMedia = function media(root,input,status){
     while(index+1<words.length&&words[index+1].index<=e.charIndex)index++;
     beat();
    };
-   utter.onpause=()=>{if(active())tile?.classList.remove('mt-voice','mt-articulate')};
+   utter.onpause=()=>{until=0;if(active())tile?.classList.remove('mt-voice','mt-articulate')};
    utter.onend=()=>done();
    utter.onerror=()=>done(new Error('speech interrupted'));
    audio.dataset.queued='yes';

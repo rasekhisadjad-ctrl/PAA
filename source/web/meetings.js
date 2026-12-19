@@ -123,7 +123,7 @@ const paaMeetings=(()=>{
  }
  function portrait(k){
   const i=profiles[k]?.face??keys.indexOf(k);
-  return `<div aria-hidden="true" class="mt-real" style="--px:${i%4*100/3}%;--py:${Math.floor(i/4)*50}%"></div>`;
+  return `<div aria-hidden="true" class="mt-real" data-portrait="${i}" style="--px:${i%4*100/3}%;--py:${Math.floor(i/4)*50}%"></div>`;
  }
  function host(p){
   let u=user()||{},full=[u.firstNameFa,u.lastNameFa].filter(Boolean).join(' ')||u.fullName||L('شما','You');
@@ -442,6 +442,7 @@ const paaMeetings=(()=>{
        ${field(L('بلندی صدا','Volume'),'<input type="range" min="0" max="1" value="1" step=".1" data-m="volume">')}
        <select data-m="voiceRole" aria-label="${L('گوینده','Speaker')}"></select>
        <select data-m="voice" aria-label="${L('صدای محلی','Local voice')}"></select></div>
+       <small data-m="voiceCoverage" role="status"></small>
        ${field(L('پخش پاسخ‌ها','Reply playback'),`<select data-m="playback">${opt('auto',L('صدای محلی خودکار','Automatic local voice'))}${opt('server',L('صدای اختصاصی روی سرور PAA','PAA server voices'))}${opt('video',L('ویدیوی گوینده روی سرور PAA','PAA speaker video'))}</select>`)}
        ${field(L('تشخیص گفتار','Speech recognition'),`<select data-m="recognizer">${opt('browser',L('محلی مرورگر','Local browser'))}${opt('whisper',L('Whisper روی سرور PAA','Whisper on PAA server'))}</select>`)}
        <small>${L('در حالت Whisper صدای میکروفون پس از توقف به سرور PAA فرستاده می‌شود. متن را پیش از ارسال بررسی کنید.','Whisper sends the recording to your PAA server after stop. Review the transcript before sending.')}</small>
