@@ -18,6 +18,20 @@ type meetingItem struct {
 
 func (a *App) meetingSources(w http.ResponseWriter, r *http.Request, u *User) {
 	w.Header().Set("Cache-Control", "private, no-store")
+	if raw := r.URL.Query().Get("swaggerTeam"); raw != "" {
+		team, err := strconv.Atoi(raw)
+		if err != nil || team <= 0 || !a.assistantScopeCurrent(bearerToken(r), *u) {
+			jsonError(w, 400, "تیم نامعتبر است")
+			return
+		}
+		card := a.activeContract(u, team, 5000)
+		if card == nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
+			jsonError(w, 404, "قرارداد فعال در دسترس نیست")
+			return
+		}
+		jsonWrite(w, 200, card.items())
+		return
+	}
 	id, err := strconv.Atoi(r.URL.Query().Get("analysisId"))
 	if err != nil || id <= 0 || !a.assistantScopeCurrent(bearerToken(r), *u) {
 		jsonError(w, 400, "تحلیل معتبر نیست")

@@ -17,3 +17,5 @@
 - [x] T010 FR-007 Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
 
 - [ ] T011 Complete independent acceptance of role-specific licensed speech packs and renderer assets, natural motion and accurate word timings. Confirm provider, VDI and release gates with real equipment.
+
+- [x] T012 FR-006 Bind operation-level picks to an authorized active Swagger version. Prevent broad fallback on version changes and route selected analysis collections by advisor specialty.

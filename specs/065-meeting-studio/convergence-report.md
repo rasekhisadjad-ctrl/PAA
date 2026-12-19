@@ -19,3 +19,7 @@ FR-005 follow-up, 2026-12-19. Focused Go race suite and 26 Node test files passe
 - Four Chromium layouts passed the synthetic microphone path through AudioWorklet, authenticated PCM transport, WAV encoding and a stub CLI. Each run checked that a selected rule appeared in the evidence panel and an excluded one did not.
 - A separate Persian desktop run observed an automatic round with no host message, played a generated test-pattern WebM from a stub renderer and verified video removal. This did not test a human face, Persian pronunciation, accuracy or real lip sync. Piper caption progression is estimated by elapsed audio time.
 - Release remains blocked on licensed speech and animation assets, more granular Swagger and specialty coverage, live model acceptance, Windows checks and physical VDI. No private records or device recordings are included.
+
+## Operation selection follow-up
+
+The final focused race set passed 47 checks. Node passed 27 tests. With fake records and model, four Chromium layouts passed selecting a Swagger operation, opening its version card, authenticated download and group review. Active version drift, foreign team denial and filtering of unselected operations passed in Go. The selector lists up to 5,000 active operations, with at most 20 picks. Full contract download is still a separate authenticated host action. The business and technical roles receive different portions of mixed selections. Other advisors can review the host-selected evidence and the shared transcript.

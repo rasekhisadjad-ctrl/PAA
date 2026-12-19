@@ -188,7 +188,7 @@ const paaMeetings=(()=>{
    ${field(L('موضوع یا هدف','Topic or goal'),`<input data-m="title" maxlength="180" value="${esc(refs.find(r=>r.id===preset)?.title||'')}" placeholder="${L('مثلاً بررسی آمادگی تحلیل برای توسعه','What needs a decision?')}">`)}
    <div class="mt-grid">${field(L('قالب جلسه','Meeting template'),`<select data-m="type">${templates.map(([t],i)=>opt(i,t)).join('')}</select>`)}
    ${field(L('تحلیل پیوست','Attached analysis'),`<select data-m="source">${opt('',L('بدون پیوست','No attachment'))}${refs.map(r=>opt(r.id,r.title,r.id===preset)).join('')}</select>`)}</div>
-   <details data-m="parts" class="mt-gear" hidden><summary>${L('انتخاب بخش‌های مستند، سرویس و بازبینی','Select sections, services and reviews')}</summary>
+   <details data-m="parts" class="mt-gear" hidden><summary>${L('انتخاب بخش‌های مستند، سرویس، Swagger و بازبینی','Select sections, services, Swagger and reviews')}</summary>
     <button class="btn ghost" type="button" data-m="subsetMode" aria-pressed="false">${L('انتخاب موارد مشخص','Choose specific items')}</button>
     <div data-m="items" hidden></div></details>
    <details class="mt-gear"><summary>${L('تغییر ترکیب اعضا','Edit participants')}</summary><div class="mt-bar">${btn('auto',L('انتخاب دوباره بر اساس موضوع','Suggest again'))}</div>
@@ -249,15 +249,15 @@ const paaMeetings=(()=>{
    if(items.hidden)return;
    items.textContent=L('در حال بررسی منابع…','Reading sources…');
    try{
-    const rows=arr(await get('/meetings/sources?analysisId='+Number(source.value)));
+    const rows=arr(await get('/meetings/sources?'+(scope.value==='swagger'?'swaggerTeam='+Number(team.value):'analysisId='+Number(source.value))));
     if(seq!==loadSequence||!root.isConnected)return;
-    const kinds={businessRules:L('قاعده','Rule'),scenarios:L('سناریو','Scenario'),conflicts:L('تعارض','Conflict'),services:L('سرویس','Service'),review:L('بازبینی','Review')};
+    const kinds={swagger:'Swagger',businessRules:L('قاعده','Rule'),scenarios:L('سناریو','Scenario'),conflicts:L('تعارض','Conflict'),services:L('سرویس','Service'),review:L('بازبینی','Review')};
     items.innerHTML=rows.map(v=>`<label class="mt-check"><input type="checkbox" value="${esc(v.ref)}"><span>${esc(kinds[v.kind])} · ${Number(v.position)} — <bdi>${esc(v.label)}</bdi></span></label>`).join('')||L('موردی پیدا نشد.','No items available.');
    }catch{if(seq===loadSequence)items.textContent=L('دریافت منابع ممکن نشد.','Sources unavailable.')}
   };
   function applyScope(){
    const mode=scope.value;
-   const key=mode?'':source.value;
+   const key=mode==='swagger'&&team.value?'swagger-'+team.value:mode?'':source.value;
    parts.hidden=!key;
    if(selectionKey!==key){
     selectionKey=key;loadSequence++;items.replaceChildren();items.hidden=true;parts.open=false;
@@ -318,7 +318,7 @@ const paaMeetings=(()=>{
    if(scope.value&&!team.value)return status(root,L('ابتدا تیم را انتخاب کنید.','Choose a team first.'));
    if(type.value==='10'&&picked().length!==1)return status(root,L('فقط یک نفر را برای جلسه خصوصی انتخاب کنید.','Select one advisor for a private meeting.'));
    const body={...read(),profiles,private:type.value==='10',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value?Number(team.value):0,budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
-   if(body.analysisId&&!items.hidden){
+   if(!parts.hidden&&!items.hidden){
     body.picks=[...items.querySelectorAll('input:checked')].map(x=>x.value);
     if(!body.picks.length||body.picks.length>20)return status(root,L('یک تا بیست مورد انتخاب کنید.','Select 1–20 items.'));
    }
@@ -432,12 +432,13 @@ const paaMeetings=(()=>{
    return '<details class="mt-contract"><summary>'+esc(L('قرارداد فعال در زمان بررسی · نسخهٔ ','Contract at review · version ')+card.version)+'</summary>'+arr(card.operations).map(op=>'<div dir="ltr">'+esc(op)+'</div>').join('')+btn('contract-'+turn,L('دریافت همین نسخه','Download this version'))+'</details>';
   }
   const renderLog=()=>{
-   const dest=q(root,'log'),latest=q(root,'latest'),last=arr(m.messages).at(-1);
+   const dest=q(root,'log'),expanded=Array.from(dest.querySelectorAll('.mt-contract[open] button'),b=>b.dataset.do),latest=q(root,'latest'),last=arr(m.messages).at(-1);
    latest.hidden=!last;
    if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+messageBody(last)+'</div>';
    q(root,'total').textContent=arr(m.messages).length+' / 120';
    dest.innerHTML=arr(m.messages).map((turn,i)=>`<article class="mt-msg mt-${esc(turn.role)}" style="--mc:${roles[turn.role]?.[4]||'var(--mt-accent)'}">
     <header><b>${esc(name(turn.role))}</b><time>${esc(new Date(turn.at).toLocaleTimeString(L('fa-IR','en'),{hour:'2-digit',minute:'2-digit'}))}</time></header><div dir="auto">${messageBody(turn)}</div>${contractCard(i+1)}${m.turnSources?.[i+1]?btn('proof-'+(i+1),L('بررسی شواهد نوبت ','Inspect evidence for turn ')+(i+1))+'<div hidden class="mt-proof" role="status"></div>':''}</article>`).join('')||`<div class="mt-empty">${meetingTools.mark()}<p>${L('از یک نفر یا چند نفر سؤال کنید.','Ask one or more participants a question.')}</p></div>`;
+   for(const id of expanded){const card=dest.querySelector('[data-do="'+id+'"]')?.closest('details');if(card)card.open=true}
    dest.scrollTop=dest.scrollHeight;
   };
   function updateMembers(){

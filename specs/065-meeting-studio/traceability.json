@@ -80,11 +80,13 @@
         "source/meetings.go",
         "source/meeting_cost.go",
         "source/web/meetings.js",
-        "source/web/meeting_studio.js"
+        "source/web/meeting_studio.js",
+        "source/meeting_contract.go"
       ],
       "tests": [
         "TestStudioSelection",
-        "TestStudioStartOnce"
+        "TestStudioStartOnce",
+        "TestStudioOperationSelection"
       ]
     },
     {

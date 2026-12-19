@@ -45,6 +45,7 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	Pinned            *meetingContract        `json:"pinned,omitempty"`
 	Picks             []string                `json:"picks,omitempty"`
 	Arrivals          map[string]arrivalBrief `json:"arrivals,omitempty"`
 	ContractPosted    bool                    `json:"contractPosted,omitempty"`
@@ -181,6 +182,9 @@ func (a *App) meetingEvidence(u *User, m *meetingRoom, includeExcerpt bool) (str
 		}
 		return result, allowed
 	}
+	if len(m.Picks) > 0 && m.Scope == "swagger" {
+		return a.pickedSwagger(u, m)
+	}
 	if m.Scope != "" || m.TeamID != 0 {
 		return a.meetingBrief(u, m, includeExcerpt)
 	}
@@ -259,6 +263,7 @@ func (h *assistantHub) meetingList(prefix string) ([]meetingRoom, error) {
 		if json.Unmarshal(raw, &m) == nil {
 			m.Arrivals = nil
 			m.Picks = nil
+			m.Pinned = nil
 			m.TurnSources = nil
 			m.Contract = nil
 			m.Shared = nil
@@ -357,7 +362,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 		}
 		m = meetingRoom{ID: assistantID(), meetingChoice: in.meetingChoice, Provider: c.Provider, Label: c.Label, Roles: in.Roles, Title: in.Title, AnalysisID: in.AnalysisID, Scope: in.Scope, TeamID: in.TeamID}
 		m.Budget = -1
-		if in.Picks != nil && (in.AnalysisID <= 0 || len(in.Picks) == 0 || len(in.Picks) > 20) {
+		if in.Picks != nil && ((in.AnalysisID <= 0 && in.Scope != "swagger") || len(in.Picks) == 0 || len(in.Picks) > 20) {
 			jsonError(w, 422, "یک تا بیست مورد انتخاب کنید")
 			return
 		}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"regexp"
 	"slices"
@@ -79,27 +80,35 @@ func (a *App) loadContract(u *User, m *meetingRoom, role string) {
 	if role != "api" || !m.ReviewContract || m.Private || m.contractTeam() == 0 || m.Contract != nil {
 		return
 	}
-	team := m.contractTeam()
+	if m.Pinned != nil {
+		if m.contractTeam() == m.Pinned.Team {
+			m.Contract = m.Pinned
+		}
+		return
+	}
+	m.Contract = a.activeContract(u, m.contractTeam(), 8)
+}
+func (a *App) activeContract(u *User, team, limit int) *meetingContract {
 	s := a.store
 	s.mu.RLock()
 	v := s.currentSwaggerLocked(team)
 	if v == nil || !s.workspaceTeamAllowedLocked(u, team) || !s.hasTeamAccessLocked(u.ID, u.Role, team) || (u.WorkspaceMode == "team" && team != u.WorkspaceTeamID) {
 		s.mu.RUnlock()
-		return
+		return nil
 	}
 	src := *v
 	s.mu.RUnlock()
 	stat, e := os.Stat(src.Path)
 	if e != nil || !stat.Mode().IsRegular() || stat.Size() > 16<<20 {
-		return
+		return nil
 	}
 	b, e := os.ReadFile(src.Path)
 	if e != nil {
-		return
+		return nil
 	}
 	snap, e := parseSwaggerTextMode(string(b), true)
 	if e != nil || len(snap.Endpoints) == 0 {
-		return
+		return nil
 	}
 	card := &meetingContract{Team: team, ID: src.ID, Version: src.VersionNo}
 	for _, op := range snap.Endpoints {
@@ -108,11 +117,60 @@ func (a *App) loadContract(u *User, m *meetingRoom, role string) {
 			continue
 		}
 		card.Operations = append(card.Operations, strings.ToUpper(op.Method)+" "+assistantLimitText(path, 160))
-		if len(card.Operations) == 8 {
+		if len(card.Operations) == limit {
 			break
 		}
 	}
 	if len(card.Operations) > 0 {
-		m.Contract = card
+		return card
 	}
+	return nil
+}
+
+func (c *meetingContract) items() []meetingItem {
+	out := []meetingItem{}
+	if c == nil {
+		return out
+	}
+	for i, v := range c.Operations {
+		out = append(out, meetingItem{"swagger", i + 1, v, assistantFingerprint([]any{c.Team, c.ID, c.Version, v}), v})
+	}
+	return out
+}
+
+func (a *App) pickedSwagger(u *User, m *meetingRoom) (string, bool) {
+	if m.AnalysisID != 0 || m.TeamID <= 0 {
+		return "", false
+	}
+	if m.Pinned == nil {
+		all := a.activeContract(u, m.TeamID, 5000)
+		if all == nil {
+			return "", false
+		}
+		pool := map[string]string{}
+		for _, v := range all.items() {
+			pool[v.Ref] = v.Label
+		}
+		pinned := &meetingContract{Team: all.Team, ID: all.ID, Version: all.Version}
+		for _, ref := range m.Picks {
+			label, ok := pool[ref]
+			if !ok {
+				return "", false
+			}
+			pinned.Operations = append(pinned.Operations, label)
+			delete(pool, ref)
+		}
+		m.Pinned = pinned
+	}
+	s := a.store
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	v := s.currentSwaggerLocked(m.TeamID)
+	if v == nil || v.ID != m.Pinned.ID || v.VersionNo != m.Pinned.Version || m.Pinned.Team != m.TeamID || !s.workspaceTeamAllowedLocked(u, m.TeamID) || !s.hasTeamAccessLocked(u.ID, u.Role, m.TeamID) || (u.WorkspaceMode == "team" && m.TeamID != u.WorkspaceTeamID) {
+		return "", false
+	}
+	m.Source = assistantTeamTitle(*s.teamByIDLocked(m.TeamID))
+	m.Fingerprint = assistantFingerprint(m.Pinned)
+	b, e := json.Marshal(map[string]any{"version": m.Pinned.Version, "operations": m.Pinned.Operations})
+	return string(b), e == nil
 }

@@ -117,7 +117,22 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["advisoryVotes"] = m.Votes
 	}
 	if evidence != "" {
-		if m.ReportScope == "" && m.Scope == "daily" && role != "minutes" {
+		if len(m.Picks) > 0 && m.ReportScope == "" && m.Scope == "" {
+			var parts map[string]json.RawMessage
+			if json.Unmarshal([]byte(evidence), &parts) == nil {
+				switch role {
+				case "ba", "scenario", "ux":
+					if len(parts["businessRules"])+len(parts["scenarios"])+len(parts["review"])+len(parts["conflicts"]) > 0 {
+						delete(parts, "services")
+					}
+				case "api", "data", "security", "dev":
+					if len(parts["services"]) > 0 {
+						delete(parts, "scenarios")
+					}
+				}
+				context["evidence"] = parts
+			}
+		} else if m.ReportScope == "" && m.Scope == "daily" && role != "minutes" {
 			// Counts stay visible to everyone. Limit detailed examples to the relevant disciplines.
 			var parts map[string]json.RawMessage
 			if json.Unmarshal([]byte(evidence), &parts) == nil {

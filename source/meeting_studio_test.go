@@ -212,3 +212,40 @@ func TestStudioVideoGuard(t *testing.T) {
 		t.Fatal("absent renderer")
 	}
 }
+
+func TestStudioOperationSelection(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	path := filepath.Join(t.TempDir(), "sample.json")
+	if err := os.WriteFile(path, []byte(`{"openapi":"3.0.0","paths":{"/first":{"get":{"responses":{}}},"/other":{"post":{"responses":{}}}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.store.state.Swagger = []SwaggerVersion{{ID: 33, TeamID: 10, VersionNo: 7, IsCurrent: true, Path: path}}
+	c, b := dsReq(t, a, "GET", "/api/meetings/sources?swaggerTeam=10", tok, "")
+	var rows []meetingItem
+	if c != 200 || json.Unmarshal(b, &rows) != nil || len(rows) != 2 {
+		t.Fatal(c, string(b))
+	}
+	m := meetingRoom{TeamID: 10, Scope: "swagger", Picks: []string{rows[0].Ref}}
+	raw, ok := a.meetingEvidence(u, &m, true)
+	if !ok || !strings.Contains(raw, rows[0].Label) || strings.Contains(raw, rows[1].Label) {
+		t.Fatal(raw)
+	}
+	m.ReviewContract = true
+	a.loadContract(u, &m, "api")
+	if m.Contract == nil || len(m.Contract.Operations) != 1 {
+		t.Fatal("unfiltered card")
+	}
+	a.store.state.Swagger[0].ID++
+	if _, ok = a.meetingEvidence(u, &m, true); ok {
+		t.Fatal("stale contract")
+	}
+	if c, _ := dsReq(t, a, "GET", "/api/meetings/sources?swaggerTeam=20", tok, ""); c == 200 {
+		t.Fatal("foreign team")
+	}
+	m = meetingRoom{Picks: []string{"test"}}
+	raw, _ = m.meetingPrompt("ba", `{"businessRules":["business"],"services":["technical"]}`)
+	if !strings.Contains(raw, "business") || strings.Contains(raw, "technical") {
+		t.Fatal(raw)
+	}
+}

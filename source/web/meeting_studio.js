@@ -52,7 +52,7 @@ const meetingStudio=(()=>{
   const liveNote=document.createElement('div');liveNote.className='mt-audio-note';liveNote.setAttribute('role','status');floor.append(liveNote);
   const showNote=msg=>{liveNote.textContent=msg};
   const inviteNote=document.createElement('div');inviteNote.className='mt-bar';thread.insertBefore(inviteNote,el('entry'));
-  const briefBox=document.createElement('details');briefBox.className='mt-contract';briefBox.hidden=true;floor.append(briefBox);
+  const briefBox=document.createElement('details');briefBox.className='mt-brief';briefBox.hidden=true;floor.append(briefBox);
   const receiptBox=document.createElement('div');work.prepend(receiptBox);
   const receipts=()=>arr(read().receipts);
   let currentPanel='',joining=false,joiningTimer,activeTurn=0;
