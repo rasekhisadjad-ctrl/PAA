@@ -19,14 +19,15 @@ jobs:
             Write-Output "ASSET $name $((Get-FileHash $name).Hash) $((Get-Item $name).Length)"
           }
           Get-VerifiedInput 'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip' 'piper.zip'
+          if ((Get-FileHash piper.zip).Hash -ne 'F3C58906402B24F3A96D92145F58ACBA6D86C9B5DB896D207F78DC80811EFCEA') { throw 'Runtime mismatch' }
           Expand-Archive piper.zip -DestinationPath runtime
           $exe = Get-ChildItem runtime -Recurse -Filter piper.exe | Select-Object -First 1
           Get-ChildItem runtime -File -Recurse | Where-Object Extension -in '.exe','.dll' | ForEach-Object { Write-Output "MODULE $($_.Name) $((Get-FileHash $_.FullName).Hash)" }
           $models = 'https://huggingface.co/rhasspy/piper-voices'
-          $commit = (Invoke-RestMethod 'https://huggingface.co/api/models/rhasspy/piper-voices').sha
+          $commit = (Invoke-RestMethod 'https://huggingface.co/api/models/rhasspy/piper-voices/revision/v1.0.0').sha
           if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'No revision' }
           Write-Output "REVISION $commit"
-          foreach ($voice in @('fa/fa_IR/amir/medium/fa_IR-amir-medium','en/en_US/ljspeech/medium/en_US-ljspeech-medium')) {
+          foreach ($voice in @('en/en_US/ljspeech/medium/en_US-ljspeech-medium','fa/fa_IR/amir/medium/fa_IR-amir-medium','fa/fa_IR/ganji/medium/fa_IR-ganji-medium')) {
             $id = $voice.Split('/')[-1]
             Get-VerifiedInput "$models/resolve/$commit/$voice.onnx.json" "$id.onnx.json"
             Get-VerifiedInput "$models/resolve/$commit/$voice.onnx" "$id.onnx"
