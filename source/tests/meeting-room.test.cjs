@@ -339,3 +339,20 @@ test('sample falls back to installed matching speech only',async()=>{
  assert.equal(utterances[0].lang,'fa-IR');
  close();
 });
+
+test('voice setup waits for verified completion across arbitrary stream chunks',async()=>{
+ const context={window:{},TextDecoder};
+ vm.runInNewContext(js('transfers.js').replace('return {voice,transfer};','return {voice,transfer,voiceStream};'),context);
+ const read=context.window.paaTransfers.voiceStream;
+ const response=rows=>new Response(new ReadableStream({start(controller){
+  const bytes=new TextEncoder().encode(rows.map(row=>JSON.stringify(row)+'\n').join(''));
+  for(let i=0;i<bytes.length;i+=7)controller.enqueue(bytes.slice(i,i+7));
+  controller.close();
+ }}),{headers:{'Content-Type':'application/x-ndjson'}});
+ const events=[{stage:'download',bytes:5,total:10},{stage:'verify',bytes:10,total:10}];
+ const seen=[];
+ await assert.rejects(read(response(events),()=>{}),e=>e.code==='incomplete');
+ await assert.rejects(read(response([...events,{stage:'error',code:'integrity'}]),()=>{}),e=>e.code==='integrity');
+ await read(response([...events,{stage:'ready',bytes:10,total:10}]),e=>seen.push(e.stage));
+ assert.deepEqual(seen,['download','verify','ready']);
+});

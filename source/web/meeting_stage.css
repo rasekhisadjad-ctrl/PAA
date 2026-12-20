@@ -210,16 +210,45 @@ body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){visibility:hidden}
 .mt-stage *{animation:none!important}
 .mt-stage .mt-seat{transition:box-shadow .16s ease!important}
 .mt-icon{display:inline-grid!important;place-items:center;min-width:40px!important;padding:7px!important}
-.mt-notice{position:fixed;inset-block-start:18px;left:50%;transform:translateX(-50%);box-sizing:border-box;z-index:10100;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--mt-accent);border-radius:14px;background:var(--mt-bg,#111e30);color:var(--mt-text,#edf6ff);box-shadow:0 12px 45px #0007;line-height:1.8}
 .mt-notice button{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .mt-stage,.mt-stage *{scrollbar-width:thin;scrollbar-color:var(--mt-accent) var(--mt-soft)}
 .mt-stage *::-webkit-scrollbar{width:10px;height:10px}.mt-stage *::-webkit-scrollbar-track{background:var(--mt-soft);border-radius:10px}.mt-stage *::-webkit-scrollbar-thumb{background:var(--mt-accent);border:2px solid var(--mt-soft);border-radius:10px}
 .mt-mini [data-do=exitRoom],.mt-mini [data-do=expand]{display:inline-grid!important}
 
-[data-theme=dotin] .mt-notice{background:white;color:#0d2f22}
+
 .mt-mini .mt-head [data-do=fullscreen]{display:none!important}
 .mt-immersive .mt-seats{align-content:safe center}
 .mt-immersive .mt-seat{container-type:size}
 .mt-immersive .mt-seat .mt-real,.mt-immersive .mt-seat.mt-host .mt-portrait{width:min(100cqw,100cqh)!important;height:min(100cqw,100cqh)!important;margin:auto!important}
 .mt-immersive .mt-head .mt-buttons{gap:6px;flex-shrink:0}
 .mt-immersive .mt-head .mt-icon:focus-visible{outline:2px solid var(--mt-accent)}
+
+/* Native dialogs stay above the full-window stage and earlier notifications. */
+dialog:is(.paa-transfer,.mt-notice){
+ --pt-fg:#e9f4ff;--pt-muted:#b1c5db;--pt-bg:#101d31;--pt-edge:#344963;--pt-ink:#66ead2;
+ position:fixed;inset:0;margin:auto;transform:none;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;
+ box-sizing:border-box;padding:22px;border:1px solid var(--pt-edge);border-radius:20px;box-shadow:0 24px 80px #02051460;
+ background:var(--pt-bg);color:var(--pt-fg);text-align:start;font:inherit;line-height:1.75;overflow-wrap:anywhere
+}
+[data-theme=dotin] dialog:is(.paa-transfer,.mt-notice){
+ --pt-fg:#102f23;--pt-muted:#465e51;--pt-bg:#fff;--pt-edge:#c9dbd2;--pt-ink:#006839
+}
+dialog:is(.paa-transfer,.mt-notice)::backdrop{background:#02081882}
+dialog.mt-notice[open],dialog.paa-transfer header,dialog.paa-transfer footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+dialog.paa-transfer footer{justify-content:flex-end;margin-top:18px}
+dialog.paa-transfer bdi{color:var(--pt-ink);font-weight:700;font-size:20px}
+dialog.paa-transfer p{margin:14px 0 4px;color:inherit}
+dialog.paa-transfer small{display:block;color:var(--pt-muted);font-size:12px}
+dialog.paa-transfer progress,#paa-request-wait progress{accent-color:var(--pt-ink,#46cda2);height:10px;width:100%;margin:12px 0;border-radius:20px;overflow:hidden}
+#paa-request-wait progress{width:clamp(34px,8vw,95px);flex-shrink:1}
+#paa-request-wait bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
+dialog.paa-transfer [hidden],dialog.paa-transfer[data-state=confirm] progress,dialog.paa-transfer footer:empty,dialog.paa-transfer footer:has(.ghost[hidden]){display:none!important}
+dialog.paa-transfer :is(.pt-stats,.pt-time,.pt-help){font-size:13px;font-variant-numeric:tabular-nums;color:var(--pt-muted)}
+dialog.paa-transfer .pt-help:not(:empty){border-top:1px solid var(--pt-edge);padding-top:12px;margin-top:12px}
+dialog.paa-transfer[data-state=error]{--pt-ink:#ff8c90}
+[data-theme=dotin] dialog.paa-transfer[data-state=error]{--pt-ink:#ae2634}
+dialog.paa-transfer[data-state=error] p{color:var(--pt-ink)}
+dialog.paa-transfer button:focus-visible,dialog.mt-notice button:focus-visible{outline:2px solid var(--pt-ink);outline-offset:3px}
+dialog.paa-transfer details{margin-top:12px}
+dialog.paa-transfer summary{cursor:pointer;color:var(--pt-ink)}
+dialog.paa-transfer details a{display:block;color:var(--pt-ink);text-decoration:underline;margin-block:6px;overflow-wrap:anywhere}

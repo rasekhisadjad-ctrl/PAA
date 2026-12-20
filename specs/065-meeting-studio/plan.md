@@ -25,3 +25,5 @@ Use a shared, active-speaker-only WebGL mesh with separate jaw and oral surfaces
 T023: Exercise repeated minimize/restore in both themes and languages, test fallback without network speech services, and verify that the asynchronous draft opens without committing a write.
 
 T024: Reproduce loss of a late question in a long Persian transcript. Check the admission cutoff, independent assessments, explicit recipients, rejected routing tags and a direct bilingual peer request. Keep existing call and token limits.
+
+T025: Stream measured bytes from PAA, use an inactivity timeout instead of cutting off healthy downloads, and reuse one native dialog through completion. Exercise damaged files and slow transfers on synthetic endpoints. Keep passive polling and live event streams separate from foreground transfer UI.

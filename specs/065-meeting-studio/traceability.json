@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-010",
+      "task": "T025",
+      "code": ["source/meeting_portable.go", "source/web/transfers.js", "source/web/meetings.js", "source/web/app.js", "source/web/meeting_stage.css", "source/web/index.html", "source/web/meeting_tools.js", "source/web/export_identity.js", "source/web/database_ui_v180.js", "source/web/assistant.js", "source/web/swagger_compare.js", "source/web/verification.js"],
+      "tests": ["TestSpeechTransferProgress", "TestSpeechTransferFailure", "TestSpeechTransferStream"]
+    },
+    {
       "requirement": "FR-009",
       "task": "T022",
       "code": [

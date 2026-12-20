@@ -147,7 +147,7 @@ function paaBindSwaggerCompare() {
   return data;
  }
  async function request(query,data,signal){
-  const response=await fetch('/api/swagger-compare'+query,{method:'POST',headers:{Authorization:`Bearer ${token()}`},body:data,signal});
+  const response=await (query&&typeof paaTransfers!=='undefined'?paaTransfers.transfer:fetch)('/api/swagger-compare'+query,{method:'POST',headers:{Authorization:`Bearer ${token()}`},body:data,signal});
   if(!response.ok){
    const error=await response.json().catch(()=>null);
    const detail=paaResponseMessage(error,'مقایسه Swagger انجام نشد.',response.status);

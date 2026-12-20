@@ -1,5 +1,7 @@
 # Meeting studio 3.0.0
 
+- **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Show progress on shared foreground loading and file transfers.
+
 - **FR-009** Use still portraits, a first-name host, accessible icon controls, dismissible errors and paced bilingual text and speech. Explicitly support offline voice provisioning on Windows. Route spoken-style peer requests and document previews, preserving host approval. Launch a full-roster stand-up separately and allow workspace-wide authorized analysis history.
 
 - **FR-001** Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context. Preserve the active peer question when shortening long histories and respect invitation boundaries, blind rounds and explicit audiences.

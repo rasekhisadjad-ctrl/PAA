@@ -83,18 +83,15 @@ const paaMeetings=(()=>{
    .replace(/\bopenReviewSample\b|\bservice\d*\[\d*\]/gi,'')
    .replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
   const prose=turn=>keys.includes(turn.role)||turn.role==='minutes'?readable(turn.text):String(turn.text||'');
-  async function setupVoices(root,button){
-   const locale=L('fa','en'),size=locale==='fa'?'۱۵۰ MB':'86 MB';
-   if(!confirm(L('صدای آفلاین فارسی با حجم حدود '+size+' دانلود و پس از بررسی امنیتی در حافظهٔ همین کاربر فعال شود؟','Download about '+size+' of offline English speech files, verify them and keep them only for this Windows user?')))return false;
-   button.disabled=true;meetingNotice(root,L('دریافت و بررسی فایل‌های صدا شروع شد. این پنجره را باز نگه دارید.','Downloading and verifying speech files. Keep this window open.'));
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),300000);
-   try{
-    const res=await fetch('/api/meetings/voice/setup',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({install:true,locale})});
-    if(!res.ok||!(await res.json()).ready)throw Error();
-    meetingNotice(root,L('صدای آفلاین آماده شد. یک نمونه پخش کنید.','Offline speech is ready. Play a sample.'));return true
-   }catch{meetingNotice(root,L('دریافت صدا کامل نشد. اینترنت، فضای دیسک یا دسترسی این کاربر را بررسی کنید.','Speech setup did not finish. Check network, disk space and this user account.'));return false}
-   finally{clearTimeout(timer);button.disabled=false}
-  }
+ async function setupVoices(root,button){
+  if(button.disabled)return false;
+  button.disabled=true;
+  try{
+   const ready=await window.paaTransfers.voice(L('fa','en'));
+   if(ready&&root.isConnected&&q(root,'checkEngine'))q(root,'checkEngine').value='server';
+   return ready;
+  }finally{button.disabled=false}
+ }
  async function daily(button){
   if(button.disabled)return;
   if(current?.pinned)return meetingNotice(current.root,L('ابتدا پنجرهٔ جلسه را ببندید.','Close the current room first.'));
@@ -843,13 +840,21 @@ const paaMeetings=(()=>{
 
 function meetingNotice(root,message){
  if(!message||!root?.isConnected)return;
- let box=root.querySelector('.mt-notice');
+ const active=document.querySelector('dialog.paa-transfer[open]');
+ if(active){
+  active.addEventListener('close',()=>meetingNotice(root,message),{once:true});
+  return;
+ }
+ let box=document.querySelector('dialog.mt-notice');
  if(!box){
-  box=document.createElement('div');box.className='mt-notice';box.setAttribute('role','alert');
+  box=document.createElement('dialog');box.className='mt-notice';box.setAttribute('role','alertdialog');
   const close=document.createElement('button');
   close.type='button';close.title=paaLocalized('بستن پیام','Dismiss message');close.setAttribute('aria-label',close.title);close.textContent='×';
-  close.onclick=e=>{e.stopPropagation();box.remove()};
-  box.append(document.createElement('span'),close);root.append(box);
+  close.onclick=()=>box.close();
+  box.onclose=()=>box.remove();
+  box.append(document.createElement('span'),close);document.body.append(box);
  }
  box.firstChild.textContent=message;
+ box.setAttribute('aria-label',message);
+ if(!box.open)box.showModal();
 }

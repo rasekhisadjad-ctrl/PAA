@@ -100,7 +100,7 @@ const meetingTools=(()=>{
    }else if(key.startsWith('file-')){
     const format=key.slice(5);
     try{
-     const res=await fetch('/api/meetings/'+m.id+'/export?format='+format+'&style='+el('style').value+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
+     const res=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)('/api/meetings/'+m.id+'/export?format='+format+'&style='+el('style').value+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
      if(!res.ok)throw Error();
      const url=URL.createObjectURL(await res.blob()),a=document.createElement('a');
      a.href=url;a.download='meeting.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
