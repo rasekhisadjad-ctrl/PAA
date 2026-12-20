@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review T024 bounded peer question context, recipient handling and tests",
-  "reviewedAt": "2026-12-20T12:21:52 UTCZ",
+  "reason": "Record verified meeting handoff Windows pilot and open acceptance gates",
+  "reviewedAt": "2026-12-20T12:26:38 UTCZ",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "bebffcec45c681bb7edb36a742c852a0f608657496235878605f5c0f92c2276f",
+    "WORKBOARD.md": "f92a6d6e111154d4606c39d2d90cf3e4e24b1b087274095d961dcfc8b0c41db3",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -702,7 +702,7 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "b22046553bf932ff85add748b7e6eb69be0fc3f4efe66fd2e6955227e0ab35c8",
-    "specs/065-meeting-studio/convergence-report.md": "121c488a70d40a4a4a20b94dc31b5dfc2ca6e6888f3216369a820a664e856b5b",
+    "specs/065-meeting-studio/convergence-report.md": "91dec0d63c4be88cfcbf88ab2ad868cc8ecad8b4d12e5ea59b2ec3ea39df1e60",
     "specs/065-meeting-studio/plan.md": "83e881e303bffc4a78908b1bfc5260d8351d32305d2fff5be8ad4016da8c89ad",
     "specs/065-meeting-studio/spec.md": "fbfc1a88f74c8b55f1ab6b011b7ef3bfb0076868b46c0c8ec4040dce5d166f4b",
     "specs/065-meeting-studio/tasks.md": "0742b8493f74b4c425e3c70abd23e8aa1befca229a5c64a8593a5aee25f5d765",
