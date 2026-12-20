@@ -23,3 +23,14 @@ jobs:
         env:
           PAA_TEST_PORTABLE_VOICES: '1'
         run: ./scripts/paa.ps1 check
+      - name: Show concise voice-check failures
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($name in @('go','vet','javascript')) {
+            $path = ".artifacts/$name.log"
+            if (Test-Path $path) {
+              Write-Output "--- $name"
+              Select-String -Path $path -Pattern 'FAIL|Error|_test.go:[0-9]+|SPEECH|invalid voice' | Select-Object -Last 80 | ForEach-Object { $_.Line }
+            }
+          }

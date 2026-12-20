@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review 065 static meeting, workspace daily and verified opt-in Windows speech provisioning",
-  "reviewedAt": "2026-12-20T04:30:31.895608+00:00",
+  "reviewedAt": "2026-12-20T04:33:11.228090+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -9,7 +9,7 @@
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
-    ".github/workflows/voice-check.yml": "12663dd4d9fb88ca261adebcde432cd19b4f620ef677eaba328c847223c10578",
+    ".github/workflows/voice-check.yml": "72aff6185fa77196ed25cfe952100950bdc9a50ecb1ea78736f7878560722323",
     ".gitignore": "2342a9e75b9f3d364c91b6cb0a1bf7362a34108620f61769ead675ac727f279c",
     ".specify/feature.json": "17ed2c1dc25f1aec2bc1c3e9455c3ab629e6ecf1ddecb37d4ba8661d1ae60701",
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
@@ -155,7 +155,7 @@
     "source/meeting_schedule_test.go": "ca67325053ea6992bf33cb81cf21ca28988b5d6599d3c711931788622d2b4b37",
     "source/meeting_selection.go": "32d2fc4060a21915334dc8105dfd156a0386c2f14968bbe4ff0686d4156088f7",
     "source/meeting_studio.go": "258d69c33e7e3028ce9017916b0c8bbb3858910551714495973ce1459213e45f",
-    "source/meeting_studio_test.go": "869a8e898047b60697762b33449d61a2c1c4d1c62c74a0fac7d55d237e4951e0",
+    "source/meeting_studio_test.go": "8ecf15b1364db7bd7f9da5a4a74e9519736318e48341ec34e1749d975412fa76",
     "source/meeting_vits.go": "1ddc439c2c1460b3025f7628018fe9485a58e2ac1283ad6d18ad5b227af24e72",
     "source/meeting_voice.py": "825e428dcfe262853266f4ad8c7249328425d2f186563ba5ee544ad0c30dc157",
     "source/meeting_worker.go": "e04189d4945acafa20192654de4e12e97b3599015ed6e5efeededdcceb9e9b95",

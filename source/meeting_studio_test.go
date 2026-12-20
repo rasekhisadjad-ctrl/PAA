@@ -30,7 +30,7 @@ func TestStudioNames(t *testing.T) {
 }
 
 func TestStudioConversationalTurns(t *testing.T) {
-	d := meetingRoom{Roles: []string{"docs"}, DocumentRequest: true, Documents: []meetingDocument{{ID: "base", Text: "before", Title: "Minutes"}}}
+	d := meetingRoom{Roles: []string{"docs"}, DocumentRequest: true, meetingLive: meetingLive{Documents: []meetingDocument{{ID: "base", Text: "before", Title: "Minutes"}}}}
 	d.acceptTurn("docs", "after", "now")
 	if d.Draft == nil || d.Draft.Kind != "update" || d.Draft.Text != "before\n\nafter" || d.Documents[0].Text != "before" || len(d.Receipts) != 0 {
 		t.Fatal("draft must wait for host")
