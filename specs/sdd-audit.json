@@ -1,11 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review 065 static meeting, workspace daily and verified opt-in Windows speech provisioning",
-  "reviewedAt": "2026-12-20T04:28:50.219434+00:00",
+  "reviewedAt": "2026-12-20T04:29:30.459854+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
-    ".github/workflows/meeting-acceptance.yml": "65b062e330cba2f0f72f4c86fc98949d2e06acd3a728225de26b0c932759b17e",
+    ".github/workflows/meeting-acceptance.yml": "6db5a281dc0046c4d101937b3f880d77ff42f1743c8bfab8528a5da774b3d616",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",

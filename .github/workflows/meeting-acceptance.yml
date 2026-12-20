@@ -42,6 +42,17 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/paa.ps1 package
           exit $LASTEXITCODE
+      - name: Show concise validation failures
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($name in @('sdd','python','go','vet','javascript')) {
+            $path = ".artifacts/$name.log"
+            if (Test-Path $path) {
+              Write-Output "--- $name"
+              Select-String -Path $path -Pattern 'FAIL|Error|AssertionError|undefined|_test.go:[0-9]+|not found|missing' | Select-Object -Last 80 | ForEach-Object { $_.Line }
+            }
+          }
       - name: Check the package for the VDI pilot
         shell: pwsh
         run: |
