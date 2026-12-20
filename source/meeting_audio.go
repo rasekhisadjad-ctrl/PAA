@@ -40,7 +40,9 @@ var meetingMicSlot = make(chan struct{}, 1)
 var dictationRuntime = speechFile{"https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.4/whisper-bin-x64.zip", "74f973345cb52ef5ba3ec9e7e7af8e48cc8c71722d1528603b80588a11f82e3e", 4078768}
 var dictationModel = speechFile{"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin", "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898", 59707625}
 
-func prepareDictation(root, dir string) (string, string, error) {
+var persianDictationModel = speechFile{"https://huggingface.co/armantee/whisper-base-persian-ggml/resolve/main/ggml-base-persian-q8_0.bin", "a8bcb0746be5c9741ba8d1c87c89cccb6fa1452e7878275071f5165a7c43f4a7", 81768602}
+
+func prepareDictation(root, dir, lang string) (string, string, error) {
 	bin, model := os.Getenv("PAA_WHISPER_BIN"), os.Getenv("PAA_WHISPER_MODEL")
 	if bin != "" || model != "" {
 		if filepath.IsAbs(bin) && filepath.IsAbs(model) {
@@ -52,9 +54,14 @@ func prepareDictation(root, dir string) (string, string, error) {
 		return "", "", badSpeechFile
 	}
 	pack := filepath.Join(root, "dictation")
-	model = filepath.Join(pack, filepath.Base(dictationModel.url))
+	selected := dictationModel
+	if lang == "fa" {
+		pack = filepath.Join(pack, "fa")
+		selected = persianDictationModel
+	}
+	model = filepath.Join(pack, filepath.Base(selected.url))
 	archive := filepath.Join(pack, filepath.Base(dictationRuntime.url))
-	if !dictationModel.valid(model) {
+	if !selected.valid(model) {
 		return "", "", badSpeechFile
 	}
 	f, err := os.Open(archive)
@@ -113,7 +120,7 @@ func (a *App) meetingTranscribe(w http.ResponseWriter, r *http.Request, u *User)
 		return
 	}
 	defer os.RemoveAll(dir)
-	bin, model, err := prepareDictation(a.root, dir)
+	bin, model, err := prepareDictation(a.root, dir, lang)
 	if err != nil {
 		jsonError(w, 503, "بستهٔ تشخیص گفتار در دسترس نیست")
 		return

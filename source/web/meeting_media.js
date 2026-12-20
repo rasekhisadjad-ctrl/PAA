@@ -240,7 +240,10 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
    try{
     const response=await fetch('/api/meetings/transcribe?lang='+language,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
     if(!active())return;
-    if(response.status===503)return status(L('بستهٔ میکروفون پیدا نشد یا ناقص است. پوشهٔ dictation باید کنار برنامه باشد.','Missing or incomplete microphone pack. Place the dictation folder beside PAA.'));
+    if(response.status===503){
+     const pack=language==='fa'?'PAA-Mic-FA.zip':'PAA-Mic.zip';
+     return status(L('بستهٔ میکروفون پیدا نشد یا ناقص است. کنار برنامه استخراج کن: ','Extract the missing or incomplete microphone pack beside PAA: ')+pack);
+    }
     if(!response.ok)throw Error();
     const data=await response.json();
     if(!active())return;

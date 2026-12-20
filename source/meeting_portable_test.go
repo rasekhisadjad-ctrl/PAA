@@ -92,6 +92,10 @@ func TestPortableWindowsVoices(t *testing.T) {
 	if err := receiveSpeech(ctx, stt, stt, []speechFile{dictationRuntime, dictationModel}, func(speechProgress) error { return nil }); err != nil {
 		t.Fatal("dictation download failed")
 	}
+	fa := filepath.Join(stt, "fa")
+	if err := receiveSpeech(ctx, stt, fa, []speechFile{dictationRuntime, persianDictationModel}, func(speechProgress) error { return nil }); err != nil {
+		t.Fatal("Persian dictation download failed")
+	}
 	for _, lang := range []string{"fa", "en"} {
 		var last speechProgress
 		streamed := false
@@ -150,7 +154,7 @@ func TestPortableWindowsVoices(t *testing.T) {
 					t.Error("synthetic dictation", lang, w.Code)
 					continue
 				}
-				if lang == "fa" && !strings.Contains(transcript.Text, "سلام") || lang == "en" && !strings.Contains(strings.ToLower(transcript.Text), "hear") {
+				if lang == "fa" && (!strings.Contains(transcript.Text, "سلام") || !strings.Contains(transcript.Text, "جلسه")) || lang == "en" && !strings.Contains(strings.ToLower(transcript.Text), "hear") {
 					t.Error("fixture keyword missing", lang, transcript.Text)
 				}
 			}
@@ -252,15 +256,15 @@ func TestDictationPack(t *testing.T) {
 	t.Setenv("PAA_WHISPER_BIN", "")
 	t.Setenv("PAA_WHISPER_MODEL", "")
 	root, dir := t.TempDir(), t.TempDir()
-	if _, _, err := prepareDictation(root, dir); err == nil {
+	if _, _, err := prepareDictation(root, dir, "fa"); err == nil {
 		t.Fatal("missing pack accepted")
 	}
 	t.Setenv("PAA_WHISPER_BIN", filepath.Join(root, "engine"))
-	if _, _, err := prepareDictation(root, dir); err == nil {
+	if _, _, err := prepareDictation(root, dir, "fa"); err == nil {
 		t.Fatal("partial override")
 	}
 	t.Setenv("PAA_WHISPER_MODEL", filepath.Join(root, "model"))
-	if bin, model, err := prepareDictation(root, dir); err != nil || bin != os.Getenv("PAA_WHISPER_BIN") || model != os.Getenv("PAA_WHISPER_MODEL") {
+	if bin, model, err := prepareDictation(root, dir, "fa"); err != nil || bin != os.Getenv("PAA_WHISPER_BIN") || model != os.Getenv("PAA_WHISPER_MODEL") {
 		t.Fatal("explicit configuration lost")
 	}
 }

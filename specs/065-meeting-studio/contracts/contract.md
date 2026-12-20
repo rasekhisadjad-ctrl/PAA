@@ -47,3 +47,5 @@ The per-user meeting setting requireHostEnd defaults to false for compatibility.
 POST /api/meetings/voice accepts the same payload. Select only fixed locale-specific pairs with matching size and digest. Use the existing authenticated scope, local rendering and temporary output. Never start a download during synthesis. An unavailable model may prompt setup. Other failures must not trigger installation. Allow explicit re-play after an autoplay restriction.
 
 T028. Prefer explicit Whisper configuration. Otherwise permit only a verified offline runtime and model under the application directory. Capture requires a user gesture and explicit selection of server recognition. Keep transcripts as unsent drafts. A compact microphone action must show the editor. Distinguish mute from stopping capture. Never install on first use or send audio to a third party.
+
+T028 language selection. On Windows, read the dedicated Persian model and verified runtime from dictation/fa for fa and the small multilingual pack from dictation for en. Do not silently use the lower accuracy multilingual decoder for Persian. Keep explicit server configuration compatible.
