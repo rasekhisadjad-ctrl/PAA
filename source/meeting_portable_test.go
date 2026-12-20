@@ -3,12 +3,14 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -82,8 +84,14 @@ func TestPortableWindowsVoices(t *testing.T) {
 		}
 	}
 	defer clearSpeechRuntime()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), 7*time.Minute)
 	defer cancel()
+	stt := filepath.Join(root, "dictation")
+	t.Setenv("PAA_WHISPER_BIN", "")
+	t.Setenv("PAA_WHISPER_MODEL", "")
+	if err := receiveSpeech(ctx, stt, stt, []speechFile{dictationRuntime, dictationModel}, func(speechProgress) error { return nil }); err != nil {
+		t.Fatal("dictation download failed")
+	}
 	for _, lang := range []string{"fa", "en"} {
 		var last speechProgress
 		streamed := false
@@ -118,6 +126,33 @@ func TestPortableWindowsVoices(t *testing.T) {
 				t.Fatal("invalid voice")
 			}
 			t.Log(lang, role, len(data))
+			if role == "chair" {
+				// Exercise recognition using only a synthetic mono 16-bit fixture.
+				rate := int(binary.LittleEndian.Uint32(data[24:]))
+				if rate < 8000 || rate > 48000 || data[34] != 16 || data[22] != 1 {
+					t.Fatal("unexpected wav")
+				}
+				var pcm bytes.Buffer
+				for i := 0; ; i++ {
+					offset := 44 + 2*(i*rate/16000)
+					if offset+2 > len(data) {
+						break
+					}
+					pcm.Write(data[offset : offset+2])
+				}
+				r := httptest.NewRequest("POST", "/api/meetings/transcribe?lang="+lang, &pcm)
+				r.Header.Set("Authorization", "Bearer "+tok)
+				r.Header.Set("Content-Type", "application/octet-stream")
+				w := httptest.NewRecorder()
+				a.meetingTranscribe(w, r, &User{ID: 1})
+				var transcript struct{ Text string }
+				if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &transcript) != nil || len(strings.Fields(transcript.Text)) < 2 {
+					t.Fatal("synthetic dictation", lang, w.Code)
+				}
+				if lang == "fa" && !strings.Contains(transcript.Text, "سلام") || lang == "en" && !strings.Contains(strings.ToLower(transcript.Text), "hear") {
+					t.Fatal("fixture keyword missing", lang, transcript.Text)
+				}
+			}
 		}
 		if out != "" {
 			for _, f := range append([]speechFile{voiceRuntime}, voiceSets[lang]...) {
@@ -209,5 +244,22 @@ func TestSpeechTransferStream(t *testing.T) {
 	}
 	if w.Header().Get("Content-Type") != "application/x-ndjson" {
 		t.Fatal("content type")
+	}
+}
+
+func TestDictationPack(t *testing.T) {
+	t.Setenv("PAA_WHISPER_BIN", "")
+	t.Setenv("PAA_WHISPER_MODEL", "")
+	root, dir := t.TempDir(), t.TempDir()
+	if _, _, err := prepareDictation(root, dir); err == nil {
+		t.Fatal("missing pack accepted")
+	}
+	t.Setenv("PAA_WHISPER_BIN", filepath.Join(root, "engine"))
+	if _, _, err := prepareDictation(root, dir); err == nil {
+		t.Fatal("partial override")
+	}
+	t.Setenv("PAA_WHISPER_MODEL", filepath.Join(root, "model"))
+	if bin, model, err := prepareDictation(root, dir); err != nil || bin != os.Getenv("PAA_WHISPER_BIN") || model != os.Getenv("PAA_WHISPER_MODEL") {
+		t.Fatal("explicit configuration lost")
 	}
 }

@@ -1,8 +1,12 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"io"
 	"net/http"
 	"os"
@@ -31,16 +35,64 @@ func meetingWAV(pcm []byte) []byte {
 
 var meetingMicSlot = make(chan struct{}, 1)
 
+// The optional CPU dictation pack is independent of the output voices.
+// Extract only the pinned CLI and its companion libraries into a private workdir.
+var dictationRuntime = speechFile{"https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.4/whisper-bin-x64.zip", "74f973345cb52ef5ba3ec9e7e7af8e48cc8c71722d1528603b80588a11f82e3e", 4078768}
+var dictationModel = speechFile{"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin", "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898", 59707625}
+
+func prepareDictation(root, dir string) (string, string, error) {
+	bin, model := os.Getenv("PAA_WHISPER_BIN"), os.Getenv("PAA_WHISPER_MODEL")
+	if bin != "" || model != "" {
+		if filepath.IsAbs(bin) && filepath.IsAbs(model) {
+			return bin, model, nil
+		}
+		return "", "", badSpeechFile
+	}
+	if !filepath.IsAbs(root) {
+		return "", "", badSpeechFile
+	}
+	pack := filepath.Join(root, "dictation")
+	model = filepath.Join(pack, filepath.Base(dictationModel.url))
+	archive := filepath.Join(pack, filepath.Base(dictationRuntime.url))
+	if !dictationModel.valid(model) {
+		return "", "", badSpeechFile
+	}
+	f, err := os.Open(archive)
+	if err != nil {
+		return "", "", badSpeechFile
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, dictationRuntime.size+1))
+	digest := sha256.Sum256(data)
+	if err != nil || int64(len(data)) != dictationRuntime.size || hex.EncodeToString(digest[:]) != dictationRuntime.digest {
+		return "", "", badSpeechFile
+	}
+	z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return "", "", err
+	}
+	needed := map[string]bool{"whisper-cli.exe": true, "whisper.dll": true, "ggml.dll": true, "ggml-base.dll": true, "ggml-cpu.dll": true}
+	for _, entry := range z.File {
+		name := strings.TrimPrefix(entry.Name, "Release/")
+		if !needed[name] {
+			continue
+		}
+		if err := extractSpeechFile(entry, filepath.Join(dir, name)); err != nil {
+			return "", "", err
+		}
+		delete(needed, name)
+	}
+	if len(needed) > 0 {
+		return "", "", badSpeechFile
+	}
+	return filepath.Join(dir, "whisper-cli.exe"), model, nil
+}
+
 func (a *App) meetingTranscribe(w http.ResponseWriter, r *http.Request, u *User) {
 	w.Header().Set("Cache-Control", "no-store")
 	lang := r.URL.Query().Get("lang")
 	if (lang != "fa" && lang != "en") || r.Header.Get("Content-Type") != "application/octet-stream" || !a.assistantScopeCurrent(bearerToken(r), *u) {
 		jsonError(w, 400, "ورودی صدا نامعتبر است")
-		return
-	}
-	bin, model := os.Getenv("PAA_WHISPER_BIN"), os.Getenv("PAA_WHISPER_MODEL")
-	if !filepath.IsAbs(bin) || !filepath.IsAbs(model) {
-		jsonError(w, 503, "موتور محلی نصب نشده است")
 		return
 	}
 	pcm, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 32000*45))
@@ -61,6 +113,11 @@ func (a *App) meetingTranscribe(w http.ResponseWriter, r *http.Request, u *User)
 		return
 	}
 	defer os.RemoveAll(dir)
+	bin, model, err := prepareDictation(a.root, dir)
+	if err != nil {
+		jsonError(w, 503, "بستهٔ تشخیص گفتار در دسترس نیست")
+		return
+	}
 	input, out := filepath.Join(dir, "input.wav"), filepath.Join(dir, "result")
 	if os.WriteFile(input, meetingWAV(pcm), 0600) != nil {
 		jsonError(w, 500, "خطای صدا")
@@ -70,8 +127,9 @@ func (a *App) meetingTranscribe(w http.ResponseWriter, r *http.Request, u *User)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, "-m", model, "-f", input, "-l", lang, "-otxt", "-of", out, "-nt", "-t", "2")
 	cmd.Dir = dir
+	quietSpeech(cmd)
 	if cmd.Run() != nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
-		jsonError(w, 503, "تبدیل گفتار انجام نشد")
+		jsonError(w, 500, "تبدیل گفتار انجام نشد")
 		return
 	}
 	result, err := os.ReadFile(out + ".txt")

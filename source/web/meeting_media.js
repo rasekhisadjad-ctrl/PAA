@@ -81,6 +81,7 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
   stream?.getTracks().forEach(t=>t.stop());stream=null;
   video.srcObject=null;video.hidden=true;camera.setAttribute('aria-pressed','false');
  }
+ camera.setAttribute('data-device','camera');
  const voices=()=>{
   const seen=new Set();
   return synth?.getVoices().filter(v=>{
@@ -99,6 +100,7 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
  function label(){
   audio.setAttribute('aria-pressed',String(enabled));
   audio.textContent=enabled?L('قطع صدا','Mute'):L('پخش صدا','Play replies');
+  audio.title=enabled?L('صدای اعضا را قطع کن','Mute spoken replies'):L('پاسخ‌های بعدی را با صدا بشنو','Listen to upcoming replies');
  }
  function enable(notify=status){warn=notify;enabled=true;unavailable.clear();label()}
  const audio=button(L('پخش صدا','Play replies'),()=>{
@@ -106,6 +108,7 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
   if(!voices().length&&!root.isConnected)return status(L('صدای محلی موجود نیست.','No local voice.'));
   enable(warn);warn('');
  });
+ audio.setAttribute('data-device','speaker');label();
  async function piper(item,stamp){
   const {msg,keys}=item;
   const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
@@ -192,7 +195,29 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
    if(active()){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}
   }
  }
- let transcription;
+ let transcription,choice;
+ function micLabel(active=false){
+  mic.setAttribute('aria-pressed',String(active));
+  mic.textContent=active?L('توقف','Stop'):L('میکروفون','Microphone');
+  mic.title=active?L('توقف و مرور متن پیش از ارسال','Stop and review before sending'):L('صحبت کن، متن را بررسی کن و ارسال بزن','Dictate, review the text, then press Send');
+ }
+ function offerPack(){
+  if(!document.body||!q('recognizer')||!navigator.mediaDevices?.getUserMedia)return status(L('دیکتهٔ محلی در دسترس نیست. ورودی صدا و دسترسی مرورگر را بررسی کن.','Local dictation unavailable. Check your microphone and browser permissions.'));
+  if(choice)return;
+  const dialog=choice=document.createElement('dialog');
+  dialog.className='mt-notice mt-dictation';
+  const info=document.createElement('p'),start=document.createElement('button'),cancel=document.createElement('button');
+  info.textContent=L('مرورگر این زبان را آفلاین تشخیص نمی‌دهد. اگر بستهٔ میکروفون نصب است، تا ۴۵ ثانیه صحبت کن. پس از توقف، صدا فقط برای تبدیل به متن به سرور PAA می‌رود. متن را خودت ارسال می‌کنی.','Local browser recognition unavailable. With the microphone pack installed, record up to 45 seconds. On stop, audio goes only to your PAA server for transcription. Review before sending.');
+  dialog.setAttribute('aria-label',L('تبدیل گفتار به متن','Speech to text'));
+  start.type=cancel.type='button';start.className='btn primary';cancel.className='btn ghost';
+  start.textContent=L('شروع با بستهٔ میکروفون','Start with microphone pack');
+  cancel.textContent=L('انصراف','Cancel');
+  dialog.append(info,start,cancel);document.body.append(dialog);
+  dialog.onclose=()=>{dialog.remove();if(choice===dialog)choice=null};
+  cancel.onclick=()=>dialog.close();
+  start.onclick=()=>{dialog.close();if(root.isConnected&&!document.hidden){q('recognizer').value='whisper';mic.click()}};
+  dialog.showModal();cancel.focus();
+ }
  async function recordLocal(turn){
   const capture=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
   let context,node,timer,stopping=false,frames=0;
@@ -204,24 +229,27 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
    if(context&&context.state!=='closed')void context.close().catch(()=>{});
    if(rec===session)rec=null;
    root.querySelector('.mt-host')?.classList.remove('mt-voice');
-   mic.setAttribute('aria-pressed','false');
-   mic.textContent=L('دیکته محلی','Local dictation');
+   micLabel();
   }
   async function finish(){
    release();
    if(!active()||frames<3200){if(active())status(L('صدا خیلی کوتاه است.','Recording too short.'));return}
    const controller=transcription=new AbortController();
-   mic.disabled=true;status(L('در حال تبدیل گفتار…','Transcribing…'));
+   mic.disabled=true;mic.setAttribute('aria-busy','true');mic.textContent=L('تبدیل گفتار…','Transcribing…');
+   const timeout=setTimeout(()=>controller.abort(),65000);
    try{
-    const response=await fetch('/api/meetings/transcribe?lang='+L('fa','en'),{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
+    const response=await fetch('/api/meetings/transcribe?lang='+language,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
+    if(!active())return;
+    if(response.status===503)return status(L('بستهٔ میکروفون پیدا نشد یا ناقص است. پوشهٔ dictation باید کنار برنامه باشد.','Missing or incomplete microphone pack. Place the dictation folder beside PAA.'));
     if(!response.ok)throw Error();
     const data=await response.json();
     if(!active())return;
+    if(!data.text?.trim())return status(L('گفتاری تشخیص داده نشد. دوباره صحبت کن.','No speech detected. Try again.'));
     const draft=input(),text=[draft.value,data.text].join(' ').trim();
     draft.value=text.slice(0,4000);draft.oninput?.();draft.focus();
-    status(text.length>4000?L('بخشی از متن از حد مجاز گذشت.','Transcript clipped.'):L('متن را بررسی کنید.','Review the transcript.'));
+    if(text.length>4000)status(L('بخشی از متن از حد مجاز گذشت.','Transcript clipped.'));
    }catch{if(active())status(L('تبدیل نشد. نصب Whisper روی سرور را بررسی کنید.','Check the Whisper installation on your PAA server.'))}
-   finally{transcription=null;mic.disabled=false}
+   finally{clearTimeout(timeout);transcription=null;mic.disabled=false;mic.removeAttribute('aria-busy');micLabel()}
   }
   const session={abort:release,stop(){
    if(stopping)return;
@@ -245,24 +273,26 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
    silence();rec=session;
    context.createMediaStreamSource(capture).connect(node).connect(context.destination);
    capture.getTracks().forEach(t=>t.onended=release);
-   mic.textContent=L('توقف و تبدیل','Stop and transcribe');mic.setAttribute('aria-pressed','true');
+   micLabel(true);
    root.querySelector('.mt-host')?.classList.add('mt-voice');
    timer=setTimeout(session.stop,45000);
   }catch(e){release();throw e}
  }
- const mic=button(L('دیکته محلی','Local dictation'),async()=>{
+ const mic=button(L('میکروفون','Microphone'),async()=>{
+  if(root.classList?.contains('mt-mini'))root.querySelector('[data-do=expand]')?.click();
   if(rec){rec.stop();return}
-  const R=window.SpeechRecognition;
-  const lang=L('fa-IR','en-US'),turn=epoch;
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const lang=language==='fa'?'fa-IR':'en-US',turn=epoch;
   mic.disabled=true;
   try{
    if(q('recognizer')?.value==='whisper')return await recordLocal(turn);
-   if(!R||!('processLocally' in R.prototype)||!R.available||!navigator.mediaDevices)throw Error();
+   if(!R||!('processLocally' in R.prototype)||!R.available||!navigator.mediaDevices)return offerPack();
    // An exposed speech API alone does not mean a redirected microphone exists.
    const inputs=await navigator.mediaDevices.enumerateDevices();
    if(!inputs.some(d=>d.kind==='audioinput')||turn!==epoch)return status(L('میکروفون پیدا نشد. تایپ فعال است.','No microphone found. Typing remains available.'));
-   if(await R.available({langs:[lang],processLocally:true})!=='available')throw Error();
+   const ready=await R.available({langs:[lang],processLocally:true}).catch(()=>null);
    if(turn!==epoch||document.hidden||!root.isConnected)return;
+   if(ready!=='available')return offerPack();
    const r=new R();r.processLocally=true;
    if(!r.processLocally)throw Error();
    r.lang=lang;r.continuous=false;r.interimResults=true;
@@ -287,11 +317,12 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
     draft.focus();
    };
    r.onerror=()=>{if(rec===r&&turn===epoch)status(L('دیکته متوقف شد. می‌توانید تایپ کنید.','Dictation stopped. You can type instead.'))};
-   r.onend=()=>{if(rec!==r)return;rec=null;root.querySelector('.mt-host')?.classList.remove('mt-voice');q('captions').textContent='';mic.setAttribute('aria-pressed','false')};
-   silence();r.start();rec=r;root.querySelector('.mt-host')?.classList.add('mt-voice');mic.setAttribute('aria-pressed','true');
-  }catch{status(L('دیکته محلی در این مرورگر یا زبان در دسترس نیست.','Local dictation unavailable for this browser or language.'))}
+   r.onend=()=>{if(rec!==r)return;rec=null;root.querySelector('.mt-host')?.classList.remove('mt-voice');q('captions').textContent='';micLabel()};
+   silence();r.start();rec=r;root.querySelector('.mt-host')?.classList.add('mt-voice');micLabel(true);
+  }catch(e){if(turn===epoch)status(e?.name==='NotAllowedError'?L('اجازهٔ میکروفون را در مرورگر فعال کن.','Allow microphone access in your browser.'):L('میکروفون در دسترس نیست. ورودی صدا را بررسی کن.','Microphone unavailable. Check your audio input.'))}
   finally{mic.disabled=false}
  });
+ mic.setAttribute('data-device','mic');micLabel();
  // A single owner controls sound, captions and the speaking badge, even if
  // browser voices become available during server playback.
  const waiting=[];
@@ -436,7 +467,7 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
   return done;
  }
  if(q('playback'))q('playback').onchange=()=>{silence();enable(warn);warn('')};
- const stopCapture=()=>{epoch++;transcription?.abort();rec?.abort();rec=null;mic.setAttribute('aria-pressed','false');stopCamera()};
+ const stopCapture=()=>{epoch++;choice?.close();transcription?.abort();rec?.abort();rec=null;micLabel();stopCamera()};
  const close=()=>{stopCapture();silence();enabled=false;label()};
  const hide=()=>{if(document.hidden)close()};
  document.addEventListener('visibilitychange',hide);

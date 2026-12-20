@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Map T028 to a distinct control and distribution requirement",
-  "reviewedAt": "2026-12-20T20:34:46Z",
+  "reason": "Add captioned mic and speaker controls and optional pinned Windows dictation for editable voice messages",
+  "reviewedAt": "2026-12-20T20:37:21Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -137,7 +137,7 @@
     "source/localization_errors.go": "4d3d1e5b2a8a8dbacad744be2e1b85dc28b0613136a5f0e37d9872a4aa8f4a0c",
     "source/main.go": "b35c3dda2471e7194ca65ed2dd6a6faf21414a7460226156408b96c0ac73cae2",
     "source/markdown_v160.go": "28481e0a8e766d74d3334122ac2db29215f8e7457c1ca274806c792824e42d00",
-    "source/meeting_audio.go": "09355034de1ed8cd6ab3304ab6c6789a22a3326aa41eff60e7a66da491689e6a",
+    "source/meeting_audio.go": "190cb2e2ccad18a8e871b78c0b9dc96f4178cd0905479fcd3e2a50b46e2bfe21",
     "source/meeting_brief.go": "a623fc21159bca3a7a46b9c9f8156ba855f139814ed820742e296fea9b51a6bd",
     "source/meeting_context_test.go": "ffbf59c49aabee39e6ca9d45e9a9de7df0d87e0ff5d70fe45358294b755a7e99",
     "source/meeting_contract.go": "04a8d7c66f44d9710d2de3312bf634a1fe54c0a173381fd15ed9da480cff3ddb",
@@ -147,7 +147,7 @@
     "source/meeting_invitation.go": "c041439adeca5e5fd11f85e20fe2a0598224be1319b708dbe2efdc2318e93cc9",
     "source/meeting_live_test.go": "e18b27edee71ca9f2e04e68f69b7233b7f162c4cd0f2600a6104a83288d665d3",
     "source/meeting_portable.go": "29387f8177664eadb34eeccf54435ece48040b7ebe1440d70e9e8546ea814413",
-    "source/meeting_portable_test.go": "c5eb419147e5306be3e062756d9b837bf91747fb40e6b6d62860590be516f985",
+    "source/meeting_portable_test.go": "60481b742b4ddfc9a3124c51929b0e2184bcc0d666bddc1df407edc896b11afb",
     "source/meeting_quiet_other.go": "44d63ce92212d807f92f8c582605905b159b2847a7d4719ec7ed40e017cbaa40",
     "source/meeting_quiet_windows.go": "d1e5d244dee47eff54e7b5bdd5b4f9f6d930446469f043b54b9548aec9ce1c6c",
     "source/meeting_schedule.go": "4524e24967905c1286eea3ded7f676ae8b8136178b8d82401daf2fa2daed5576",
@@ -233,7 +233,7 @@
     "source/swagger_verified_report_test.go": "1437ac4628e6994980c1b17a9fd35e410fb657013b75fb496badf07de60db916",
     "source/team_discovery_v194.go": "22770c92c3e1306f702a52191a8df0ea409a3f59daea9d71717c986f9b294e40",
     "source/tests/assistant-provider-chat.test.cjs": "e07e9925609cc05474a225134cdae0c565109b5d65137bafc6c63ecf8556b1d3",
-    "source/tests/meeting-room.test.cjs": "551a390e9c1889ec07dae81dcdf32f9e2fdf0c0518c549b0d22f596d3c793f11",
+    "source/tests/meeting-room.test.cjs": "f5c65a98c55d7c6c0b5a6a85a96206f4c1b5f4804f812ac48e27322905b059b5",
     "source/tests/sidebar-navigation.test.cjs": "776015822d4d1e73a1e36331f81ac1f6aa823d69bd574815623517295c2b618e",
     "source/tests/workspace-backup-export.test.cjs": "407e4a0d413e6d24b717480fe0ac0395d00d3217d3accb17c3dc0b846624a405",
     "source/types.go": "f45b184c5e8e6a4b71d66aff4f61080241a133e64aae927dd81ea3e9e253ab10",
@@ -263,14 +263,14 @@
     "source/web/list_pagination.css": "4d0a5579d028be0c7474f44c5fa7dd2296afd2f49f5cfb711eec3c783207f2e3",
     "source/web/list_pagination.js": "1160ad0feff566b9d9027fae473123ddbff4dd8b8161b7eb3d1e12b0795c8e65",
     "source/web/meeting_faces.css": "8868d7fe5e62b2ae72811af41a5015b40edc0f90932f02b34c3092f831822289",
-    "source/web/meeting_media.js": "51555ad93d3545eb55962dc719d56cc11e89ae67eb6b07af7bc8ad7b57fb4b02",
+    "source/web/meeting_media.js": "edb5b2c50384d1d74b2f240f1bdd3f4cdbc314fdd37e177a67b138603dd9d07b",
     "source/web/meeting_motion.js": "053a4fc0c66eecbcdd23f15028eac8fd9c2bcbbc0e12947f6a030fa3f9ac655f",
     "source/web/meeting_pcm.js": "73ba6cca7585f387dc34ebba4b8e000def3563b818ef23c8ab7dc1ddcbd613cc",
-    "source/web/meeting_stage.css": "979601d022a11efb355012c98631b709d4eeb5a5f65db0e4aaf6215c30816b62",
+    "source/web/meeting_stage.css": "8772bb48c1715e2760d5621b626058ad60594edf0d44b7be5eaf7450eb4304d4",
     "source/web/meeting_studio.js": "a2c7b4a6fbf80838996128d4cde622ff365c385b7fc7e69fe69bd166204afe9d",
     "source/web/meeting_tools.js": "e4beb9914545227d47b386ba1c18e734f850b72032e0dca75b5eebebe935ef8f",
     "source/web/meetings.css": "54690f94b7545c9c32f3f8d2a0a81dbafdbc2bcdd7f49ea3907467371c11a31e",
-    "source/web/meetings.js": "625530838518ca1f1ea97053fa033679bf8539781cccffa0a8bc7e11076a86cd",
+    "source/web/meetings.js": "b58af671035b40848ce2162a905106e645fa8fa69ba7e0e03b2820093dbb9a7b",
     "source/web/messages.js": "6cba5b8685d2d3390b529dc81db97df41aeecd20b821ecc770fd4481e575f4f4",
     "source/web/paa-latin-regular.woff": "5347db6e448f538cb930967066d659ddeaf823ff157da043c6a5ed3b680ce0ab",
     "source/web/performance_ui_v193.css": "a22da2dda66c5502a871127a7e0a2bf76e324097327906cf1f0bc69e26312c42",
@@ -707,6 +707,6 @@
     "specs/065-meeting-studio/plan.md": "e649885ccf599e6ef511f88d0930b9cb9dcba68709973e06a45e7bac8f096696",
     "specs/065-meeting-studio/spec.md": "678c6b9160a0b02057172612fe04da24512061b927b8f930231d8ff0048e74f3",
     "specs/065-meeting-studio/tasks.md": "17ee6953a1271d56df1209cf0a9e4e89f1b1e893486bcdf318d46b83706b83d8",
-    "specs/065-meeting-studio/traceability.json": "f2db43c5dd384dc62163afa18a3010b1773077b10789ea1d8de4c44566f0075c"
+    "specs/065-meeting-studio/traceability.json": "208669235946f4bf3b005cb43a6d487feeb73544e7780fc6c66515fb83ade53b"
   }
 }

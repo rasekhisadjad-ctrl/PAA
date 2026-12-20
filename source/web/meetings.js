@@ -494,8 +494,8 @@ const paaMeetings=(()=>{
        <small data-m="voiceCoverage" role="status"></small>
        ${field(L('پخش پاسخ‌ها','Reply playback'),`<select data-m="playback">${opt('server',L('صدای آفلاین PAA','PAA offline speech'))}${opt('auto',L('صدای نصب‌شدهٔ ویندوز','Installed Windows voice'))}</select>`)}
        ${btn('voiceSetup',L('دریافت یا ترمیم صدای آفلاین','Set up offline speech'))}
-       ${field(L('تشخیص گفتار','Speech recognition'),`<select data-m="recognizer">${opt('browser',L('محلی مرورگر','Local browser'))}${opt('whisper',L('Whisper روی سرور PAA','Whisper on PAA server'))}</select>`)}
-       <small>${L('در حالت Whisper صدای میکروفون پس از توقف به سرور PAA فرستاده می‌شود. متن را پیش از ارسال بررسی کنید.','Whisper sends the recording to your PAA server after stop. Review the transcript before sending.')}</small>
+       ${field(L('تشخیص گفتار','Speech recognition'),`<select data-m="recognizer">${opt('browser',L('محلی مرورگر','Local browser'))}${opt('whisper',L('بستهٔ میکروفون PAA','PAA microphone pack'))}</select>`)}
+       <small>${L('با بستهٔ میکروفون حداکثر ۴۵ ثانیه صحبت کن. پس از توقف، صدا برای تبدیل به متن به سرور PAA می‌رود. متن را بررسی کن و ارسال بزن.','Whisper sends the recording to your PAA server after stop. Review the transcript before sending.')}</small>
        <label class="mt-check"><input type="checkbox" checked data-m="cc">${L('زیرنویس زنده','Live captions')}</label>
       </details></div>
      <div class="mt-invite" data-m="inviteBar"><select aria-label="${L('کارشناس جدید','New participant')}" data-m="invite"></select>${btn('invite',L('دعوت کارشناس','Invite participant'))}</div>

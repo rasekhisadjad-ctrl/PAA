@@ -382,3 +382,26 @@ test('synthesis errors do not trigger downloads and remain distinct from missing
  assert.equal(offers,0);
  assert.equal(new Set(warnings).size,3);
 });
+
+test('captioned speaker and microphone are independent and use room language',async()=>{
+ const controls=[],draft={value:'',focus(){}};
+ let lang,active;
+ class Recognition{
+  static async available(opts){lang=opts.langs[0];return 'available'}
+  start(){active=this}
+  stop(){this.onend()}
+ }
+ Recognition.prototype.processLocally=false;
+ const root={isConnected:true,querySelector:s=>({'[data-m=media]':{append:b=>controls.push(b)},video:{},'[data-m="captions"]':{}})[s],querySelectorAll:()=>[]};
+ const context={window:{SpeechRecognition:Recognition},navigator:{mediaDevices:{enumerateDevices:async()=>[{kind:'audioinput'}]}},
+  document:{createElement:()=>({dataset:{},setAttribute(k,v){this[k]=v}}),addEventListener(){},removeEventListener(){}},paaLocalized:(fa,en)=>en};
+ vm.runInNewContext(js('meeting_media.js'),context);
+ const media=context.window.paaMeetingMedia(root,()=>draft,()=>{},'fa');
+ const [,speaker,mic]=controls;
+ assert.equal(speaker['data-device'],'speaker');assert.equal(mic['data-device'],'mic');
+ assert.equal(mic.textContent,'Microphone');await speaker.onclick();assert.equal(speaker.textContent,'Mute');
+ await mic.onclick();assert.equal(mic.textContent,'Stop');assert.equal(lang,'fa-IR');
+ active.onresult({results:[{0:{transcript:'سلام'},isFinal:true}]});assert.equal(draft.value,'سلام');
+ await mic.onclick();assert.equal(mic.textContent,'Microphone');assert.equal(speaker['aria-pressed'],'true');
+ media.close();
+});
