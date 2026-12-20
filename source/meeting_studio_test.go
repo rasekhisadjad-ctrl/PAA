@@ -10,6 +10,64 @@ import (
 	"testing"
 )
 
+func TestStudioPeerContext(t *testing.T) {
+	m := meetingRoom{Roles: []string{"chair", "api"}}
+	for i := 0; i < 10; i++ {
+		m.Messages = append(m.Messages, meetingMessage{"decision", strings.Repeat("x", 680), "t"})
+	}
+	host := strings.Repeat("ح", 3900)
+	m.Messages = append(m.Messages, meetingMessage{"host", host, "t"})
+	m.acceptTurn("chair", strings.Repeat("درخواست ", 250)+"نیکا، مهلت چقدره؟\n[[ask:api]]", "t")
+	var prompt struct {
+		Turns             [][]string
+		Addressed         []string
+		AnswerParticipant string
+	}
+	raw, _ := m.meetingPrompt("api", "")
+	if json.Unmarshal([]byte(raw), &prompt) != nil || len(prompt.Turns) < 2 {
+		t.Fatal("lost the active question")
+	}
+	last := len(prompt.Turns) - 1
+	if strings.Join(prompt.Addressed, ",") != "api" || prompt.AnswerParticipant != "chair" || prompt.Turns[last-1][1] != host || !strings.HasSuffix(prompt.Turns[last][1], "مهلت چقدره؟") || len(prompt.Turns[last][1]) > 1024 || strings.Contains(raw, "�") {
+		t.Fatal("incorrect or unbounded handoff")
+	}
+	m.JoinedAt = map[string]int{"api": len(m.Messages)}
+	raw, _ = m.meetingPrompt("api", "")
+	if strings.Contains(raw, "مهلت") || strings.Contains(raw, host) {
+		t.Fatal("pre-admission transcript")
+	}
+	m.JoinedAt = nil
+	m.Blind = 1
+	raw, _ = m.meetingPrompt("api", "")
+	if strings.Contains(raw, "مهلت") {
+		t.Fatal("blind assessment leak")
+	}
+}
+
+func TestStudioPeerBoundaries(t *testing.T) {
+	for _, line := range []string{"میشه نیکا اینو بررسی کنی؟", "Thanks. Nika, can you check?", "خب، نیکا جان، نظرت چیه؟"} {
+		m := meetingRoom{Roles: []string{"chair", "api", "qa"}}
+		m.prepareRound(meetingInput{Action: "ask", Text: "سارا نظرت چیه؟"})
+		m.Pending = nil
+		m.acceptTurn("chair", line, "t")
+		if m.QuestionTo != "api" || strings.Join(m.Pending, ",") != "api" {
+			t.Fatal(line)
+		}
+		raw, _ := m.meetingPrompt("api", "")
+		var p struct{ Addressed []string }
+		if json.Unmarshal([]byte(raw), &p) != nil || strings.Join(p.Addressed, ",") != "api" {
+			t.Fatal("answer was addressed to the previous participant")
+		}
+	}
+	for _, line := range []string{"نیکا گفت درست شده؟", "Nika said it was fixed?", "نیکا، بررسی کن\n[[ask:security]]", "نیکا، بررسی کن\n[[invite:api]]"} {
+		m := meetingRoom{Roles: []string{"chair", "api"}}
+		m.acceptTurn("chair", line, "t")
+		if len(m.Pending) != 0 || m.Suggestion != "" || strings.Contains(m.Messages[0].Text, "[[") {
+			t.Fatal(line)
+		}
+	}
+}
+
 func TestStudioNames(t *testing.T) {
 	m := meetingRoom{Roles: []string{"chair", "arch", "qa"}}
 	for _, tc := range []struct{ q, w string }{{"کاوه نظرت چیه؟", "arch"}, {"سارا نظر کاوه رو بپرس", "chair,arch"}, {"سلام بچه‌ها چطورین؟", "chair,arch,qa"}, {"Kaveh, what do you think?", "arch"}} {

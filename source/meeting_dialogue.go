@@ -110,6 +110,9 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	levels := []string{"Focus on the key decision.", "Use specialist evidence and precise source references.", "Test assumptions and edge cases.", "Give a falsifiable counterexample and explicit acceptance gate.", "Challenge the proposal as a red-team reviewer, test failure and recovery without inventing dissent."}
 	extra := " You are " + role + ". " + levels[m.Level] + " Address the previous question directly. Use only the selected language for all prose, including questions."
 	extra += " Use short, coherent paragraphs. In Persian use correct punctuation and half-spaces. Keep English identifiers intact. Give one point per line and number only multi-step actions. Ask a teammate first. Do not interrogate the host."
+	if m.QuestionTo == role && m.AskedBy != "" && !m.Voting && m.Blind == 0 {
+		extra += " Answer the question from answerParticipant first, speaking directly to that colleague. Do not send the same question back to the host."
+	}
 	if m.ReviewContract {
 		if m.Contract == nil {
 			extra += " No readable active contract is verified yet. Do not claim a file was shared or invent API details. Identify the gap briefly."
@@ -159,28 +162,28 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 	if blind {
 		m.Blind--
 	}
+	hasDirective := false
 	if role != "minutes" {
 		if i := strings.LastIndex(text, "\n[["); i > 0 && strings.HasSuffix(text, "]]") {
 			tag := text[i+3 : len(text)-2]
 			kind, target, ok := strings.Cut(tag, ":")
 			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
 				body := strings.TrimSpace(text[:i])
-				if (m.Autonomous || m.GroupRound) && kind == "ask" && target == "host" {
+				// A refused directive must not turn into a different implicit request.
+				if kind == "ask" || kind == "invite" || kind == "vote" {
+					hasDirective = true
 					text = body
-				} else if single && (kind == "ask" || kind == "invite") {
-					text = body
-				} else if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
+				}
+				blockHost := target == "host" && (m.Autonomous || m.GroupRound)
+				if kind == "vote" && m.Voting && slices.Contains([]string{"yes", "no", "abstain"}, target) {
 					m.Votes = append(m.Votes, meetingVote{m.BallotTurn, role, target, assistantLimitText(body, 850), at})
-					text = body
-				} else if kind == "invite" && !m.Private && !blind && !m.Voting && m.Suggestion == "" && len(m.Roles) < 12 && meetingNames[target][0] != "" && !slices.Contains(m.Roles, target) {
+				} else if kind == "invite" && !single && !m.Private && !blind && !m.Voting && m.Suggestion == "" && len(m.Roles) < 12 && meetingNames[target][0] != "" && !slices.Contains(m.Roles, target) {
 					m.Suggestion, m.SuggestedBy = target, role
 					m.ProposalTurn = len(m.Messages) + 1
-					text = body
-				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && (m.PeerFloor || slices.Contains(m.roundRecipients(), target)))) && len(m.Messages)+len(m.Pending) < 116 {
+				} else if kind == "ask" && !single && !blockHost && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && (m.PeerFloor || slices.Contains(m.roundRecipients(), target)))) && len(m.Messages)+len(m.Pending) < 116 {
 					m.AskedBy = role
 					m.QuestionTo = target
 					m.Followups++
-					text = body
 					if target == "host" && (len(m.Pending) > 0 || m.ReviewContract) {
 						m.QuestionTo = ""
 						m.AskedBy = ""
@@ -192,7 +195,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		}
 	}
 	if role != "minutes" {
-		if !single && !blind && !m.Voting && !m.Private && m.QuestionTo == "" && m.Followups < 2 && len(m.Messages)+len(m.Pending) < 116 {
+		if !hasDirective && !single && !blind && !m.Voting && !m.Private && m.QuestionTo == "" && m.Followups < 2 && len(m.Messages)+len(m.Pending) < 116 {
 			if to := m.peerRequest(role, text); to != "" {
 				m.QuestionTo, m.AskedBy = to, role
 				m.Followups++

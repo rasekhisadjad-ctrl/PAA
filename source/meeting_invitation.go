@@ -129,6 +129,7 @@ func (m *meetingRoom) applyDelegation(at string) {
 var bulkQuestion = regexp.MustCompile(`(?i)گروهی|دسته[ ‌]?ای|batch|bulk`)
 
 var peerCue = regexp.MustCompile(`(?i)بگو|می[ ‌]?گی|ببین|بده|بذار|بفرست|بررسی کن|نظرت|چک کن|میشه|می[ ‌]?تونی|[؟?]|\b(please|can you|could you|tell us|check|explain|your turn)\b`)
+var reportedSpeech = regexp.MustCompile(`^(گفت|گفته|می گه|میگه|پرسید|نوشت|said|says|asked|wrote)( |$)`)
 var explanation = regexp.MustCompile(`(?i)توضیح|خلاصه|در جریان|explain|brief|catch up`)
 
 func (m *meetingRoom) peerRequest(speaker, text string) string {
@@ -140,17 +141,16 @@ func (m *meetingRoom) peerRequest(speaker, text string) string {
 		if !peerCue.MatchString(part) {
 			continue
 		}
+		words := meetingWords(part)
 		for _, k := range m.mentioned(part, allowed) {
 			if k == speaker {
 				continue
 			}
 			for _, lang := range []string{"fa", "en"} {
 				name := meetingWords(m.displayName(k, lang))
-				if strings.HasPrefix(meetingWords(part), name) {
-					return k
-				}
-				for _, prefix := range []string{"لطفا", "حالا", "راستی", "please", "and"} {
-					if strings.HasPrefix(meetingWords(part), " "+prefix+name) {
+				for _, prefix := range []string{"", "لطفا ", "حالا ", "راستی ", "خب ", "میشه ", "می شه ", "please ", "and ", "hey "} {
+					rest, direct := strings.CutPrefix(words, " "+prefix+strings.TrimPrefix(name, " "))
+					if direct && !reportedSpeech.MatchString(strings.TrimPrefix(rest, "جان ")) {
 						return k
 					}
 				}

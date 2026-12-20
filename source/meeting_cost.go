@@ -42,8 +42,23 @@ func (m *meetingRoom) metered(usage AIUsage, reported bool, estimate int) {
 	}
 }
 
+// Preserve the opening and the actual question, often at the end of a long turn.
+func peerExcerpt(text string) string {
+	if len(text) <= 1024 {
+		return text
+	}
+	head, tail := 192, len(text)-820
+	for head > 0 && !utf8.RuneStart(text[head]) {
+		head--
+	}
+	for tail < len(text) && !utf8.RuneStart(text[tail]) {
+		tail++
+	}
+	return text[:head] + " … " + text[tail:]
+}
+
 func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
-	// Keep the latest host question and decisions before spending space on earlier discussion.
+	// Reserve the host request and active handoff before older decisions.
 	size, limit := 5200, 740
 	if m.Scope == "daily" {
 		limit = 520
@@ -77,6 +92,17 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		selected[lastHost] = m.Messages[lastHost].Text
 		size = max(1200, size-len(selected[lastHost]))
 	}
+	peer := -1
+	if role == m.QuestionTo && m.AskedBy != "" && m.Blind == 0 && !m.Voting && !m.Private && slices.Contains(m.Roles, m.AskedBy) && slices.Contains(m.Roles, role) && (m.PeerFloor || slices.Contains(m.roundRecipients(), role)) {
+		for i := len(m.Messages) - 1; i >= first && i > lastHost; i-- {
+			if m.Messages[i].Role == m.AskedBy {
+				peer = i
+				selected[i] = peerExcerpt(m.Messages[i].Text)
+				size -= len(selected[i])
+				break
+			}
+		}
+	}
 	for i := len(m.Messages) - 1; i >= first; i-- {
 		if m.Messages[i].Role == "decision" {
 			add(i, 680)
@@ -107,7 +133,8 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 	if profile, ok := m.Profiles[role]; ok {
 		context["participantStyleData"] = profile
 	}
-	if m.QuestionTo == role {
+	if peer >= 0 {
+		context["addressed"] = []string{role}
 		context["answerParticipant"] = m.AskedBy
 	}
 	if len(m.PreviousTasks) > 0 && first == 0 {

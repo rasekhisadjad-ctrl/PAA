@@ -23,3 +23,5 @@ Use a server timer with persistent daily and incident claims. Serialize against 
 Use a shared, active-speaker-only WebGL mesh with separate jaw and oral surfaces. Read PCM locally. Compare quiet and voiced frames, cancellation, language/theme combinations and an actual offline model. Visual acceptance remains separate from transport tests.
 
 T023: Exercise repeated minimize/restore in both themes and languages, test fallback without network speech services, and verify that the asynchronous draft opens without committing a write.
+
+T024: Reproduce loss of a late question in a long Persian transcript. Check the admission cutoff, independent assessments, explicit recipients, rejected routing tags and a direct bilingual peer request. Keep existing call and token limits.

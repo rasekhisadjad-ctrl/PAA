@@ -63,6 +63,8 @@
       ],
       "tests": [
         "TestStudioNames",
+        "TestStudioPeerContext",
+        "TestStudioPeerBoundaries",
         "TestStudioReportAndInvitation",
         "TestStudioInviteHandoff",
         "TestStudioDelegation"

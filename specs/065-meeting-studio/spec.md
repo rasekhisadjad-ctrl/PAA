@@ -2,7 +2,7 @@
 
 - **FR-009** Use still portraits, a first-name host, accessible icon controls, dismissible errors and paced bilingual text and speech. Explicitly support offline voice provisioning on Windows. Route spoken-style peer requests and document previews, preserving host approval. Launch a full-roster stand-up separately and allow workspace-wide authorized analysis history.
 
-- **FR-001** Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context.
+- **FR-001** Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context. Preserve the active peer question when shortening long histories and respect invitation boundaries, blind rounds and explicit audiences.
 - **FR-002** Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
 - **FR-003** Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.
 - **FR-004** Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.

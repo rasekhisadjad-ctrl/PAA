@@ -33,3 +33,5 @@ An explicit workspace selection aggregates only authorized runs, with membership
 Assign distinct available language-matching local voices to the current roster before reuse, respecting explicit choices. Show the effective voice and any shortage. Do not fetch remote browser voices.
 
 Repeated restore must keep draft input and the original room. If PAA speech fails before playback, try one installed, language-matched local voice. A failed browser voice must not recursively restart the same engine. Cancel on hide or close. Show a proposed attachment when it arrives and require host approval. Preserve literal text in user messages and approved documents.
+
+For a pending peer answer, reserve the latest eligible turn from the requester before old decisions. Preserve the question ending within a bounded UTF-8 excerpt, the full host question and the member admission cutoff. A rejected routing directive must not trigger a different recipient through inference. Never infer a handoff in voting, independent review or a private room.
