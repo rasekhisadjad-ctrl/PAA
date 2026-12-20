@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Use the dedicated Persian microphone model and verify two words through the Windows speech API",
-  "reviewedAt": "2026-12-20T20:48:02Z",
+  "reason": "Record T028 Windows speech round trip, split packages and outstanding target checks",
+  "reviewedAt": "2026-12-20T20:51:48Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "ca7efe2bf1bde255f7675f072336c946ae2318fa176f0f2f8e0bb3bff32b7e26",
+    "WORKBOARD.md": "0dddc695148b6085ab4f878778b2e7bbf0630b6b8c9b4f19f2372ae17a7ed71b",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -703,10 +703,10 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "ba03d4c9cccf573d9922bfe2fdbbde472cfa3e6052e1aa02897eb54383c70a04",
-    "specs/065-meeting-studio/convergence-report.md": "3689251f14cfed0a03f0ea7379f05891d5c95b335cb1b52ca088a5a2da989b51",
+    "specs/065-meeting-studio/convergence-report.md": "a8049d6090728e9f53c70a0e8871fd5450c089ef20f30b36ce719b81e9814054",
     "specs/065-meeting-studio/plan.md": "e649885ccf599e6ef511f88d0930b9cb9dcba68709973e06a45e7bac8f096696",
     "specs/065-meeting-studio/spec.md": "678c6b9160a0b02057172612fe04da24512061b927b8f930231d8ff0048e74f3",
-    "specs/065-meeting-studio/tasks.md": "17ee6953a1271d56df1209cf0a9e4e89f1b1e893486bcdf318d46b83706b83d8",
+    "specs/065-meeting-studio/tasks.md": "b155f970761318d87f5f7dae6bd8c832293428bc105c1fc4a5586b8f99c13ac9",
     "specs/065-meeting-studio/traceability.json": "208669235946f4bf3b005cb43a6d487feeb73544e7780fc6c66515fb83ade53b"
   }
 }
