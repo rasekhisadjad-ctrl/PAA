@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review 065 static meeting, workspace daily and verified opt-in Windows speech provisioning",
-  "reviewedAt": "2026-12-20T04:27:01.823528+00:00",
+  "reviewedAt": "2026-12-20T04:28:50.219434+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -9,7 +9,7 @@
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
-    ".github/workflows/voice-check.yml": "6400808f9dafeb63b3b54b5c673db9f31d1e99e489ee56c22cefe61da75e4748",
+    ".github/workflows/voice-check.yml": "dd74d649e6a116d83658a5a1a85e5b579f810553688093373f3da095fd14d538",
     ".gitignore": "2342a9e75b9f3d364c91b6cb0a1bf7362a34108620f61769ead675ac727f279c",
     ".specify/feature.json": "17ed2c1dc25f1aec2bc1c3e9455c3ab629e6ecf1ddecb37d4ba8661d1ae60701",
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
@@ -706,6 +706,6 @@
     "specs/065-meeting-studio/plan.md": "cda05964aa8b87c1297cad17abca2b29b1573b33d83e6d4b580d53b2afe6cffb",
     "specs/065-meeting-studio/spec.md": "0423a7af541e70bedf0b8ff3c6da9343aa8f101e4be008ac18b9e2b299d57a0c",
     "specs/065-meeting-studio/tasks.md": "30d02b9c8217452e0f1b68d5f9d4b8167a2c9564de37da9bba42a8e716391053",
-    "specs/065-meeting-studio/traceability.json": "f6421f92f47b0ea68eabc537178aa5c68e61ca97cad9e435f3e4de6b2ee8b1ee"
+    "specs/065-meeting-studio/traceability.json": "dedc8702c3b7274d94bfcedb878b21f4412ef2309cd160db4143184eed09b12e"
   }
 }

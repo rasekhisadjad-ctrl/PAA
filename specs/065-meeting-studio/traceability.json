@@ -23,7 +23,7 @@
         "TestPortableWindowsVoices",
         "TestStudioConversationalTurns",
         "TestStudioWorkspaceBrief",
-        "source/tests/meeting-room.test.cjs"
+        "TestStudioVoiceFallback"
       ]
     },
     {

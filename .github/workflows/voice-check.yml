@@ -8,7 +8,7 @@ permissions:
 jobs:
   voices:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -18,9 +18,8 @@ jobs:
         with:
           go-version: '1.27.4'
           cache: false
-      - name: Run real synthesis against fixed public assets
-        working-directory: source
+      - name: Run clean checks and real synthesis against fixed public assets
+        shell: pwsh
         env:
           PAA_TEST_PORTABLE_VOICES: '1'
-          GO111MODULE: 'off'
-        run: go test -count=1 -v -run '^TestPortableWindowsVoices$'
+        run: ./scripts/paa.ps1 check
