@@ -167,17 +167,17 @@ test('meeting PCM worklet batches signed mono samples and flushes once on stop',
  assert.equal(events[2],null);
 });
 
-function playbackFixture(){
+function playbackFixture(engine,transport){
  const controls=[],utterances=[],captions={textContent:''},cc={checked:true},classes=new Set();
  const tile={classList:{add(...keys){keys.forEach(k=>classes.add(k))},remove(...keys){keys.forEach(k=>classes.delete(k))}}};
  const root={isConnected:true,querySelector:s=>({
-  '[data-m=media]':{append:x=>controls.push(x)},'[data-m="captions"]':captions,'[data-m="cc"]':cc,
+  '[data-m=media]':{append:x=>controls.push(x)},'[data-m="playback"]':engine,'[data-m="captions"]':captions,'[data-m="cc"]':cc,
   '[data-role="qa"]':tile,'[data-role="api"]':tile,video:{}
  })[s],querySelectorAll:()=>[tile]};
  const document={hidden:false,createElement:()=>({dataset:{},setAttribute(){}}),addEventListener(){},removeEventListener(){}};
  const synth={getVoices:()=>[{lang:'fa-IR',localService:true}],speak:u=>utterances.push(u),cancel(){}};
  const context={window:{speechSynthesis:synth},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
-  document,paaLocalized:fa=>fa,setTimeout,clearTimeout};
+  document,paaLocalized:fa=>fa,setTimeout,clearTimeout,fetch:transport,AbortController,token:()=>''};
  vm.runInNewContext(js('meeting_media.js'),context);
  const media=context.window.paaMeetingMedia(root,()=>({}),()=>{});
  media.enable(()=>{});
@@ -310,4 +310,32 @@ test('word timing follows per-word offsets and ignores bad tracks',()=>{
  assert.equal(clock(0.02),0);
  for(const raw of ['','0,12,10','1,2,3','0,NaN','0,-2','0,99999999'])assert.equal(context.meetingWordClock(raw,2),null);
  assert.equal(context.meetingWordClock('0,12,10',3),null);
+});
+
+test('unavailable PAA speech uses one matched local voice without a retry loop',async()=>{
+ let calls=0;
+ const {media,utterances}=playbackFixture({value:'server'},async()=>{calls++;return {ok:false,status:502}});
+ const done=media.speak({role:'api',text:'آزمایش'},['api']);
+ await new Promise(setImmediate);
+ assert.equal(utterances.length,1);
+ assert.equal(utterances[0].lang,'fa-IR');
+ utterances[0].onerror();await done;
+ assert.equal(calls,1);media.close();
+});
+
+test('closing a pending request prevents a delayed fallback',async()=>{
+ let finish;
+ const {media,utterances}=playbackFixture({value:'server'},()=>new Promise(r=>finish=r));
+ const done=media.speak({role:'api',text:'آزمایش'},['api']);
+ media.close();finish({ok:false,status:503});await done;await new Promise(setImmediate);
+ assert.equal(utterances.length,0);
+});
+
+test('sample falls back to installed matching speech only',async()=>{
+ const {fields,utterances,close}=preflightFixture({});
+ fields.checkEngine.value='server';await fields.checkVoice.onclick();
+ assert.equal(utterances.length,1);
+ assert.equal(utterances[0].voice.localService,true);
+ assert.equal(utterances[0].lang,'fa-IR');
+ close();
 });

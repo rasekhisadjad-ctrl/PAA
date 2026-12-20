@@ -21,3 +21,5 @@ Keep a bounded reusable local inference process off the login path. Stop it on c
 Use a server timer with persistent daily and incident claims. Serialize against interactive work. Check permission and status again before model access. Reuse the meeting worker, budget, cancellation and history. Exercise Tehran boundaries, incident isolation, host deflection and finalization.
 
 Use a shared, active-speaker-only WebGL mesh with separate jaw and oral surfaces. Read PCM locally. Compare quiet and voiced frames, cancellation, language/theme combinations and an actual offline model. Visual acceptance remains separate from transport tests.
+
+T023: Exercise repeated minimize/restore in both themes and languages, test fallback without network speech services, and verify that the asynchronous draft opens without committing a write.

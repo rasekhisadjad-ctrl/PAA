@@ -4,6 +4,9 @@
       "requirement": "FR-009",
       "task": "T022",
       "code": [
+        "source/web/meeting_tools.js",
+        "source/web/index.html",
+        "source/tests/meeting-room.test.cjs",
         "source/meeting_portable.go",
         "source/meeting_studio.go",
         "source/meeting_brief.go",

@@ -104,7 +104,6 @@ window.paaMeetingMedia = function media(root,input,status){
   if(enabled){enabled=false;silence();label();return}
   if(!voices().length&&!root.isConnected)return status(L('صدای محلی موجود نیست.','No local voice.'));
   enable(warn);warn('');
-  if(!voices().length)warn(L('پخش به صدای فارسی محلی نیاز دارد.','Local voice required for speech.'));
  });
  async function piper(item,stamp){
   const {msg,keys}=item;
@@ -113,16 +112,11 @@ window.paaMeetingMedia = function media(root,input,status){
   if(!active())return;
   const controller=synthesisRequest=new AbortController();
   const requestTimeout=setTimeout(()=>controller.abort(),46000);
-  let url,sound,stopMotion;
+  let url,sound;
   try{
    const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
    if(!res.ok){
-    if(res.status===503&&active()){
-     unavailable.set(msg.role,Date.now()+30000);
-     warn(L('صدای سرور در دسترس نیست. تنظیمات پخش را بررسی کنید.','Server speech unavailable. Check playback settings.'));
-     if(voices().length)return await nativeSpeech(item,voices(),stamp);
-     return;
-    }
+    if(res.status===503&&active())unavailable.set(msg.role,Date.now()+30000);
     throw Error();
    }
    const blob=await res.blob();
@@ -156,7 +150,7 @@ window.paaMeetingMedia = function media(root,input,status){
     item.cancel=()=>finish();
     sound.onpause=sound.onended=()=>finish();
     sound.onerror=()=>finish(new Error('media error'));
-    sound.onplaying=()=>{if(active()){tile?.classList.add('mt-voice','mt-articulate');sound.ontimeupdate()}};
+    sound.onplaying=()=>{if(active()){item.started=true;tile?.classList.add('mt-voice','mt-articulate');sound.ontimeupdate()}};
     sound.ontimeupdate=()=>{
      if(!active()||!Number.isFinite(sound.duration)||!sound.duration)return;
      watchdog();
@@ -166,11 +160,9 @@ window.paaMeetingMedia = function media(root,input,status){
    });
   }finally{
    clearTimeout(requestTimeout);
-   stopMotion?.();
    if(synthesisRequest===controller)synthesisRequest=null;
    if(output===sound)output=null;
    sound?.pause();
-   if(sound?.tagName==='VIDEO')sound.remove();
    if(url)URL.revokeObjectURL(url);
    if(active()){tile?.classList.remove('mt-voice','mt-articulate');q('captions').textContent=''}
   }
@@ -324,7 +316,7 @@ window.paaMeetingMedia = function media(root,input,status){
     pulse=setTimeout(()=>tile?.classList.remove('mt-articulate'),380);
    }
    item.cancel=()=>done();
-   utter.onstart=utter.onresume=()=>{if(active()){tile?.classList.add('mt-voice');beat()}};
+   utter.onstart=utter.onresume=()=>{if(active()){item.started=true;tile?.classList.add('mt-voice');beat()}};
    utter.onboundary=e=>{
     if(!active())return;
     while(index+1<words.length&&words[index+1].index<=e.charIndex)index++;
@@ -358,15 +350,23 @@ window.paaMeetingMedia = function media(root,input,status){
     if(enabled&&!rec&&!document.hidden&&root.isConnected){
      const list=voices();
      const canRetry=(unavailable.get(item.msg.role)||0)<=Date.now();
-     const onServer=!list.length||['server','video'].includes(q('playback')?.value);
-     if(onServer&&canRetry)await piper(item,stamp);
-     else if(list.length){
+     const onServer=!list.length||q('playback')?.value==='server';
+     const active=()=>stamp===sequence&&enabled&&!rec&&playing===item&&!document.hidden&&root.isConnected&&!item.started;
+     if(onServer&&canRetry){
+      try{await piper(item,stamp)}
+      catch(error){
+       if(!active())continue;
+       const fallback=voices();
+       if(!fallback.length)throw error;
+       await nativeSpeech(item,fallback,stamp);
+      }
+     }else if(list.length){
       try{await nativeSpeech(item,list,stamp)}
-      catch(error){if(stamp===sequence&&canRetry)await piper(item,stamp);else throw error}
+      catch(error){if(active()&&canRetry)await piper(item,stamp);else throw error}
      }
     }
    }catch{
-    if(stamp===sequence)warn(L('پخش این پاسخ ممکن نشد. متن در گفتگو هست.','This reply could not play. Its text is in the discussion.'));
+    if(stamp===sequence)warn(L('پخش انجام نشد. در تنظیمات جلسه، «تنظیم صدا و زیرنویس» را باز و صدای آفلاین را دریافت یا ترمیم کنید.','Playback failed. In meeting settings, open Voice and captions and set up offline speech.'));
    }finally{
     item.resolve();
     if(playing!==item)return;
@@ -379,7 +379,7 @@ window.paaMeetingMedia = function media(root,input,status){
   // Preserve the original transcript and links. Only the spoken copy is cleaned.
   const text=String(msg?.text||'').replace(/\[\[(?:ask|vote|invite):[^\]\n]+\]\]|\[[a-zA-Z]+:\d+\]/g,'').trim();
   if(!text)return Promise.resolve();
-  const server=!voices().length||['server','video'].includes(q('playback')?.value);
+  const server=!voices().length||q('playback')?.value==='server';
   const fragments=[];
   let rest=text;
   const max=server?3900:230;
@@ -409,6 +409,10 @@ window.paaMeetingCheck=function(root,keys){
  const q=k=>root.querySelector('[data-m="'+k+'"]');
  const panel=q('checkMedia'),meter=q('checkLevel'),video=q('checkVideo'),stop=q('checkStop');
  const note=text=>{q('checkStatus').textContent=text};
+ const deviceFailure=message=>{
+  reset();
+  if(typeof meetingNotice==='function')meetingNotice(root,message);else note(message);
+ };
  const synth=window.speechSynthesis;
  let epoch=0,closed=false,stream,context,timer,frame,controller,audio,url,utter;
  const active=id=>!closed&&epoch===id&&root.isConnected&&panel.open&&!document.hidden;
@@ -428,7 +432,7 @@ window.paaMeetingCheck=function(root,keys){
   reset(L('در حال بررسی…','Checking…'));
   const id=epoch;
   stop.hidden=false;
-  timer=setTimeout(()=>{if(epoch===id)reset(L('زمان بررسی تمام شد.','Check timed out.'))},20000);
+  timer=setTimeout(()=>{if(epoch===id)deviceFailure(L('زمان بررسی تمام شد.','Check timed out.'))},20000);
   return id;
  }
  async function device(camera){
@@ -438,7 +442,7 @@ window.paaMeetingCheck=function(root,keys){
    const next=await navigator.mediaDevices.getUserMedia(camera?{video:{width:{ideal:320},height:{ideal:240}},audio:false}:{video:false,audio:true});
    if(!active(id)){next.getTracks().forEach(t=>t.stop());return}
    stream=next;
-   for(const track of stream.getTracks())track.onended=()=>{if(active(id))reset(L('اتصال دستگاه قطع شد.','Device disconnected.'))};
+   for(const track of stream.getTracks())track.onended=()=>{if(active(id))deviceFailure(L('اتصال دستگاه قطع شد.','Device disconnected.'))};
    if(camera){
     video.muted=true;video.srcObject=stream;video.hidden=false;
     await video.play();
@@ -466,26 +470,34 @@ window.paaMeetingCheck=function(root,keys){
    }
    sample();
    clearTimeout(timer);
-   timer=setTimeout(()=>{if(active(id))reset(signal?L('سیگنال دریافت شد. میکروفون بسته شد.','Signal detected. Microphone stopped.'):L('سیگنال کافی نبود. ورودی صدا را بررسی کنید.','Low signal. Check your input device.'))},6000);
-  }catch{if(active(id))reset(L('دستگاه یا مجوز در دسترس نیست. اتصال به دسکتاپ مجازی را بررسی کنید.','Device or permission unavailable. Check desktop redirection.'))}
+   timer=setTimeout(()=>{if(active(id))(signal?reset:deviceFailure)(signal?L('سیگنال دریافت شد. میکروفون بسته شد.','Signal detected. Microphone stopped.'):L('سیگنال کافی نبود. ورودی صدا را بررسی کنید.','Low signal. Check your input device.'))},6000);
+  }catch{if(active(id))deviceFailure(L('دستگاه یا مجوز در دسترس نیست. اتصال به دسکتاپ مجازی را بررسی کنید.','Device or permission unavailable. Check desktop redirection.'))}
  }
  async function preview(){
   if(!active(epoch))return;
   const id=begin(),locale=L('fa','en'),role=q('checkRole').value;
   const text=L('سلام، نتیجهٔ تراکنش شمارهٔ صد و بیست و سه را در سرویس پرداخت بررسی کردم.','Hello, I checked transaction number one hundred and twenty-three in the payment service.');
   const finish=()=>{if(active(id))reset(L('پخش پایان یافت. اگر صدا نشنیدید، خروجی صدا را بررسی کنید.','Playback ended. If you heard nothing, check your output.'))};
-  const fail=()=>{if(active(id))reset(L('پخش ممکن نشد. موتور صدا و خروجی دستگاه را بررسی کنید.','Playback unavailable. Check the voice engine and audio output.'))};
-  try{
+  const fail=()=>{
+   if(!active(id))return;
+   const msg=L('پخش انجام نشد. صدای آفلاین را دریافت و خروجی دستگاه را بررسی کنید.','Playback failed. Set up offline speech and check the output device.');
+   deviceFailure(msg);
+  };
+  function localSample(){
+   if(!active(id))return;
    const list=synth?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===locale)||[];
-   if(q('checkEngine').value!=='server'){
-    if(!list.length){reset(L('صدای فارسی محلی پیدا نشد. گزینهٔ سرور را امتحان کنید.','No local English voice found. Try the server option.'));return}
+   if(!list.length)return fail();
+   try{
     utter=new SpeechSynthesisUtterance(text);
     const index=Math.max(0,keys.indexOf(role));
     utter.voice=list[index%list.length];utter.lang=utter.voice.lang;
     utter.pitch=meetingRolePitch(index);
     utter.onend=finish;utter.onerror=fail;
-    note(L('پخش صدای محلی','Playing local voice'));synth.speak(utter);return;
-   }
+    note(L('پخش صدای محلی','Playing local voice'));synth.speak(utter);
+   }catch{fail()}
+  }
+  if(q('checkEngine').value!=='server')return localSample();
+  try{
    controller=new AbortController();
    const res=await fetch('/api/meetings/voice',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({locale,role,text})});
    if(!res.ok)throw Error();
@@ -494,7 +506,11 @@ window.paaMeetingCheck=function(root,keys){
    url=URL.createObjectURL(blob);audio=new Audio(url);
    audio.onended=finish;audio.onerror=fail;
    note(L('پخش نمونهٔ سرور','Playing server sample'));await audio.play();
-  }catch{fail()}
+  }catch{
+   if(!active(id))return;
+   if(audio){audio.onended=audio.onerror=null;audio.pause();audio=null}
+   localSample();
+  }
  }
  q('checkMic').onclick=()=>device(false);
  if(q('checkCamera'))q('checkCamera').onclick=()=>device(true);

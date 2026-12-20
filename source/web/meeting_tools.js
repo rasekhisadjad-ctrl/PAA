@@ -7,7 +7,7 @@ const meetingTools=(()=>{
  <g fill="currentColor"><circle cx="21" cy="6" r="3.6"/><circle cx="42" cy="25" r="3.6"/><circle cx="12" cy="37" r="3.6"/></g></svg>`;
  const meter=`<span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`;
  const local=(fa,en)=>paaLocalized(fa,en);
- function tools({root,q,btn,opt,name,job,keys,field,read,perform,note}){
+ function tools({root,q,btn,opt,name,job,keys,field,prose,read,perform,note}){
   const el=k=>q(root,k),L=local;
   const panel=el('desk');
   const box=(label,v)=>`<div class="mt-item"><small>${label}</small><div dir="auto">${esc(v)}</div></div>`;
@@ -16,7 +16,7 @@ const meetingTools=(()=>{
    const participants=m.roles.map(k=>name(k)+' / '+job(k)).join(' · ');
    const decisions=turns.filter(x=>x.role==='decision').map(x=>'– '+x.text);
    const tasks=arr(m.tasks).map(t=>[t.done?'✓':'○',t.text,t.owner,t.due].filter(Boolean).join(' · '));
-   return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?.text||turns.slice(-6).map(t=>name(t.role)+' — '+t.text).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
+   return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?prose(minutes):turns.slice(-6).map(t=>name(t.role)+' — '+prose(t)).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
   };
   panel.innerHTML=`<details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
    <div data-m="approved"></div>

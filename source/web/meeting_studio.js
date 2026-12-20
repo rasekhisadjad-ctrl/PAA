@@ -36,7 +36,7 @@ const meetingStudio=(()=>{
   }
   const settings=drawer('gear',L('تنظیمات جلسه','Meeting settings')),work=drawer('work',L('کارها و مستندات','Work and documents')),more=drawer('more',L('ابزارهای جلسه','Meeting tools'));
   const opts=el('entry').querySelectorAll('.mt-buttons'),actions=el('actions').parentElement;
-  settings.append(find('.mt-overview'),el('motion'),el('sound'),el('inviteBar'),el('removeBar'),button('refresh'),button('theme'),el('background').parentElement);
+  settings.append(find('.mt-overview'),el('sound'),el('inviteBar'),el('removeBar'),button('refresh'),button('theme'),el('background').parentElement);
   const rename=document.createElement('div');rename.className='mt-bar';
   rename.innerHTML=`<select data-m="advisor" aria-label="${L('عضو','Member')}"></select><input data-m="alias" maxlength="45" aria-label="${L('نام جدید','New name')}">${btn('alias',L('تغییر نام عضو','Rename member'))}`;
   settings.append(rename);
@@ -46,13 +46,12 @@ const meetingStudio=(()=>{
   let grantsKey='';
   settings.insertAdjacentHTML('beforeend',btn('focusSpeaker',L('تمرکز روی گوینده','Speaker focus')));
   button('focusSpeaker').setAttribute('aria-pressed','false');
-  if(root.requestFullscreen)settings.insertAdjacentHTML('beforeend',btn('fullscreen',L('تمام‌صفحه','Full screen')));
   work.append(el('desk'));
   more.append(opts[1],button('decision'),button('minutes'),button('download'),button('back'),actions);
   const toolbar=document.createElement('div');toolbar.className='mt-dock';root.append(toolbar);
   toolbar.append(el('media'),button('files'));
   toolbar.insertAdjacentHTML('beforeend',btn('more',L('بیشتر','More'))+btn('endRoom',L('پایان','End'),'mt-end'));
-  top.innerHTML=btn('gear',L('تنظیمات','Settings'))+btn('fullscreen',L('تمام‌صفحه','Full screen'))+btn('mini',L('کوچک‌سازی','Minimize'))+btn('exitRoom',L('بستن پنجره جلسه','Close meeting window'));
+  top.innerHTML=btn('gear',L('تنظیمات','Settings'))+ (root.requestFullscreen?btn('fullscreen',L('تمام‌صفحه','Full screen')):'')+btn('mini',L('کوچک‌سازی','Minimize'))+btn('exitRoom',L('بستن پنجره جلسه','Close meeting window'));
   const liveNote=document.createElement('div');liveNote.className='mt-audio-note';liveNote.setAttribute('role','status');floor.append(liveNote);
   const showNote=msg=>{if(msg)meetingNotice(root,msg);else liveNote.textContent=''};
   const inviteNote=document.createElement('div');inviteNote.className='mt-bar';thread.insertBefore(inviteNote,el('entry'));
@@ -152,7 +151,8 @@ const meetingStudio=(()=>{
    const small=root.classList.toggle('mt-mini');panel('');
    if(small)toolbar.append(el('controls'));else thread.insertBefore(el('controls'),inviteNote);
    document.body.classList.toggle('in-meeting',!small);
-   button('mini').outerHTML=small?btn('expand',L('بزرگ‌نمایی جلسه','Restore room')):btn('mini',L('کوچک‌سازی','Minimize'));
+   button(small?'mini':'expand').outerHTML=small?btn('expand',L('بزرگ‌نمایی جلسه','Restore room')):btn('mini',L('کوچک‌سازی','Minimize'));
+   button(small?'expand':'mini').focus({preventScroll:true});
    if(!small){root.style.removeProperty('left');root.style.removeProperty('top')}
   }
   const drag=find('.mt-name');
@@ -240,6 +240,7 @@ const meetingStudio=(()=>{
   async function prepare(text,target){
    stopEntry();
    const m=read();
+   let joined=false;
    if(!m.private&&!target){
     const normalized=' '+text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
     for(const k of keys){
@@ -248,8 +249,10 @@ const meetingStudio=(()=>{
      const why=L(name(k)+' رو دعوت می‌کنم تا از دید '+job(k)+' به این بحث کمک کنه.','I’ll bring in '+name(k)+' for '+job(k)+'.');
      if(!m.delegated?.[k]&&!confirm(why))return false;
      if(!await perform('invite',{target:k,text:why}))return false;
+     joined=true;
     }
    }
+   if(joined&&/دعوت|اضافه|اصافه|افزود|بیار|invite|add|bring/i.test(text)&&!/بپرس|نظر|توضیح|بررسی|بگو|[?؟]|ask|opinion|explain|check|brief/i.test(text))return 'joined';
    return true;
   }
   async function report(text){

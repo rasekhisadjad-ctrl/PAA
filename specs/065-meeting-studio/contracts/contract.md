@@ -31,3 +31,5 @@ Use still portraits only. Never inspect host images or camera frames. WAV captio
 An explicit workspace selection aggregates only authorized runs, with membership checks on every read. No implicit widening of team scope. Daily includes the twelve virtual roles. A handoff respects the addressed subset. An explanation for a named listener goes to another speaker. Only approved meeting documents can be attached to minutes.
 
 Assign distinct available language-matching local voices to the current roster before reuse, respecting explicit choices. Show the effective voice and any shortage. Do not fetch remote browser voices.
+
+Repeated restore must keep draft input and the original room. If PAA speech fails before playback, try one installed, language-matched local voice. A failed browser voice must not recursively restart the same engine. Cancel on hide or close. Show a proposed attachment when it arrives and require host approval. Preserve literal text in user messages and approved documents.

@@ -210,8 +210,16 @@ body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){visibility:hidden}
 .mt-stage *{animation:none!important}
 .mt-stage .mt-seat{transition:box-shadow .16s ease!important}
 .mt-icon{display:inline-grid!important;place-items:center;min-width:40px!important;padding:7px!important}
-.mt-notice{position:fixed;inset-block-start:18px;inset-inline-start:50%;transform:translateX(-50%);z-index:10100;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--mt-accent);border-radius:14px;background:var(--mt-bg);color:var(--mt-text);box-shadow:0 12px 45px #0007;line-height:1.8}
-.mt-notice button{border:0;background:transparent;color:inherit;font:700 22px/1 inherit;cursor:pointer}
+.mt-notice{position:fixed;inset-block-start:18px;left:50%;transform:translateX(-50%);box-sizing:border-box;z-index:10100;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--mt-accent);border-radius:14px;background:var(--mt-bg,#111e30);color:var(--mt-text,#edf6ff);box-shadow:0 12px 45px #0007;line-height:1.8}
+.mt-notice button{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .mt-stage,.mt-stage *{scrollbar-width:thin;scrollbar-color:var(--mt-accent) var(--mt-soft)}
 .mt-stage *::-webkit-scrollbar{width:10px;height:10px}.mt-stage *::-webkit-scrollbar-track{background:var(--mt-soft);border-radius:10px}.mt-stage *::-webkit-scrollbar-thumb{background:var(--mt-accent);border:2px solid var(--mt-soft);border-radius:10px}
 .mt-mini [data-do=exitRoom],.mt-mini [data-do=expand]{display:inline-grid!important}
+
+[data-theme=dotin] .mt-notice{background:white;color:#0d2f22}
+.mt-mini .mt-head [data-do=fullscreen]{display:none!important}
+.mt-immersive .mt-seats{align-content:safe center}
+.mt-immersive .mt-seat{container-type:size}
+.mt-immersive .mt-seat .mt-real,.mt-immersive .mt-seat.mt-host .mt-portrait{width:min(100cqw,100cqh)!important;height:min(100cqw,100cqh)!important;margin:auto!important}
+.mt-immersive .mt-head .mt-buttons{gap:6px;flex-shrink:0}
+.mt-immersive .mt-head .mt-icon:focus-visible{outline:2px solid var(--mt-accent)}

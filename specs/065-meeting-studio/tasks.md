@@ -1,6 +1,7 @@
 # Delivery and verification
 
-- [ ] T022 FR-009 Implemented static stage, hand-offs, approval-only document attachments, one-click and scheduled workspace daily, and explicit Windows speech provisioning. Automated browser/media checks pass; clean Windows synthesis, full repository gate and real VDI/human voice acceptance remain before completion.
+- [x] T023 FR-009 Verify repeated restore, failover to a matching device voice, cancellation, readable evidence and opening a generated draft for approval.
+- [ ] T022 FR-009 Static stage, hand-offs, attachment drafts, workspace daily and explicit speech setup implemented. Windows build and synthesis passed on 0d8765b. Human and VDI acceptance remain open.
 
 - [x] T019 FR-008 Persist separate daily and incident preferences per workspace, suppress duplicates and finish delegated topics without waiting for the host.
 
