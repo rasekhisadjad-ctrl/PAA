@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review FR-011 stand-up handoffs, host closure, themed transcripts, local replay and enterprise meetings",
-  "reviewedAt": "2026-12-20T14:23:21Z",
+  "reason": "Record T025 and T026 Windows candidate and separate simulated coverage from live acceptance",
+  "reviewedAt": "2026-12-20T14:27:48Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "60d3925c0f8f9c6d2f87fe161dd3f17969a0708bc285577ffaf36435f7d7b450",
+    "WORKBOARD.md": "2e8d7573e1c0011d0e995c486f2d570a3bd397deae46e897d06dd12423774e85",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -703,10 +703,10 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "6bdc21093aac5591185f4e53ffc2d10524957782a963d90eb2ca8429aeb7451b",
-    "specs/065-meeting-studio/convergence-report.md": "8854bf69a92ebea611d5404227ae3a61c99366c5e752dfad6f68fd1756db0cfb",
+    "specs/065-meeting-studio/convergence-report.md": "27391b32a1565499dc64837e7525a558c37400894b2af2ed107130580ceca630",
     "specs/065-meeting-studio/plan.md": "b501c738f114603e60e6e179bbde0989a91496b1fabb70dd1a8ebefa33908301",
     "specs/065-meeting-studio/spec.md": "8d6e20bfd1c4c05aeb0385dd3adbd767a6e33298a3faba4cb9a40d9917aececd",
-    "specs/065-meeting-studio/tasks.md": "4105aac9e7560366c03c77adafb40227ff464bcdc1d889d0cfcd48b39ef9637a",
+    "specs/065-meeting-studio/tasks.md": "037a2c6542ed1cb9e561b4ab3956758e010cb417cdb55d656b929042d84d5a2f",
     "specs/065-meeting-studio/traceability.json": "d8c2043fe68fb0654abf95f9f8505f187d884130459d6750435a2593e84fe9fe"
   }
 }
