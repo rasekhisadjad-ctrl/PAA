@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Check the compact speech decoder on three independent synthetic Persian utterances",
-  "reviewedAt": "2026-12-20T20:44:30Z",
+  "reason": "Compare the pinned Persian-specific recognizer with the generic model on the same fixtures",
+  "reviewedAt": "2026-12-20T20:45:55Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
