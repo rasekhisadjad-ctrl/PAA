@@ -1,6 +1,6 @@
 # Delivery and verification
 
-- [ ] T027 FR-012 Verify offline pack integrity, real Windows voice endpoint, production errors and playback recovery without network access during speech.
+- [x] T027 FR-012 Verify offline pack integrity, real Windows voice endpoint, production errors and playback recovery without network access during speech.
 - [x] T026 FR-011 Check named daily handoff, peer reply, controlled close, themed transcript, audio replay and enterprise transport with synthetic fixtures. Live acceptance stays in T005, T006 and T011.
 - [x] T025 FR-010 Verify measured voice progress, partial failure, cancellation, recovery, visibility over older dialogs, bilingual themes and common transfers.
 - [x] T024 FR-001 Keep the active peer question in long histories and handle informal handoffs without leaking control tags or crossing audience limits.

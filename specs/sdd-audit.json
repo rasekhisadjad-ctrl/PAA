@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review FR-012 offline voice selection, authenticated WAV testing and browser playback recovery",
-  "reviewedAt": "2026-12-20T19:22:14Z",
+  "reason": "Record FR-012 offline speech pilot, Windows evidence and outstanding acceptance checks",
+  "reviewedAt": "2026-12-20T19:27:46Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "e678fc9df5dcc43490a3ce24bde711792c97b096ef70971acf94bfd8dacada28",
+    "WORKBOARD.md": "2ddd5cf7cb39493b414910c1243d1a8aecf53be17c1bced44852524e192ffb2d",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -703,10 +703,10 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "dec67298ea927ac3bf1eafd773ed162c9ed7dcefff2fd892f246da5d21ff9fb5",
-    "specs/065-meeting-studio/convergence-report.md": "27391b32a1565499dc64837e7525a558c37400894b2af2ed107130580ceca630",
+    "specs/065-meeting-studio/convergence-report.md": "3689251f14cfed0a03f0ea7379f05891d5c95b335cb1b52ca088a5a2da989b51",
     "specs/065-meeting-studio/plan.md": "2a75ca2ba883e8d72c83aad7d80f9a5c9c3431789aef197c66af7be360792c0a",
     "specs/065-meeting-studio/spec.md": "7f963bf4ae59d942f184f376c55c76d78ef176404de1b6e3cbc56c2abfba979f",
-    "specs/065-meeting-studio/tasks.md": "82eb588e3d795e199a970aa8d9b7e79ea660f9456be233561f46ced61636e2e2",
+    "specs/065-meeting-studio/tasks.md": "376d93865287ec55100c3c997c1ccd5a60c8f7739b9dbfb0898420e3ebabbd29",
     "specs/065-meeting-studio/traceability.json": "c49f1542f17ac8126ef5d48d09353e3803d43ab70f2824aae73ad665befcbd5e"
   }
 }
