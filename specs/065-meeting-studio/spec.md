@@ -1,4 +1,4 @@
-# Meeting studio 3.0.0
+# Meeting studio 3.1.0
 
 - **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Show progress on shared foreground loading and file transfers.
 
@@ -13,7 +13,7 @@
 
 - **FR-006** Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
 
-- **FR-013** Show distinct, captioned microphone and speaker icons. Restore the editor for dictation from the compact view. Support optional independently downloadable offline input and output packs.
+- **FR-013** Show distinct, captioned microphone and speaker icons. Restore the editor for dictation from the compact view. Support optional independently downloadable offline input and output packs. Also offer one Windows pilot ZIP containing the application and all six packs with no extra setup downloads.
 
 - **FR-007** Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
 

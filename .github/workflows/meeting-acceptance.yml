@@ -56,17 +56,17 @@ jobs:
       - name: Check the package for the VDI pilot
         shell: pwsh
         run: |
-          $zip = Get-Item dist/PAA-3.0.0-windows-x64.zip
+          $zip = Get-Item dist/PAA-3.1.0-windows-x64.zip
           $manifest = Get-Content dist/release-manifest.json -Raw | ConvertFrom-Json
           if ($manifest.sourceRevision -ne $env:GITHUB_SHA) { throw 'Revision mismatch' }
           if ($manifest.status -notlike 'release candidate*') { throw 'Expected a candidate' }
           Get-FileHash $zip.FullName -Algorithm SHA256 | Format-List
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: PAA-3.0.0-VDI-candidate
+          name: PAA-3.1.0-VDI-candidate
           if-no-files-found: error
           retention-days: 7
           path: |
-            dist/PAA-3.0.0-windows-x64.zip
+            dist/PAA-3.1.0-windows-x64.zip
             dist/release-manifest.json
             dist/SHA256SUMS.txt
