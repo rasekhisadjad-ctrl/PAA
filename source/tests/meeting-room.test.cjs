@@ -370,3 +370,15 @@ test('successful setup retries only the interrupted utterance once',async()=>{
  await media.speak({role:'api',text:'سلام'},['api']);
  assert.deepEqual(spoken,['سلام','سلام']);assert.equal(offers,1);media.close();
 });
+
+test('synthesis errors do not trigger downloads and remain distinct from missing assets',async()=>{
+ let offers=0;const warnings=[];
+ for(const status of [500,504,403]){
+  const {media}=playbackFixture({value:'server'},async()=>({ok:false,status}),async()=>{offers++;return false});
+  media.enable(text=>warnings.push(text));
+  await media.speak({role:'api',text:'آزمایش'},['api']);
+  media.close();
+ }
+ assert.equal(offers,0);
+ assert.equal(new Set(warnings).size,3);
+});

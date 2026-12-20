@@ -157,11 +157,14 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	}
 	python, weights := vitsPaths(in.Locale, in.Role)
 	if python == "" && (!filepath.IsAbs(bin) || !filepath.IsAbs(model) || !strings.HasSuffix(model, ".onnx")) {
-		cache, err := speechCache()
-		if err == nil {
-			bin, model, err = portableSpeech(cache, in.Locale, in.Role)
-		}
+		cache, _ := speechCache()
+		var err error
+		bin, model, err = offlineSpeech(cache, a.root, in.Locale, in.Role)
 		if err != nil {
+			if err != badSpeechFile {
+				jsonError(w, 500, "آماده‌سازی موتور صدا در پوشهٔ موقت ممکن نشد")
+				return
+			}
 			jsonError(w, 503, "صدای محلی نصب نشده است")
 			return
 		}
@@ -194,19 +197,27 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 		cmd.Stdin = strings.NewReader(text + "\n")
 		speechErr = cmd.Run()
 	}
-	if speechErr != nil || !a.assistantScopeCurrent(bearerToken(r), *u) {
-		jsonError(w, 503, "خطای تولید صدا")
+	if !a.assistantScopeCurrent(bearerToken(r), *u) {
+		jsonError(w, 403, "مجوز تغییر کرد")
+		return
+	}
+	if ctx.Err() == context.DeadlineExceeded {
+		jsonError(w, 504, "زمان تولید صدا تمام شد")
+		return
+	}
+	if speechErr != nil {
+		jsonError(w, 500, "خطای تولید صدا")
 		return
 	}
 	file, e := os.Open(path)
 	if e != nil {
-		jsonError(w, 503, "خطای دریافت صدا")
+		jsonError(w, 500, "خطای دریافت صدا")
 		return
 	}
 	defer file.Close()
 	var header [12]byte
 	if _, e = file.Read(header[:]); e != nil || !bytes.Equal(header[:4], []byte("RIFF")) || string(header[8:]) != "WAVE" {
-		jsonError(w, 503, "صدای نامعتبر")
+		jsonError(w, 500, "صدای نامعتبر")
 		return
 	}
 	if timing.Words != "" {

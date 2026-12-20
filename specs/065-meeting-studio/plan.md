@@ -31,3 +31,7 @@ T025: Stream measured bytes from PAA, use an inactivity timeout instead of cutti
 ## T026
 
 Snapshot the host preference at room creation for scheduled and manual paths. Use the existing queue as the only source of handoffs. Keep playback ordered. Render an authorized transcript independently from document writes. Exercise the enterprise adapter against loopback with synthetic inputs, including failure handling.
+
+## T027
+
+Exercise the authenticated voice route in a clean Windows fixture with verified adjacent files and an empty cache. Keep the delivery artifact separate from repository contents. Include only explicitly selected public dependencies, notices, corresponding sources and synthetic audio samples in speech artifacts. Preserve existing per-user cached installations.

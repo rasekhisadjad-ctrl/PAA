@@ -335,7 +335,32 @@ func clearSpeechRuntime() {
 		speechRuntimeDir, speechRuntimeExe = "", ""
 	}
 }
+
+// The portable directory is fixed by the executable, never supplied by a request.
+// Config and model must be verified together, even on a read-only installation.
+func voiceLocations(cache, root string) []string {
+	var dirs []string
+	if filepath.IsAbs(root) {
+		dirs = append(dirs, filepath.Join(root, "voices"))
+	}
+	if filepath.IsAbs(cache) {
+		dirs = append(dirs, cache)
+	}
+	return dirs
+}
+func voicePair(cache, root string, config, model speechFile) string {
+	for _, dir := range voiceLocations(cache, root) {
+		path := filepath.Join(dir, filepath.Base(model.url))
+		if config.valid(path+".json") && model.valid(path) {
+			return path
+		}
+	}
+	return ""
+}
 func portableSpeech(cache, locale, role string) (string, string, error) {
+	return offlineSpeech(cache, "", locale, role)
+}
+func offlineSpeech(cache, root, locale, role string) (string, string, error) {
 	speechRuntimeMu.Lock()
 	defer speechRuntimeMu.Unlock()
 	parts := voiceSets[locale]
@@ -346,15 +371,27 @@ func portableSpeech(cache, locale, role string) (string, string, error) {
 	if locale == "fa" && strings.Contains(" ba arch data security dev review ", " "+role+" ") {
 		i = 2
 	}
-	model := filepath.Join(cache, filepath.Base(parts[i+1].url))
-	archive := filepath.Join(cache, filepath.Base(voiceRuntime.url))
-	if !parts[i].valid(model+".json") || !parts[i+1].valid(model) {
+	model := voicePair(cache, root, parts[i], parts[i+1])
+	// A partial Persian installation can still speak using its other verified voice.
+	if model == "" && locale == "fa" {
+		other := 2 - i
+		model = voicePair(cache, root, parts[other], parts[other+1])
+	}
+	if model == "" {
 		return "", "", badSpeechFile
 	}
 	if speechRuntimeExe != "" {
 		return speechRuntimeExe, model, nil
 	}
-	if !voiceRuntime.valid(archive) {
+	archive := ""
+	for _, dir := range voiceLocations(cache, root) {
+		p := filepath.Join(dir, filepath.Base(voiceRuntime.url))
+		if voiceRuntime.valid(p) {
+			archive = p
+			break
+		}
+	}
+	if archive == "" {
 		return "", "", badSpeechFile
 	}
 	dir, e := os.MkdirTemp("", "paa-runtime-*")

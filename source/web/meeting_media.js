@@ -140,10 +140,34 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
     return false;
    }
    await new Promise((resolve,reject)=>{
-    let timer,finished=false;
+    let timer,finished=false,permission;
+    function askToPlay(error){
+     if(finished||!active())return;
+     if(error?.name!=='NotAllowedError'||item.started||!document.body)return finish(error);
+     clearTimeout(timer);
+     // Keep the same locally rendered audio. A new fetch would lose user activation.
+     permission=document.createElement('dialog');
+     permission.className='mt-notice';
+     const message=document.createElement('span'),play=document.createElement('button'),skip=document.createElement('button');
+     message.textContent=L('مرورگر برای شروع پخش به یک کلیک نیاز دارد.','Your browser needs a click to start playback.');
+     play.type=skip.type='button';
+     play.className='btn primary';skip.className='btn ghost';
+     play.textContent=L('▶ پخش صدا','▶ Play audio');skip.textContent=L('ادامه با متن','Text only');
+     permission.setAttribute('aria-label',message.textContent);
+     permission.append(message,play,skip);document.body.append(permission);
+     const mute=()=>{enabled=false;label();finish()};
+     skip.onclick=mute;
+     permission.oncancel=e=>{e.preventDefault();mute()};
+     play.onclick=()=>{
+      if(!active()||finished)return;
+      permission.close();watchdog();
+      sound.play().catch(finish);
+     };
+     permission.showModal();play.focus();
+    }
     const finish=error=>{
      if(finished)return;
-     finished=true;clearTimeout(timer);
+     finished=true;clearTimeout(timer);permission?.remove();
      sound.onended=sound.onpause=sound.ontimeupdate=sound.onplaying=sound.onerror=null;
      if(error)reject(error);else resolve();
     };
@@ -157,7 +181,7 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
      watchdog();
      if(!timedCaption())caption(words,clock?clock(sound.currentTime):Math.floor(sound.currentTime/sound.duration*words.length));
     };
-    watchdog();sound.play().catch(finish);
+    watchdog();sound.play().catch(askToPlay);
    });
   }finally{
    clearTimeout(requestTimeout);
@@ -377,6 +401,9 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
     if(stamp!==sequence)continue;
     if(error?.status===503||error?.name==='NotAllowedError'){enabled=false;label()}
     if(error?.name==='NotAllowedError')warn(L('مرورگر اجازهٔ پخش خودکار نداد. روی ▶ کنار پیام بزن.','Autoplay blocked. Press ▶ beside the message.'));
+    else if(error?.status===500)warn(L('موتور محلی نتوانست فایل صدا بسازد. مجوز اجرای موتور و نوشتن در پوشهٔ موقت را بررسی کن.','Local synthesis failed. Check permission to run the engine and write temporary files.'));
+    else if(error?.status===504||error?.name==='AbortError')warn(L('زمان تولید صدا تمام شد. با ▶ دوباره پخش کن.','Speech timed out. Use ▶ to retry.'));
+    else if([401,403].includes(error?.status))warn(L('نشست کاربری یا دسترسی به جلسه تغییر کرده. دوباره وارد شو.','Session or room access changed. Sign in again.'));
     else if(error?.status===429)warn(L('موتور صدا مشغول است. با ▶ دوباره پخش کن.','Voice engine busy. Use ▶ to replay.'));
     else if(error?.status===503)warn(L('صدای این زبان نصب نیست. در تنظیمات جلسه «دریافت یا ترمیم صدای آفلاین» را بزن و با ▶ بازپخش کن.','Voice unavailable. In meeting settings, set up offline speech, then press ▶.'));
     else warn(L('پخش انجام نشد. در تنظیمات جلسه، «تنظیم صدا و زیرنویس» را باز و صدای آفلاین را دریافت یا ترمیم کنید.','Playback failed. In meeting settings, open Voice and captions and set up offline speech.'));
@@ -491,9 +518,10 @@ window.paaMeetingCheck=function(root,keys){
   const id=begin(),locale=L('fa','en'),role=q('checkRole').value;
   const text=L('سلام، نتیجهٔ تراکنش شمارهٔ صد و بیست و سه را در سرویس پرداخت بررسی کردم.','Hello, I checked transaction number one hundred and twenty-three in the payment service.');
   const finish=()=>{if(active(id))reset(L('پخش پایان یافت. اگر صدا نشنیدید، خروجی صدا را بررسی کنید.','Playback ended. If you heard nothing, check your output.'))};
+  let reason='';
   const fail=()=>{
    if(!active(id))return;
-   const msg=L('پخش انجام نشد. صدای آفلاین را دریافت و خروجی دستگاه را بررسی کنید.','Playback failed. Set up offline speech and check the output device.');
+   const msg=reason||L('پخش انجام نشد. صدای آفلاین را دریافت و خروجی دستگاه را بررسی کنید.','Playback failed. Set up offline speech and check the output device.');
    deviceFailure(msg);
   };
   function localSample(){
@@ -513,7 +541,11 @@ window.paaMeetingCheck=function(root,keys){
   try{
    controller=new AbortController();
    const res=await fetch('/api/meetings/voice',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({locale,role,text})});
-   if(!res.ok)throw Error();
+   if(!res.ok){
+    if(res.status===500)reason=L('موتور محلی نتوانست فایل صدا بسازد. مجوز اجرا و پوشهٔ موقت را بررسی کن.','Local synthesis failed. Check permissions and temporary storage.');
+    if(res.status===503)reason=L('مدل صدا پیدا نشد. پوشهٔ voices کنار برنامه را بررسی کن.','Voice missing. Check the voices folder next to the app.');
+    throw Error();
+   }
    const blob=await res.blob();
    if(!active(id))return;
    url=URL.createObjectURL(blob);audio=new Audio(url);

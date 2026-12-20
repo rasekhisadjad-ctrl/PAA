@@ -41,3 +41,7 @@ POST /api/meetings/voice/setup remains authenticated and loopback-only. Accept a
 ### FR-011
 
 The per-user meeting setting requireHostEnd defaults to false for compatibility. If set, minutes drain the automatic queue but only an explicit host finish closes the room. GET export with scope=transcript returns a read-only snapshot, including speaker names, draft minutes and actions. Omitted scope retains document approval. Use local audio only. Enterprise content must stay on the selected enterprise connection.
+
+### FR-012
+
+POST /api/meetings/voice accepts the same payload. Select only fixed locale-specific pairs with matching size and digest. Use the existing authenticated scope, local rendering and temporary output. Never start a download during synthesis. An unavailable model may prompt setup. Other failures must not trigger installation. Allow explicit re-play after an autoplay restriction.

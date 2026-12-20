@@ -8,9 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -33,11 +31,56 @@ func TestVoiceIntegrity(t *testing.T) {
 	}
 }
 
+func TestOfflineVoiceSelection(t *testing.T) {
+	root := t.TempDir()
+	cache := t.TempDir()
+	f := speechFile{"https://example.invalid/speech.onnx", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", 3}
+	if os.Mkdir(filepath.Join(root, "voices"), 0700) != nil {
+		t.Fatal("voices")
+	}
+	for _, dir := range []string{cache, filepath.Join(root, "voices")} {
+		for _, name := range []string{"speech.onnx", "speech.onnx.json"} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte("abc"), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	p := filepath.Join(root, "voices", "speech.onnx")
+	if voicePair(cache, root, f, f) != p {
+		t.Fatal("portable pair not selected")
+	}
+	if err := os.WriteFile(p+".json", []byte("xyz"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if voicePair(cache, root, f, f) != filepath.Join(cache, "speech.onnx") {
+		t.Fatal("damaged config not rejected")
+	}
+	if voicePair("", root, f, f) != "" {
+		t.Fatal("unverified pair")
+	}
+}
+
 func TestPortableWindowsVoices(t *testing.T) {
 	if os.Getenv("PAA_TEST_PORTABLE_VOICES") != "1" {
 		t.Skip("separate Windows voice job")
 	}
-	dir := t.TempDir()
+	root := t.TempDir()
+	dir := filepath.Join(root, "voices")
+	a, tok := meetingFixture(t)
+	a.root = root
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	for _, key := range []string{"PAA_PIPER_BIN", "PAA_VITS_PYTHON"} {
+		t.Setenv(key, "")
+	}
+	out := os.Getenv("PAA_SPEECH_FIXTURE_OUT")
+	if out != "" {
+		if !filepath.IsAbs(out) {
+			t.Fatal("absolute fixture directory required")
+		}
+		if err := os.MkdirAll(out, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
 	defer clearSpeechRuntime()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
@@ -57,27 +100,37 @@ func TestPortableWindowsVoices(t *testing.T) {
 			t.Fatal("missing measured speech progress")
 		}
 		for _, role := range []string{"chair", "arch"} {
-			bin, model, err := portableSpeech(dir, lang, role)
-			if err != nil {
-				t.Fatal(err)
-			}
-			wav := filepath.Join(dir, lang+role+".wav")
-			c := exec.CommandContext(ctx, bin, "--model", model, "--output_file", wav)
-			c.Dir = filepath.Dir(bin)
-			quietSpeech(c)
-			line := "سلام، نتیجه بررسی آماده است."
+			line := "سلام، روزتون بخیر. صدای جلسه رو می‌شنوید؟"
 			if lang == "en" {
-				line = "Hello, the review is ready."
+				line = "Hello, can you hear this meeting?"
 			}
-			c.Stdin = strings.NewReader(line + "\n")
-			if err = c.Run(); err != nil {
-				t.Fatal(err)
+			input, _ := json.Marshal(map[string]string{"role": role, "locale": lang, "text": line})
+			code, data := dsReq(t, a, "POST", "/api/meetings/voice", tok, string(input))
+			if code != 200 {
+				t.Fatal("voice endpoint", code, lang, role)
 			}
-			data, err := os.ReadFile(wav)
-			if err != nil || len(data) < 16000 || !bytes.HasPrefix(data, []byte("RIFF")) || bytes.Count(data, []byte{0}) > len(data)*95/100 {
+			if out != "" {
+				if err := os.WriteFile(filepath.Join(out, lang+"-"+role+".wav"), data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if len(data) < 16000 || !bytes.HasPrefix(data, []byte("RIFF")) || bytes.Count(data, []byte{0}) > len(data)*95/100 {
 				t.Fatal("invalid voice")
 			}
 			t.Log(lang, role, len(data))
+		}
+		if out != "" {
+			for _, f := range append([]speechFile{voiceRuntime}, voiceSets[lang]...) {
+				name := filepath.Base(f.url)
+				dst := filepath.Join(out, name)
+				if f.valid(dst) {
+					continue
+				}
+				b, err := os.ReadFile(filepath.Join(dir, name))
+				if err != nil || os.WriteFile(dst, b, 0600) != nil || !f.valid(dst) {
+					t.Fatal("invalid fixture", name)
+				}
+			}
 		}
 	}
 }

@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-012",
+      "task": "T027",
+      "code": ["source/meeting_portable.go","source/meeting_studio.go","source/web/meeting_media.js"],
+      "tests": ["TestPortableWindowsVoices","TestOfflineVoiceSelection"]
+    },
+    {
       "requirement": "FR-011",
       "task": "T026",
       "code": ["source/meetings.go","source/meeting_dialogue.go","source/meeting_schedule.go","source/meeting_documents.go","source/meeting_worker.go","source/web/meetings.js","source/web/meeting_tools.js","source/web/meeting_media.js"],
