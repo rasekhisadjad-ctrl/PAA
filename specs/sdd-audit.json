@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Add captioned mic and speaker controls and optional pinned Windows dictation for editable voice messages",
-  "reviewedAt": "2026-12-20T20:37:21Z",
+  "reason": "Exercise the authenticated user and workspace route in the synthetic Windows dictation check",
+  "reviewedAt": "2026-12-20T20:40:48Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -147,7 +147,7 @@
     "source/meeting_invitation.go": "c041439adeca5e5fd11f85e20fe2a0598224be1319b708dbe2efdc2318e93cc9",
     "source/meeting_live_test.go": "e18b27edee71ca9f2e04e68f69b7233b7f162c4cd0f2600a6104a83288d665d3",
     "source/meeting_portable.go": "29387f8177664eadb34eeccf54435ece48040b7ebe1440d70e9e8546ea814413",
-    "source/meeting_portable_test.go": "60481b742b4ddfc9a3124c51929b0e2184bcc0d666bddc1df407edc896b11afb",
+    "source/meeting_portable_test.go": "63761022eaf12bcc33169785edfb2ad2acfe2120cb886269307401b7ccf42e8a",
     "source/meeting_quiet_other.go": "44d63ce92212d807f92f8c582605905b159b2847a7d4719ec7ed40e017cbaa40",
     "source/meeting_quiet_windows.go": "d1e5d244dee47eff54e7b5bdd5b4f9f6d930446469f043b54b9548aec9ce1c6c",
     "source/meeting_schedule.go": "4524e24967905c1286eea3ded7f676ae8b8136178b8d82401daf2fa2daed5576",

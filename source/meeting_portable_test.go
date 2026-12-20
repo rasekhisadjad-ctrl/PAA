@@ -144,13 +144,14 @@ func TestPortableWindowsVoices(t *testing.T) {
 				r.Header.Set("Authorization", "Bearer "+tok)
 				r.Header.Set("Content-Type", "application/octet-stream")
 				w := httptest.NewRecorder()
-				a.meetingTranscribe(w, r, &User{ID: 1})
+				a.routes().ServeHTTP(w, r)
 				var transcript struct{ Text string }
 				if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &transcript) != nil || len(strings.Fields(transcript.Text)) < 2 {
-					t.Fatal("synthetic dictation", lang, w.Code)
+					t.Error("synthetic dictation", lang, w.Code)
+					continue
 				}
 				if lang == "fa" && !strings.Contains(transcript.Text, "سلام") || lang == "en" && !strings.Contains(strings.ToLower(transcript.Text), "hear") {
-					t.Fatal("fixture keyword missing", lang, transcript.Text)
+					t.Error("fixture keyword missing", lang, transcript.Text)
 				}
 			}
 		}
