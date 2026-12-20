@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review T023 restore, draft routing, language-matched speech fallback and tests",
-  "reviewedAt": "2026-12-20T11:23:04 UTCZ",
+  "reason": "Record verified Windows candidate checksum for meeting restore and speech fallback",
+  "reviewedAt": "2026-12-20T11:28:34 UTCZ",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "15c81cfbf8d129250c2733006ba42736347c5233b05494910ad3a6d83c9bca68",
+    "WORKBOARD.md": "1d020fe5c846f5861ff6b58d7aad3dbaae24e6b69956ffeeaf3f2cdad8cee1ae",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -702,7 +702,7 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "e86aa5dcf3497b8f3f8a84eb30b0b50446a3202fffa5ac6576c91477378834df",
-    "specs/065-meeting-studio/convergence-report.md": "81ae61a16ac88558b2ea226ee3cf7523b6035b7642c8f03fbb4fbd873de9740c",
+    "specs/065-meeting-studio/convergence-report.md": "64716c05d87912b13d6c0a81e8e02c4c9c021cda4fd82f7135ba643e6cbeddfb",
     "specs/065-meeting-studio/plan.md": "1febb95d0181b68399a5ee826d6c481c12c5a36257cd87b7168fb77a19e79bf8",
     "specs/065-meeting-studio/spec.md": "0423a7af541e70bedf0b8ff3c6da9343aa8f101e4be008ac18b9e2b299d57a0c",
     "specs/065-meeting-studio/tasks.md": "90fcfd467356034b405b10a0cbba4c798f6955199e5c572805ab3db7a7303705",
