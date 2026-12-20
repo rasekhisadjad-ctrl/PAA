@@ -1,0 +1,41 @@
+name: Verify optional Windows dictation pack
+on:
+  push:
+    branches: [feat/065-meeting-studio]
+    paths: [.github/workflows/dictation-pack.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify public CPU runtime and multilingual model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = Invoke-RestMethod 'https://api.github.com/repos/ggml-org/whisper.cpp/releases/tags/v1.8.4'
+          $asset = $release.assets | Where-Object name -eq 'whisper-bin-x64.zip'
+          if ($asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Missing release digest' }
+          $items = @{
+            'whisper-bin-x64.zip' = @('https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.4/whisper-bin-x64.zip', $asset.digest.Substring(7))
+            'ggml-base-q5_1.bin' = @('https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin','422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898')
+          }
+          foreach ($item in $items.GetEnumerator()) {
+            Invoke-WebRequest $item.Value[0] -OutFile $item.Key -MaximumRetryCount 2
+            $hash = (Get-FileHash $item.Key).Hash.ToLowerInvariant()
+            if ($hash -ne $item.Value[1]) { throw 'Asset integrity check failed' }
+            Write-Output "$($item.Key) $hash $((Get-Item $item.Key).Length)"
+          }
+          Invoke-WebRequest https://raw.githubusercontent.com/ggml-org/whisper.cpp/v1.8.4/LICENSE -OutFile whisper-cpp-LICENSE.txt
+          Invoke-WebRequest https://raw.githubusercontent.com/openai/whisper/main/LICENSE -OutFile whisper-LICENSE.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: offline-dictation
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            whisper-bin-x64.zip
+            ggml-base-q5_1.bin
+            whisper-cpp-LICENSE.txt
+            whisper-LICENSE.txt

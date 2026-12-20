@@ -1,5 +1,6 @@
 # Delivery and verification
 
+- [ ] T028 FR-007 Verify separate microphone and speaker controls, editable voice drafts, Windows recognition with pinned optional assets and independent download packs.
 - [x] T027 FR-012 Verify offline pack integrity, real Windows voice endpoint, production errors and playback recovery without network access during speech.
 - [x] T026 FR-011 Check named daily handoff, peer reply, controlled close, themed transcript, audio replay and enterprise transport with synthetic fixtures. Live acceptance stays in T005, T006 and T011.
 - [x] T025 FR-010 Verify measured voice progress, partial failure, cancellation, recovery, visibility over older dialogs, bilingual themes and common transfers.

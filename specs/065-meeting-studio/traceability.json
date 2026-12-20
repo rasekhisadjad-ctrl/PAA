@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-007",
+      "task": "T028",
+      "code": ["source/meeting_audio.go","source/web/meeting_media.js","source/web/meeting_studio.js","source/web/meeting_stage.css","source/tests/meeting-room.test.cjs"],
+      "tests": ["TestStudioPCM"]
+    },
+    {
       "requirement": "FR-012",
       "task": "T027",
       "code": ["source/meeting_portable.go","source/meeting_studio.go","source/web/meeting_media.js"],

@@ -13,7 +13,7 @@
 
 - **FR-006** Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
 
-- **FR-007** Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
+- **FR-007** Show distinct, captioned microphone and speaker icons. Restore the editor for dictation from the compact view. Support optional independently downloadable offline input and output packs and user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
 
 - **FR-008** Let the host schedule a daily Tehran stand-up, opt into incident discussions for newly failed or AI-interrupted analyses, and delegate a manual topic through draft minutes and close. Use conversational peer turns, team-scoped evidence and actionable improvement proposals without granting write authority.
 
