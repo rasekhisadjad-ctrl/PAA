@@ -18,12 +18,16 @@ jobs:
           $asset = $release.assets | Where-Object name -eq 'whisper-bin-x64.zip'
           if ($asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Missing release digest' }
           $items = @{
+            'piper_windows_amd64.zip' = @('https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip','f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea')
+            'fa_IR-amir-medium.onnx.json' = @('https://huggingface.co/rhasspy/piper-voices/resolve/375a0fe641dea077c2a47b4e9a056d6da521eed3/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx.json','75f918a3bf0f57a9179abe725af529f2a5c79d6c899e2a84aec76c685d5dfb9a')
+            'fa_IR-amir-medium.onnx' = @('https://huggingface.co/rhasspy/piper-voices/resolve/375a0fe641dea077c2a47b4e9a056d6da521eed3/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx','fb815380d969ea372b0b21b0de14421f58fe481047e153e69685d079b6e1a9d1')
             'whisper-bin-x64.zip' = @('https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.4/whisper-bin-x64.zip', $asset.digest.Substring(7))
             'ggml-base-q5_1.bin' = @('https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin','422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898')
           }
           foreach ($item in $items.GetEnumerator()) {
             Invoke-WebRequest $item.Value[0] -OutFile $item.Key -MaximumRetryCount 2
             $hash = (Get-FileHash $item.Key).Hash.ToLowerInvariant()
+            if ($item.Key -eq "whisper-bin-x64.zip" -and $hash -ne "74f973345cb52ef5ba3ec9e7e7af8e48cc8c71722d1528603b80588a11f82e3e") { throw "Runtime version changed" }
             if ($hash -ne $item.Value[1]) { throw 'Asset integrity check failed' }
             Write-Output "$($item.Key) $hash $((Get-Item $item.Key).Length)"
           }
@@ -39,3 +43,24 @@ jobs:
             ggml-base-q5_1.bin
             whisper-cpp-LICENSE.txt
             whisper-LICENSE.txt
+      - name: Compare recognition on synthetic Persian speech only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive whisper-bin-x64.zip -DestinationPath engine
+          Expand-Archive piper_windows_amd64.zip -DestinationPath voices
+          $piper = (Get-ChildItem voices -Recurse -Filter piper.exe | Select-Object -First 1).FullName
+          $n=0
+          foreach ($line in @('سلام، روزتون بخیر. صدای جلسه رو می‌شنوید؟','گزارش امروز رو آماده کردم. لطفاً بگو مشکل کجاست.','بچه‌ها، توی این جلسه قراره در مورد کارهای هفته صحبت کنیم.')) {
+            $n++
+            $line | & $piper --model fa_IR-amir-medium.onnx --output_file speech.wav
+            if ($LASTEXITCODE) { throw 'Fixture error' }
+            python -c "import wave,struct; w=wave.open('speech.wav'); r=w.getframerate(); s=w.readframes(w.getnframes()); f=wave.open('mono.wav','wb'); f.setparams((1,2,16000,0,'NONE','')); f.writeframes(b''.join(s[2*(i*r//16000):2*(i*r//16000)+2] for i in range(len(s)*8000//r))); f.close()"
+            foreach ($prompt in @('','این یک گفتگوی فارسی است. کارهای دیروز را بررسی می‌کنیم.','متن زیر را به زبان فارسی بنویسید.')) {
+              $params = @('-m','ggml-base-q5_1.bin','-f','mono.wav','-l','fa','-otxt','-of','out','-nt','-t','2')
+              if ($prompt) { $params += @('--prompt',$prompt) }
+              & .\engine\Release\whisper-cli.exe @params 2>log.txt | Out-Null
+              if ($LASTEXITCODE) { throw 'Decoder error' }
+              Write-Output "Synthetic $n $(Get-Content out.txt -Raw -Encoding utf8)"
+            }
+          }
