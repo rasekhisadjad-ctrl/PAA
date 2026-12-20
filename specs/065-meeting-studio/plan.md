@@ -27,3 +27,7 @@ T023: Exercise repeated minimize/restore in both themes and languages, test fall
 T024: Reproduce loss of a late question in a long Persian transcript. Check the admission cutoff, independent assessments, explicit recipients, rejected routing tags and a direct bilingual peer request. Keep existing call and token limits.
 
 T025: Stream measured bytes from PAA, use an inactivity timeout instead of cutting off healthy downloads, and reuse one native dialog through completion. Exercise damaged files and slow transfers on synthetic endpoints. Keep passive polling and live event streams separate from foreground transfer UI.
+
+## T026
+
+Snapshot the host preference at room creation for scheduled and manual paths. Use the existing queue as the only source of handoffs. Keep playback ordered. Render an authorized transcript independently from document writes. Exercise the enterprise adapter against loopback with synthetic inputs, including failure handling.

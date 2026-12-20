@@ -148,6 +148,7 @@ func (m *meetingRoom) dialogueRules(role string) string {
 	return extra
 }
 func (m *meetingRoom) acceptTurn(role, raw, at string) {
+	standup := m.dailyFloor(role)
 	single := role == m.InvitedSpeaker
 	if single {
 		m.InvitedSpeaker = ""
@@ -195,7 +196,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		}
 	}
 	if role != "minutes" {
-		if !hasDirective && !single && !blind && !m.Voting && !m.Private && m.QuestionTo == "" && m.Followups < 2 && len(m.Messages)+len(m.Pending) < 116 {
+		if !m.dailyFloor(role) && !hasDirective && !single && !blind && !m.Voting && !m.Private && m.QuestionTo == "" && m.Followups < 2 && len(m.Messages)+len(m.Pending) < 116 {
 			if to := m.peerRequest(role, text); to != "" {
 				m.QuestionTo, m.AskedBy = to, role
 				m.Followups++
@@ -204,6 +205,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		}
 		text = cleanMeetingReply(text)
 	}
+	turnIndex := len(m.Messages)
 	m.Messages = append(m.Messages, meetingMessage{role, assistantLimitText(text, 14000), at})
 	if m.DocumentRequest && role != "minutes" && text != "" {
 		m.DocumentRequest = false
@@ -250,12 +252,38 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		m.Voting = false
 		if m.Autonomous && len(m.Pending) == 0 {
 			if role == "minutes" {
-				m.Ended = true
+				m.Ended = !m.RequireHostEnd
 			} else {
 				m.Pending = []string{"minutes"}
 			}
 		}
 	}
+	if standup {
+		msg := &m.Messages[turnIndex]
+		en := m.Locale == "en"
+		words := strings.TrimSpace(meetingWords(msg.Text))
+		first := !slices.ContainsFunc(m.Messages[:turnIndex], func(t meetingMessage) bool { return t.Role == role })
+		if first && !strings.HasPrefix(words, "سلام") && !strings.HasPrefix(words, "درود") && !strings.HasPrefix(words, "hi ") && !strings.HasPrefix(words, "hello") && !strings.HasPrefix(words, "hey ") && !strings.HasPrefix(words, "good morning") {
+			greetings := []string{"سلام بچه‌ها، صبح‌تون بخیر!", "سلام به همه!", "سلام، روزتون بخیر!", "سلام، منم رسیدم."}
+			if en {
+				greetings = []string{"Morning everyone!", "Hi team!", "Good morning!", "Hey everyone!"}
+			}
+			msg.Text = greetings[turnIndex%len(greetings)] + " " + msg.Text
+		}
+		if len(m.Pending) > 0 && m.Pending[0] != "minutes" {
+			next := m.displayName(m.Pending[0], m.Locale)
+			passes := []string{"، تو بگو.", "، نوبت توئه.", "، تو چی فکر می‌کنی؟"}
+			if en {
+				passes = []string{", over to you.", ", you're next.", ", what do you think?"}
+			}
+			msg.Text += "\n\n" + next + passes[turnIndex%len(passes)]
+		}
+	}
+}
+
+// Subsequent host questions, blind rounds and votes do not restart introductions.
+func (m *meetingRoom) dailyFloor(role string) bool {
+	return m.Scope == "daily" && role != "minutes" && !m.Private && !m.Voting && m.Blind == 0 && !m.DocumentRequest && !slices.ContainsFunc(m.Messages, func(t meetingMessage) bool { return t.Role == "host" || t.Role == "minutes" })
 }
 func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	m.PeerFloor = in.Action == "ask" && in.Target == "" && len(in.Roles) == 0 && !m.Private

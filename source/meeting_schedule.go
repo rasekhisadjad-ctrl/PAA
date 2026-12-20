@@ -273,8 +273,11 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 		return
 	}
 	var settings meetingSettings
-	if h.load(fmt.Sprintf("user/%d/meeting-settings", u.ID), &settings) == nil {
+	if err := h.load(fmt.Sprintf("user/%d/meeting-settings", u.ID), &settings); err == nil {
 		m.Profiles = settings.Profiles
+		m.RequireHostEnd = settings.RequireHostEnd
+	} else if !os.IsNotExist(err) {
+		return
 	}
 	m.ID = fmt.Sprintf("%x", sha256.Sum256([]byte(key+"/"+claim)))[:32]
 	m.prepareRound(meetingInput{Action: "ask"})

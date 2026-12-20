@@ -112,7 +112,12 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		if (m.Blind > 0 || m.Voting) && i > lastHost {
 			continue
 		}
-		add(i, 640)
+		if m.dailyFloor(role) {
+			// Keep space for earlier colleagues when the roster is large.
+			add(i, 180)
+		} else {
+			add(i, 640)
+		}
 	}
 	turns := []any{}
 	for i, msg := range m.Messages {

@@ -18,7 +18,9 @@ const meetingTools=(()=>{
    const tasks=arr(m.tasks).map(t=>[t.done?'✓':'○',t.text,t.owner,t.due].filter(Boolean).join(' · '));
    return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?prose(minutes):turns.slice(-6).map(t=>name(t.role)+' — '+prose(t)).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
   };
-  panel.innerHTML=`<details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
+  panel.innerHTML=`<section class="mt-report"><strong>${L('دریافت فایل جلسه','Download meeting')}</strong>
+  <div class="mt-bar">${btn('report-html',L('نسخهٔ آفلاین با فونت سامانه','Offline with app font'),'primary')}${btn('report-docx','Word')}${btn('report-pdf','PDF')}</div></section>
+  <details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
    <div data-m="approved"></div>
    <div data-m="editor">
    ${field(L('مقصد','Destination'),'<select data-m="dest"></select>')}
@@ -97,13 +99,14 @@ const meetingTools=(()=>{
      if(key==='revise'){el('dest').value=d.kind;if(d.kind==='reviewEdit'){await el('dest').onchange();el('reviewPick').value=d.reviewRef}el('docText').value=d.text;el('docTitle').value=d.title;el('docText').focus()}
      else{el('docText').value='';el('dest').value='new';el('dest').onchange();note(key==='approve'?L('تغییر ثبت شد.','Change applied.'):L('پیشنهاد رد شد.','Rejected.'))}
     }
-   }else if(key.startsWith('file-')){
-    const format=key.slice(5);
+   }else if(key.startsWith('file-')||key.startsWith('report-')){
+    const report=key.startsWith('report-'),format=key.split('-')[1];
+    const theme=report?(document.documentElement.dataset.theme==='dotin'?'dotin':'system'):el('style').value;
     try{
-     const res=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)('/api/meetings/'+m.id+'/export?format='+format+'&style='+el('style').value+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
+     const res=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)('/api/meetings/'+m.id+'/export?format='+format+'&style='+theme+(report?'&scope=transcript':'')+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
      if(!res.ok)throw Error();
      const url=URL.createObjectURL(await res.blob()),a=document.createElement('a');
-     a.href=url;a.download='meeting.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+     a.href=url;a.download=(report?'meeting-transcript.':'meeting.')+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
     }catch{note(L('خروجی آماده نشد. مجوز و مرورگر محلی PDF را بررسی کنید.','Export unavailable. Check access and local browser for PDF.'))}
    }
   }

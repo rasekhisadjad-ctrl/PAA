@@ -35,7 +35,8 @@ type meetingChoice struct {
 	Model        string `json:"model"`
 }
 type meetingSettings struct {
-	Profiles map[string]meetingProfile `json:"profiles,omitempty"`
+	RequireHostEnd bool                      `json:"requireHostEnd,omitempty"`
+	Profiles       map[string]meetingProfile `json:"profiles,omitempty"`
 	meetingChoice
 	JobTitle string `json:"jobTitle"`
 }
@@ -45,6 +46,7 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	RequireHostEnd    bool                    `json:"requireHostEnd,omitempty"`
 	DocumentRequest   bool                    `json:"documentRequest,omitempty"`
 	WorkspaceWide     bool                    `json:"workspaceWide,omitempty"`
 	VisibleTeams      []int                   `json:"visibleTeams,omitempty"`
@@ -146,10 +148,16 @@ func (a *App) meetingRoutes(m *http.ServeMux) {
 
 func (a *App) meetingConnection(u *User, p meetingChoice) (AIConnection, bool) {
 	c, ok := a.assistantConnectionForChat(u.ID, p.ConnectionID)
-	if !ok || p.Model == "" || !a.assistantModelSupported(c, p.Model) {
+	if !ok || p.Model == "" {
 		return AIConnection{}, false
 	}
-	if c.Mode == "ENTERPRISE_CHAT" && p.Model == "developer-model" && c.EnterpriseDevVerifiedAt == "" {
+	if c.Mode == "ENTERPRISE_CHAT" {
+		// The enterprise endpoint has no model catalogue. Only the user's
+		// connected primary and explicitly verified secondary are eligible.
+		if !validEnterpriseModel(p.Model) || (p.Model != c.Model && (p.Model != c.EnterpriseDevModel || c.EnterpriseDevVerifiedAt == "")) {
+			return AIConnection{}, false
+		}
+	} else if !a.assistantModelSupported(c, p.Model) {
 		return AIConnection{}, false
 	}
 	c.Model = p.Model
@@ -405,6 +413,12 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 		}
 		m.SwaggerVersionID = in.SwaggerVersionID
 		m.Picks = in.Picks
+		var prefs meetingSettings
+		if err := h.load(fmt.Sprintf("user/%d/meeting-settings", u.ID), &prefs); err != nil && !os.IsNotExist(err) {
+			jsonError(w, 500, "تنظیمات پایان جلسه خوانده نشد")
+			return
+		}
+		m.RequireHostEnd = prefs.RequireHostEnd
 		m.Started = now()
 		m.Level = in.Level
 		m.Private = in.Private
@@ -723,7 +737,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 						return
 					}
 				}
-				jsonError(w, 502, "پاسخ دریافت نشد. نوبت جلسه حفظ شده است")
+				jsonError(w, 502, meetingFailureText(meetingFailure(e), m.Locale))
 				return
 			}
 			if !a.assistantScopeCurrent(token, *u) {
@@ -810,6 +824,9 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 		rules += " Start the discussion from the topic now. Make one specific observation grounded in available evidence or propose one practical step. Respond to earlier speakers. No further introductions, no host questions or requests to start."
 	}
 	rules += m.dialogueRules(role)
+	if role != "minutes" && !m.Voting && !m.DocumentRequest && m.IncidentID == 0 {
+		rules += " A rare light, kind aside or natural chuckle is fine if it fits a relaxed moment. Never joke about failures, people or sensitive material. No stage directions."
+	}
 	if m.DocumentRequest {
 		rules += " Return ONLY the actual concise proposed document amendment, ready to attach to minutes, grounded in the discussion. The app will present the draft for approval. Never claim to have edited or sent a file. Avoid control tags."
 	}
@@ -826,18 +843,45 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 		}
 	}
 	rules += " Use plain language, never JSON keys, enum codes, indexes or internal role IDs in prose. Describe evidence by human title. In Persian use everyday short sentences and Persian equivalents. For a handoff, address a colleague by name and append the ask tag. The application handles invitations and attaches approved documents. Draft requested changes directly without claiming they were saved. If asked to explain to another participant, speak to them, do not speak on their behalf."
+	if m.dailyFloor(role) {
+		rules += " Daily stand-up. Give a brief update about yesterday supported by evidence, respond to ANY earlier colleague by name, or combine both. One clear idea, up to two sentences. Do not recite totals again. If there is no recorded work, respond to a useful earlier point or offer one check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
+	}
 	raw, limit := m.meetingPrompt(role, evidence)
+	enterprise := c.Mode == "ENTERPRISE_CHAT"
+	if enterprise && c.EnterpriseThinking {
+		// The gateway counts reasoning against the completion ceiling.
+		limit = max(limit, 3072)
+		if c.EnterpriseMaxTokens >= 256 {
+			limit = min(limit, c.EnterpriseMaxTokens)
+		}
+	}
 	planned := meetingEstimate(rules) + meetingEstimate(raw) + 64
 	if m.Budget != -1 && m.spent()+planned+limit > m.Budget {
 		return "", errMeetingBudget
 	}
 	input := []any{map[string]any{"role": "user", "content": []any{map[string]any{"type": "input_text", "text": raw}}}}
 	body := map[string]any{"model": c.Model, "input": input, "instructions": rules, "max_output_tokens": limit, "stream": true, "store": false}
-	ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
+	timeout := 150 * time.Second
+	if enterprise {
+		body["input"] = raw
+		timeout = 300 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	var usage AIUsage
 	reported := false
-	answer, e := callResponsesStreamOnce(key, body, &UsageMeter{ctx: ctx, capture: func(v AIUsage, ok bool) { usage, reported = v, ok }})
+	meter := &UsageMeter{ctx: ctx, capture: func(v AIUsage, ok bool) { usage, reported = v, ok }}
+	var answer string
+	var e error
+	if enterprise {
+		// Fail closed even if the scoped envelope is invalid.
+		if !isEnterpriseAITransport(key) {
+			return "", fmt.Errorf("invalid enterprise configuration")
+		}
+		answer, e = compatibleChat(key, body, meter)
+	} else {
+		answer, e = callResponsesStreamOnce(key, body, meter)
+	}
 	if reported || answer != "" {
 		m.metered(usage, reported, planned+meetingEstimate(answer))
 	}

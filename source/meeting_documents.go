@@ -3,6 +3,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"html"
@@ -260,22 +261,112 @@ func meetingWord(title, text string, en, dotin bool) ([]byte, error) {
 	}
 	return buf.Bytes(), nil
 }
+func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
+	lang := "fa"
+	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "done": "انجام شد", "open": "باز", "approved": "مستند تأییدشده", "other": "جلسه"}
+	if en {
+		lang = "en"
+		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "done": "Done", "open": "Open", "approved": "Approved document", "other": "Meeting"}
+	}
+	var rows []string
+	for i, turn := range m.Messages {
+		name := labels[turn.Role]
+		if name == "" {
+			name = m.displayName(turn.Role, lang)
+		}
+		if name == "" {
+			name = labels["other"]
+		}
+		if stamp, err := time.Parse(time.RFC3339, turn.At); err == nil {
+			name += " · " + stamp.In(meetingClock).Format("15:04")
+		}
+		body := turn.Text
+		if meetingRoles[turn.Role] != "" {
+			body = cleanMeetingReply(body)
+		}
+		rows = append(rows, fmt.Sprintf("%d. %s\n%s", i+1, name, body))
+	}
+	for _, task := range m.Tasks {
+		state := "open"
+		if task.Done {
+			state = "done"
+		}
+		rows = append(rows, strings.TrimSpace(strings.Join([]string{labels["task"], labels[state], task.Text, task.Owner, task.Due}, " ")))
+	}
+	for _, doc := range m.Documents {
+		rows = append(rows, labels["approved"]+" · "+doc.Title+"\n"+doc.Text)
+	}
+	return meetingDocument{Title: m.Title, Text: strings.Join(rows, "\n\n")}
+}
+
+// Self-contained on a workstation without an installed Persian font or network.
+func meetingPrintHTML(d meetingDocument, en, dotin bool) (string, error) {
+	font, err := webFS.ReadFile("web/Vazirmatn.ttf")
+	if err != nil {
+		return "", err
+	}
+	license, err := webFS.ReadFile("web/Vazirmatn-OFL.txt")
+	if err != nil {
+		return "", err
+	}
+	lang, dir := "fa", "rtl"
+	if en {
+		lang, dir = "en", "ltr"
+	}
+	bg, paper, ink, accent := "#091526", "#10243b", "#ecf5ff", "#57dfc8"
+	if dotin {
+		bg, paper, ink, accent = "#f0f5f2", "#fff", "#0d2f22", "#006839"
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:"><title>%s</title><style>
+@font-face{font-family:Vazirmatn;src:url(data:font/ttf;base64,%s) format('truetype')}
+body{margin:0;padding:4vw;background:%s;color:%s;font:14pt/1.95 Vazirmatn,sans-serif}
+main{max-width:48em;margin:auto;background:%s;border-radius:20px;padding:3vw}
+h1{font-size:1.55em;color:%s;margin:0 0 1em;border-bottom:3px solid currentColor}
+section,h1{overflow-wrap:anywhere;white-space:pre-wrap}section{margin-bottom:1em;orphans:3;widows:3}
+strong{display:block;color:%s;break-after:avoid}
+@media print{body,main{background:white;color:#142332;padding:0}strong,h1{color:%s}@page{margin:18mm}}
+</style></head><body><main><h1>%s</h1>`, lang, dir, html.EscapeString(d.Title), base64.StdEncoding.EncodeToString(font), bg, ink, paper, accent, accent, map[bool]string{true: "#006839", false: "#2754a3"}[dotin], html.EscapeString(d.Title))
+	for _, row := range strings.Split(d.Text, "\n\n") {
+		first, rest, split := strings.Cut(row, "\n")
+		out.WriteString("<section>")
+		if split {
+			out.WriteString("<strong>" + html.EscapeString(first) + "</strong>" + html.EscapeString(rest))
+		} else {
+			out.WriteString(html.EscapeString(first))
+		}
+		out.WriteString("</section>")
+	}
+	out.WriteString("</main><div hidden>" + html.EscapeString(string(license)) + "</div></body></html>")
+	return out.String(), nil
+}
 func (a *App) meetingExport(w http.ResponseWriter, r *http.Request, u *User, m *meetingRoom) {
-	if len(m.Documents) == 0 {
+	transcript := r.URL.Query().Get("scope") == "transcript"
+	if !transcript && len(m.Documents) == 0 {
 		jsonError(w, 409, "ابتدا مستند را تأیید کنید")
 		return
 	}
-	d := m.Documents[len(m.Documents)-1]
+	var d meetingDocument
 	q := r.URL.Query()
 	format, style := q.Get("format"), q.Get("style")
 	if style != "dotin" {
 		style = "system"
 	}
 	en := q.Get("lang") == "en"
+	if transcript {
+		d = meetingTranscript(m, en)
+	} else {
+		d = m.Documents[len(m.Documents)-1]
+	}
 	var b []byte
 	var e error
 	typ := "text/markdown; charset=utf-8"
 	switch format {
+	case "html":
+		typ = "text/html; charset=utf-8"
+		var content string
+		content, e = meetingPrintHTML(d, en, style == "dotin")
+		b = []byte(content)
 	case "md":
 		b = []byte("# " + html.EscapeString(d.Title) + "\n\n" + html.EscapeString(d.Text) + "\n")
 	case "docx":
@@ -290,8 +381,11 @@ func (a *App) meetingExport(w http.ResponseWriter, r *http.Request, u *User, m *
 		}
 		defer os.RemoveAll(dir)
 		src, dst := filepath.Join(dir, "meeting.html"), filepath.Join(dir, "meeting.pdf")
-		htmlBody := qualityDocumentHTML(d.Title, "# "+d.Title+"\n\n"+d.Text, style, qualityText(en))
-		e = os.WriteFile(src, []byte(htmlBody), 0600)
+		htmlBody, renderErr := meetingPrintHTML(d, en, style == "dotin")
+		e = renderErr
+		if e == nil {
+			e = os.WriteFile(src, []byte(htmlBody), 0600)
+		}
 		if e == nil {
 			e = renderPDFWithBrowserContext(r.Context(), src, dst)
 		}

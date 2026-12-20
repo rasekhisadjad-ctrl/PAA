@@ -54,3 +54,26 @@ func TestStudioAutonomous(t *testing.T) {
 		t.Fatal("unsafe finish")
 	}
 }
+
+func TestDailyNamedFloor(t *testing.T) {
+	m := meetingRoom{Scope: "daily", RequireHostEnd: true, Autonomous: true, Roles: []string{"chair", "ba", "qa"}}
+	m.Profiles = map[string]meetingProfile{"qa": {Name: "آوا"}}
+	m.prepareRound(meetingInput{Action: "ask"})
+	for i, role := range []string{"chair", "qa", "ba", "minutes"} {
+		if len(m.Pending) == 0 || m.Pending[0] != role {
+			t.Fatal(i, m.Pending)
+		}
+		m.Pending = m.Pending[1:]
+		m.acceptTurn(role, []string{"یه سؤال دارم.\n[[ask:qa]]", "جوابش رو پیدا کردم.", "به حرف سارا برگردیم.", "جمع‌بندی"}[i], "now")
+	}
+	if !strings.HasPrefix(m.Messages[0].Text, "سلام") || !strings.Contains(m.Messages[0].Text, "آوا") || !strings.Contains(m.Messages[1].Text, "آرش") || m.Ended || len(m.Pending) != 0 {
+		t.Fatal(m.Messages, m.Ended)
+	}
+	m.Locale = "en"
+	m.Messages = nil
+	m.Pending = []string{"ba"}
+	m.acceptTurn("chair", "Hi everyone! Ready.", "now")
+	if !strings.HasPrefix(m.Messages[0].Text, "Hi everyone!") || !strings.Contains(m.Messages[0].Text, "Arash") {
+		t.Fatal(m.Messages)
+	}
+}

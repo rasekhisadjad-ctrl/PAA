@@ -47,9 +47,9 @@ const meetingStudio=(()=>{
   settings.insertAdjacentHTML('beforeend',btn('focusSpeaker',L('تمرکز روی گوینده','Speaker focus')));
   button('focusSpeaker').setAttribute('aria-pressed','false');
   work.append(el('desk'));
-  more.append(opts[1],button('decision'),button('minutes'),button('download'),button('back'),actions);
+  more.append(opts[1],button('decision'),button('minutes'),button('back'),actions);
   const toolbar=document.createElement('div');toolbar.className='mt-dock';root.append(toolbar);
-  toolbar.append(el('media'),button('files'));
+  toolbar.append(el('media'),button('download'),button('files'));
   toolbar.insertAdjacentHTML('beforeend',btn('more',L('بیشتر','More'))+btn('endRoom',L('پایان','End'),'mt-end'));
   top.innerHTML=btn('gear',L('تنظیمات','Settings'))+ (root.requestFullscreen?btn('fullscreen',L('تمام‌صفحه','Full screen')):'')+btn('mini',L('کوچک‌سازی','Minimize'))+btn('exitRoom',L('بستن پنجره جلسه','Close meeting window'));
   const liveNote=document.createElement('div');liveNote.className='mt-audio-note';liveNote.setAttribute('role','status');floor.append(liveNote);
@@ -64,6 +64,7 @@ const meetingStudio=(()=>{
    currentPanel=key;
    for(const [k,d] of Object.entries(drawers))d.hidden=k!==key;
    if(key==='work'){el('docs').open=true;work.scrollTop=0}
+   if(key==='report'){panel('work');el('docs').open=false;el('desk').querySelector('.mt-report').scrollIntoView({block:'nearest'});return}
    if(key==='gear'){
     const m=read();el('advisor').innerHTML=m.roles.map(k=>`<option value="${k}">${esc(name(k))}</option>`).join('');
     el('advisor').onchange=()=>{el('alias').value=name(el('advisor').value)};

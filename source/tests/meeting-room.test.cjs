@@ -167,7 +167,7 @@ test('meeting PCM worklet batches signed mono samples and flushes once on stop',
  assert.equal(events[2],null);
 });
 
-function playbackFixture(engine,transport){
+function playbackFixture(engine,transport,setup){
  const controls=[],utterances=[],captions={textContent:''},cc={checked:true},classes=new Set();
  const tile={classList:{add(...keys){keys.forEach(k=>classes.add(k))},remove(...keys){keys.forEach(k=>classes.delete(k))}}};
  const root={isConnected:true,querySelector:s=>({
@@ -175,8 +175,8 @@ function playbackFixture(engine,transport){
   '[data-role="qa"]':tile,'[data-role="api"]':tile,video:{}
  })[s],querySelectorAll:()=>[tile]};
  const document={hidden:false,createElement:()=>({dataset:{},setAttribute(){}}),addEventListener(){},removeEventListener(){}};
- const synth={getVoices:()=>[{lang:'fa-IR',localService:true}],speak:u=>utterances.push(u),cancel(){}};
- const context={window:{speechSynthesis:synth},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+ const synth={getVoices:()=>setup?[]:[{lang:'fa-IR',localService:true}],speak:u=>utterances.push(u),cancel(){}};
+ const context={window:{speechSynthesis:synth,paaTransfers:{voice:setup}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
   document,paaLocalized:fa=>fa,setTimeout,clearTimeout,fetch:transport,AbortController,token:()=>''};
  vm.runInNewContext(js('meeting_media.js'),context);
  const media=context.window.paaMeetingMedia(root,()=>({}),()=>{});
@@ -355,4 +355,18 @@ test('voice setup waits for verified completion across arbitrary stream chunks',
  await assert.rejects(read(response([...events,{stage:'error',code:'integrity'}]),()=>{}),e=>e.code==='integrity');
  await read(response([...events,{stage:'ready',bytes:10,total:10}]),e=>seen.push(e.stage));
  assert.deepEqual(seen,['download','verify','ready']);
+});
+
+test('absent voice offers setup once and honours a choice to stay in text',async()=>{
+ let offers=0,calls=0;
+ const {media}=playbackFixture({value:'server'},async()=>{calls++;return {ok:false,status:503}},async lang=>{assert.equal(lang,'fa');offers++;return false});
+ await media.speak({role:'api',text:'سلام'},['api','qa']);
+ await media.speak({role:'qa',text:'سلام'},['api','qa']);
+ assert.equal(offers,1);assert.equal(calls,1);media.close();
+});
+test('successful setup retries only the interrupted utterance once',async()=>{
+ const spoken=[];let offers=0;
+ const {media}=playbackFixture({value:'server'},async(_,opts)=>{spoken.push(JSON.parse(opts.body).text);return {ok:false,status:503}},async()=>{offers++;return true});
+ await media.speak({role:'api',text:'سلام'},['api']);
+ assert.deepEqual(spoken,['سلام','سلام']);assert.equal(offers,1);media.close();
 });

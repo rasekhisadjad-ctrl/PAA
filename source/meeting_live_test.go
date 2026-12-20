@@ -656,3 +656,34 @@ func TestMeetingMembership(t *testing.T) {
 	post(`{"action":"ask","target":"qa","revision":5,"text":"Check"}`, 422)
 	post(`{"action":"invite","target":"qa","revision":5}`, 200)
 }
+
+func TestMeetingTranscript(t *testing.T) {
+	a, tok := meetingFixture(t)
+	for _, scope := range []string{"", "daily"} {
+		input := `{"connectionId":19,"model":"meeting","consent":true,"title":"<sample>","roles":["chair","qa"]`
+		if scope != "" {
+			input += `,"scope":"daily","teamId":10`
+		}
+		c, b := dsReq(t, a, "POST", "/api/meetings", tok, input+"}")
+		var m meetingRoom
+		if c != 200 || json.Unmarshal(b, &m) != nil {
+			t.Fatal(c, string(b))
+		}
+		path := "/api/meetings/" + m.ID
+		c, _ = dsReq(t, a, "POST", path, tok, fmt.Sprintf(`{"revision":%d,"action":"ask","text":"<script>test</script>"}`, m.Revision))
+		if c != 200 {
+			t.Fatal(c)
+		}
+		if c, _ = dsReq(t, a, "GET", path+"/export?format=docx", tok, ""); c != 409 {
+			t.Fatal("approval bypass", c)
+		}
+		c, b = dsReq(t, a, "GET", path+"/export?scope=transcript&format=html&style=dotin", tok, "")
+		if c != 200 || !bytes.Contains(b, []byte("data:font/ttf;base64,")) || !bytes.Contains(b, []byte("#006839")) || !bytes.Contains(b, []byte("&lt;script&gt;test")) || bytes.Contains(b, []byte("<script>test")) {
+			t.Fatal(c, len(b))
+		}
+		c, b = dsReq(t, a, "GET", path+"/export?scope=transcript&format=docx&style=system&lang=en", tok, "")
+		if c != 200 || !bytes.HasPrefix(b, []byte("PK")) {
+			t.Fatal(c)
+		}
+	}
+}

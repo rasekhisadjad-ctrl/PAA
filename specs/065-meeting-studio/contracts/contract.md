@@ -37,3 +37,7 @@ Repeated restore must keep draft input and the original room. If PAA speech fail
 For a pending peer answer, reserve the latest eligible turn from the requester before old decisions. Preserve the question ending within a bounded UTF-8 excerpt, the full host question and the member admission cutoff. A rejected routing directive must not trigger a different recipient through inference. Never infer a handoff in voting, independent review or a private room.
 
 POST /api/meetings/voice/setup remains authenticated and loopback-only. Accept application/x-ndjson to receive bounded stage records, file and total counts, bytes, then ready or a safe error code. Do not expose paths, credentials, exception text or redirect URLs. Keep legacy JSON for other clients. Disconnect cancels the request. Retain only verified complete files. Retry reuses verified files. A progress indicator must not claim success before verification. Unknown totals or rates remain indeterminate.
+
+### FR-011
+
+The per-user meeting setting requireHostEnd defaults to false for compatibility. If set, minutes drain the automatic queue but only an explicit host finish closes the room. GET export with scope=transcript returns a read-only snapshot, including speaker names, draft minutes and actions. Omitted scope retains document approval. Use local audio only. Enterprise content must stay on the selected enterprise connection.

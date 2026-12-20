@@ -29,7 +29,8 @@ function meetingRosterVoices(roster,voices,pins){
  return result;
 }
 
-window.paaMeetingMedia = function media(root,input,status){
+window.paaMeetingMedia = function media(root,input,status,roomLanguage){
+ const language=['fa','en'].includes(roomLanguage)?roomLanguage:paaLocalized('fa','en');
  const L=(fa,en)=>paaLocalized(fa,en);
  const bar=root.querySelector('[data-m=media]');
  const video=root.querySelector('video');
@@ -84,7 +85,7 @@ window.paaMeetingMedia = function media(root,input,status){
   const seen=new Set();
   return synth?.getVoices().filter(v=>{
    const key=v.voiceURI||v.name;
-   if(!v.localService||v.lang.toLowerCase().split(/[-_]/)[0]!==L('fa','en')||seen.has(key))return false;
+   if(!v.localService||v.lang.toLowerCase().split(/[-_]/)[0]!==language||seen.has(key))return false;
    seen.add(key);return true;
   })||[];
  };
@@ -114,10 +115,10 @@ window.paaMeetingMedia = function media(root,input,status){
   const requestTimeout=setTimeout(()=>controller.abort(),46000);
   let url,sound;
   try{
-   const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
+   const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({role:msg.role,text:msg.text.slice(0,4000),locale:language})});
    if(!res.ok){
     if(res.status===503&&active())unavailable.set(msg.role,Date.now()+30000);
-    throw Error();
+    throw Object.assign(new Error('voice'),{status:res.status});
    }
    const blob=await res.blob();
    clearTimeout(requestTimeout);
@@ -357,16 +358,28 @@ window.paaMeetingMedia = function media(root,input,status){
       catch(error){
        if(!active())continue;
        const fallback=voices();
-       if(!fallback.length)throw error;
-       await nativeSpeech(item,fallback,stamp);
+       if(fallback.length)await nativeSpeech(item,fallback,stamp);
+       else if(error?.status===503&&window.paaTransfers?.voice){
+        // Ask before fetching any files. Resume just this line after verification.
+        const ready=await window.paaTransfers.voice(language);
+        if(!active())continue;
+        if(!ready){enabled=false;label();continue}
+        unavailable.clear();
+        await piper(item,stamp);
+       }else throw error;
       }
      }else if(list.length){
       try{await nativeSpeech(item,list,stamp)}
       catch(error){if(active()&&canRetry)await piper(item,stamp);else throw error}
      }
     }
-   }catch{
-    if(stamp===sequence)warn(L('پخش انجام نشد. در تنظیمات جلسه، «تنظیم صدا و زیرنویس» را باز و صدای آفلاین را دریافت یا ترمیم کنید.','Playback failed. In meeting settings, open Voice and captions and set up offline speech.'));
+   }catch(error){
+    if(stamp!==sequence)continue;
+    if(error?.status===503||error?.name==='NotAllowedError'){enabled=false;label()}
+    if(error?.name==='NotAllowedError')warn(L('مرورگر اجازهٔ پخش خودکار نداد. روی ▶ کنار پیام بزن.','Autoplay blocked. Press ▶ beside the message.'));
+    else if(error?.status===429)warn(L('موتور صدا مشغول است. با ▶ دوباره پخش کن.','Voice engine busy. Use ▶ to replay.'));
+    else if(error?.status===503)warn(L('صدای این زبان نصب نیست. در تنظیمات جلسه «دریافت یا ترمیم صدای آفلاین» را بزن و با ▶ بازپخش کن.','Voice unavailable. In meeting settings, set up offline speech, then press ▶.'));
+    else warn(L('پخش انجام نشد. در تنظیمات جلسه، «تنظیم صدا و زیرنویس» را باز و صدای آفلاین را دریافت یا ترمیم کنید.','Playback failed. In meeting settings, open Voice and captions and set up offline speech.'));
    }finally{
     item.resolve();
     if(playing!==item)return;

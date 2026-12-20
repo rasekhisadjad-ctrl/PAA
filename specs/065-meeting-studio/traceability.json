@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-011",
+      "task": "T026",
+      "code": ["source/meetings.go","source/meeting_dialogue.go","source/meeting_schedule.go","source/meeting_documents.go","source/meeting_worker.go","source/web/meetings.js","source/web/meeting_tools.js","source/web/meeting_media.js"],
+      "tests": ["TestDailyNamedFloor", "TestMeetingTranscript", "TestMeetingEnterpriseTransport"]
+    },
+    {
       "requirement": "FR-010",
       "task": "T025",
       "code": ["source/meeting_portable.go", "source/web/transfers.js", "source/web/meetings.js", "source/web/app.js", "source/web/meeting_stage.css", "source/web/index.html", "source/web/meeting_tools.js", "source/web/export_identity.js", "source/web/database_ui_v180.js", "source/web/assistant.js", "source/web/swagger_compare.js", "source/web/verification.js"],
