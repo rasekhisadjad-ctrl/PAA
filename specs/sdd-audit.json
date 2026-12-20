@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Specify T028 microphone controls and verify standalone Windows dictation dependencies",
-  "reviewedAt": "2026-12-20T20:34:04Z",
+  "reason": "Map T028 to a distinct control and distribution requirement",
+  "reviewedAt": "2026-12-20T20:34:46Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -705,8 +705,8 @@
     "specs/065-meeting-studio/contracts/contract.md": "c3850c6887401e73930aebfe43bac4dc0c8128c2ad18efe4cf3fc962ceb4c4e0",
     "specs/065-meeting-studio/convergence-report.md": "3689251f14cfed0a03f0ea7379f05891d5c95b335cb1b52ca088a5a2da989b51",
     "specs/065-meeting-studio/plan.md": "e649885ccf599e6ef511f88d0930b9cb9dcba68709973e06a45e7bac8f096696",
-    "specs/065-meeting-studio/spec.md": "d8b2e667c460c675289e10b8ebf7144aca79583b03bbd952006841b66125d03c",
-    "specs/065-meeting-studio/tasks.md": "983989198345e894d20210b1ea393b703637f45056b356b2bc0d5b4d881e096c",
-    "specs/065-meeting-studio/traceability.json": "9f58de092dd2fd672368ef192bef9ca269fb6d3ab72004db0d4b6b489dc4f7f3"
+    "specs/065-meeting-studio/spec.md": "678c6b9160a0b02057172612fe04da24512061b927b8f930231d8ff0048e74f3",
+    "specs/065-meeting-studio/tasks.md": "17ee6953a1271d56df1209cf0a9e4e89f1b1e893486bcdf318d46b83706b83d8",
+    "specs/065-meeting-studio/traceability.json": "f2db43c5dd384dc62163afa18a3010b1773077b10789ea1d8de4c44566f0075c"
   }
 }
