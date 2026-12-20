@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review 065 static meeting, workspace daily and verified opt-in Windows speech provisioning",
-  "reviewedAt": "2026-12-20T04:29:30.459854+00:00",
+  "reviewedAt": "2026-12-20T04:30:31.895608+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -9,7 +9,7 @@
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
-    ".github/workflows/voice-check.yml": "dd74d649e6a116d83658a5a1a85e5b579f810553688093373f3da095fd14d538",
+    ".github/workflows/voice-check.yml": "12663dd4d9fb88ca261adebcde432cd19b4f620ef677eaba328c847223c10578",
     ".gitignore": "2342a9e75b9f3d364c91b6cb0a1bf7362a34108620f61769ead675ac727f279c",
     ".specify/feature.json": "17ed2c1dc25f1aec2bc1c3e9455c3ab629e6ecf1ddecb37d4ba8661d1ae60701",
     ".specify/memory/constitution.md": "38e214a1e87d0d4d343417ea88f8b11c7f12919ab7111f2eb5f80ee497f9a124",
@@ -250,7 +250,7 @@
     "source/web/Vazirmatn.ttf": "696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca",
     "source/web/analysis_experience.js": "d761d8d7c333ba391b14cb13f08f7e493acf73c7442073f1b95da3ddf809e83e",
     "source/web/analysis_floating.js": "00a90057c5e48754ff467c0b7213f601eb57e79065cafae3446864f57d28759d",
-    "source/web/app.js": "5a7c6f97c440795050a2cac4f3cb035fc78369ad9fff2178adf88ae8b90da98f",
+    "source/web/app.js": "0b9bb54d783436c2c87ec82757a77ab749376087d4c48fc7a4b73e5afa8161eb",
     "source/web/assistant.css": "830657507c2dbffe54dbce749ec062843cc225dc5ee88e8a8dcff0dab65b0215",
     "source/web/assistant.js": "80bea933a56cc69940a0f53b72e933b9e9af6731b1838d36fc99874155b3c905",
     "source/web/backend_sources.css": "a656d8bfd2f53b64a447d11966b508e0d91c2d9b8c2d450d583fb485d41feb4b",

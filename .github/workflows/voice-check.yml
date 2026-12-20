@@ -18,7 +18,7 @@ jobs:
         with:
           go-version: '1.27.4'
           cache: false
-      - name: Run clean checks and real synthesis against fixed public assets
+      - name: Run clean repository checks and real synthesis against fixed public assets
         shell: pwsh
         env:
           PAA_TEST_PORTABLE_VOICES: '1'
