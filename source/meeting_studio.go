@@ -138,7 +138,6 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	w.Header().Set("Cache-Control", "no-store")
 	var in struct {
 		Text, Locale, Role string
-		Animated           bool
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 	if decodeJSON(r, &in) != nil || strings.TrimSpace(in.Text) == "" || len([]rune(in.Text)) > 4000 || !a.assistantScopeCurrent(bearerToken(r), *u) {
@@ -158,8 +157,14 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	}
 	python, weights := vitsPaths(in.Locale, in.Role)
 	if python == "" && (!filepath.IsAbs(bin) || !filepath.IsAbs(model) || !strings.HasSuffix(model, ".onnx")) {
-		jsonError(w, 503, "صدای محلی نصب نشده است")
-		return
+		cache, err := speechCache()
+		if err == nil {
+			bin, model, err = portableSpeech(cache, in.Locale, in.Role)
+		}
+		if err != nil {
+			jsonError(w, 503, "صدای محلی نصب نشده است")
+			return
+		}
 	}
 	select {
 	case meetingVoiceSlot <- struct{}{}:
@@ -184,6 +189,8 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 		timing, speechErr = renderVits(ctx, python, weights, text, path)
 	} else {
 		cmd := exec.CommandContext(ctx, bin, "--model", model, "--output_file", path)
+		cmd.Dir = filepath.Dir(bin)
+		quietSpeech(cmd)
 		cmd.Stdin = strings.NewReader(text + "\n")
 		speechErr = cmd.Run()
 	}
@@ -205,30 +212,15 @@ func (a *App) meetingVoice(w http.ResponseWriter, r *http.Request, u *User) {
 	if timing.Words != "" {
 		w.Header().Set("X-PAA-Word-Ms", timing.Words)
 	}
-	if timing.Mouth != "" {
-		w.Header().Set("X-PAA-Mouth", timing.Mouth)
-	}
-	if in.Animated {
-		if clip := renderMeetingClip(r.Context(), in.Role, dir, path); clip != "" && a.assistantScopeCurrent(bearerToken(r), *u) {
-			video, err := os.Open(clip)
-			if err == nil {
-				defer video.Close()
-				w.Header().Set("Content-Type", "video/webm")
-				http.ServeContent(w, r, "reply.webm", time.Time{}, video)
-				return
-			}
-		}
-		if !a.assistantScopeCurrent(bearerToken(r), *u) {
-			jsonError(w, 403, "دسترسی تغییر کرده است")
-			return
-		}
-	}
 	w.Header().Set("Content-Type", "audio/wav")
 	http.ServeContent(w, r, "speech.wav", time.Time{}, file)
 }
 
 // Restrict any extra report to one team for the lifetime of the transcript.
 func (a *App) attachReport(u *User, m *meetingRoom, scope string, id int) bool {
+	if m.WorkspaceWide {
+		return false
+	}
 	if id <= 0 || (scope != "daily" && scope != "models" && scope != "swagger") || (m.TeamID != 0 && m.TeamID != id) || (m.ReportTeam != 0 && m.ReportTeam != id) {
 		return false
 	}

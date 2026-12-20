@@ -3,6 +3,7 @@ package main
 import (
 	"regexp"
 	"slices"
+	"strings"
 )
 
 type meetingInvitation struct {
@@ -126,3 +127,62 @@ func (m *meetingRoom) applyDelegation(at string) {
 }
 
 var bulkQuestion = regexp.MustCompile(`(?i)گروهی|دسته[ ‌]?ای|batch|bulk`)
+
+var peerCue = regexp.MustCompile(`(?i)بگو|می[ ‌]?گی|ببین|بده|بذار|بفرست|بررسی کن|نظرت|چک کن|میشه|می[ ‌]?تونی|[؟?]|\b(please|can you|could you|tell us|check|explain|your turn)\b`)
+var explanation = regexp.MustCompile(`(?i)توضیح|خلاصه|در جریان|explain|brief|catch up`)
+
+func (m *meetingRoom) peerRequest(speaker, text string) string {
+	allowed := m.roundRecipients()
+	if m.PeerFloor {
+		allowed = m.Roles
+	}
+	for _, part := range strings.FieldsFunc(text, func(r rune) bool { return strings.ContainsRune(".!؛\n", r) }) {
+		if !peerCue.MatchString(part) {
+			continue
+		}
+		for _, k := range m.mentioned(part, allowed) {
+			if k == speaker {
+				continue
+			}
+			for _, lang := range []string{"fa", "en"} {
+				name := meetingWords(m.displayName(k, lang))
+				if strings.HasPrefix(meetingWords(part), name) {
+					return k
+				}
+				for _, prefix := range []string{"لطفا", "حالا", "راستی", "please", "and"} {
+					if strings.HasPrefix(meetingWords(part), " "+prefix+name) {
+						return k
+					}
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func (m *meetingRoom) explainers(text string, named []string) []string {
+	if !explanation.MatchString(text) || len(m.Roles) < 2 {
+		return named
+	}
+	words := meetingWords(text)
+	for _, listener := range named {
+		for _, lang := range []string{"fa", "en"} {
+			for _, pre := range []string{" برای", " به", " واسه", " to", " for", " brief"} {
+				if !strings.Contains(words, pre+meetingWords(m.displayName(listener, lang))) {
+					continue
+				}
+				for _, k := range named {
+					if k != listener {
+						return []string{k}
+					}
+				}
+				for _, k := range append([]string{"chair"}, m.Roles...) {
+					if k != listener && slices.Contains(m.Roles, k) {
+						return []string{k}
+					}
+				}
+			}
+		}
+	}
+	return named
+}

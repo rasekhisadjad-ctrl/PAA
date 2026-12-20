@@ -2,38 +2,25 @@ name: Check portable Windows speech dependencies
 on:
   push:
     branches: [feat/065-meeting-studio]
-    paths: [.github/workflows/voice-check.yml]
-permissions: {}
+    paths: [.github/workflows/voice-check.yml, source/meeting_portable.go, source/meeting_portable_test.go, source/meeting_quiet_windows.go]
+permissions:
+  contents: read
 jobs:
-  assets:
+  voices:
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Fetch public voice metadata and measure synthetic WAV files
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          function Get-VerifiedInput($url, $name) {
-            curl.exe --retry 2 --max-time 120 -fsSL $url -o $name
-            if ($LASTEXITCODE) { throw "Unavailable $name" }
-            Write-Output "ASSET $name $((Get-FileHash $name).Hash) $((Get-Item $name).Length)"
-          }
-          Get-VerifiedInput 'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip' 'piper.zip'
-          if ((Get-FileHash piper.zip).Hash -ne 'F3C58906402B24F3A96D92145F58ACBA6D86C9B5DB896D207F78DC80811EFCEA') { throw 'Runtime mismatch' }
-          Expand-Archive piper.zip -DestinationPath runtime
-          $exe = Get-ChildItem runtime -Recurse -Filter piper.exe | Select-Object -First 1
-          Get-ChildItem runtime -File -Recurse | Where-Object Extension -in '.exe','.dll' | ForEach-Object { Write-Output "MODULE $($_.Name) $((Get-FileHash $_.FullName).Hash)" }
-          $models = 'https://huggingface.co/rhasspy/piper-voices'
-          $commit = (Invoke-RestMethod 'https://huggingface.co/api/models/rhasspy/piper-voices/revision/v1.0.0').sha
-          if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'No revision' }
-          Write-Output "REVISION $commit"
-          foreach ($voice in @('en/en_US/ljspeech/medium/en_US-ljspeech-medium','fa/fa_IR/amir/medium/fa_IR-amir-medium','fa/fa_IR/ganji/medium/fa_IR-ganji-medium')) {
-            $id = $voice.Split('/')[-1]
-            Get-VerifiedInput "$models/resolve/$commit/$voice.onnx.json" "$id.onnx.json"
-            Get-VerifiedInput "$models/resolve/$commit/$voice.onnx" "$id.onnx"
-            $sample = if ($id.StartsWith('fa')) { 'سلام، وقتتون بخیر. نتیجه بررسی آماده است.' } else { 'Hello everyone. The review is ready.' }
-            $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-            $sample | & $exe.FullName --model "$id.onnx" --output_file "$id.wav"
-            if ($LASTEXITCODE -or (Get-Item "$id.wav").Length -lt 16000) { throw "Synthesis failed $id" }
-            Write-Output "SPEECH $id $((Get-Item "$id.wav").Length)"
-          }
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Run real synthesis against fixed public assets
+        working-directory: source
+        env:
+          PAA_TEST_PORTABLE_VOICES: '1'
+          GO111MODULE: 'off'
+        run: go test -count=1 -v -run '^TestPortableWindowsVoices$'

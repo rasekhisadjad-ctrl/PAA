@@ -19,6 +19,7 @@ func swaggerAutomaticMonitoringEnabled() bool {
 }
 
 func main() {
+	defer clearSpeechRuntime()
 	// If an instance is already listening, do not initialize SQLite twice.
 	existing := http.Client{Timeout: 600 * time.Millisecond}
 	if response, pingErr := existing.Get("http://127.0.0.1:8765/api/health"); pingErr == nil {

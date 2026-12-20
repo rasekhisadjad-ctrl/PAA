@@ -136,7 +136,11 @@ func (m *meetingRoom) dialogueRules(role string) string {
 		extra += " Only for an essential missing specialty, explain why the person would help and end with [[invite:ROLE]] on a separate line instead of asking. The host decides. Absent roles: " + strings.Join(missing, ", ") + "."
 	}
 	if m.Followups < 2 {
-		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:host]] for the host, or [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(m.roundRecipients(), ", ") + ". Otherwise omit tags. Do not invent a reply."
+		allowed := m.roundRecipients()
+		if m.PeerFloor {
+			allowed = m.Roles
+		}
+		extra += " When clarification is material, ask one concrete question in your own words. End it with a separate line [[ask:ROLE]] for another present participant. Allowed roles: " + strings.Join(allowed, ", ") + ". Otherwise omit tags. Do not invent a reply."
 	}
 	return extra
 }
@@ -161,7 +165,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			kind, target, ok := strings.Cut(tag, ":")
 			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
 				body := strings.TrimSpace(text[:i])
-				if m.Autonomous && kind == "ask" && target == "host" {
+				if (m.Autonomous || m.GroupRound) && kind == "ask" && target == "host" {
 					text = body
 				} else if single && (kind == "ask" || kind == "invite") {
 					text = body
@@ -172,7 +176,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 					m.Suggestion, m.SuggestedBy = target, role
 					m.ProposalTurn = len(m.Messages) + 1
 					text = body
-				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && slices.Contains(m.roundRecipients(), target))) && len(m.Messages)+len(m.Pending) < 116 {
+				} else if kind == "ask" && !m.Voting && !blind && m.Followups < 2 && target != role && (target == "host" || (slices.Contains(m.Roles, target) && (m.PeerFloor || slices.Contains(m.roundRecipients(), target)))) && len(m.Messages)+len(m.Pending) < 116 {
 					m.AskedBy = role
 					m.QuestionTo = target
 					m.Followups++
@@ -188,9 +192,34 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 		}
 	}
 	if role != "minutes" {
+		if !single && !blind && !m.Voting && !m.Private && m.QuestionTo == "" && m.Followups < 2 && len(m.Messages)+len(m.Pending) < 116 {
+			if to := m.peerRequest(role, text); to != "" {
+				m.QuestionTo, m.AskedBy = to, role
+				m.Followups++
+				m.Pending = append([]string{to}, slices.DeleteFunc(m.Pending, func(v string) bool { return v == to })...)
+			}
+		}
 		text = cleanMeetingReply(text)
 	}
 	m.Messages = append(m.Messages, meetingMessage{role, assistantLimitText(text, 14000), at})
+	if m.DocumentRequest && role != "minutes" && text != "" {
+		m.DocumentRequest = false
+		m.stageDecision(text)
+		if d := m.Draft; d != nil {
+			d.Advisor = role
+			d.Title = assistantLimitText("پیوست صورت‌جلسه · "+m.Title, 175)
+			if m.Locale == "en" {
+				d.Title = assistantLimitText("Minutes attachment · "+m.Title, 175)
+			}
+			if len(m.Documents) > 0 {
+				last := m.Documents[len(m.Documents)-1]
+				combined := last.Text + "\n\n" + text
+				if len([]rune(combined)) <= 18000 {
+					d.Kind, d.Base, d.Before, d.Title, d.Text = "update", last.ID, last.Title+"\n"+last.Text, last.Title, combined
+				}
+			}
+		}
+	}
 	if !single && role == "chair" && contractWord.MatchString(text) && contractGap.MatchString(text) {
 		m.requestContract()
 	}
@@ -226,6 +255,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 	}
 }
 func (m *meetingRoom) prepareRound(in meetingInput) bool {
+	m.PeerFloor = in.Action == "ask" && in.Target == "" && len(in.Roles) == 0 && !m.Private
 	targets := slices.Clone(m.Roles)
 	if in.Target != "" {
 		targets = []string{in.Target}
@@ -233,7 +263,7 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 		targets = slices.Clone(in.Roles)
 	} else if in.Action == "ask" {
 		if named := m.mentioned(in.Text, m.Roles); len(named) > 0 {
-			targets = named
+			targets = m.explainers(in.Text, named)
 		}
 	}
 	for i, k := range targets {

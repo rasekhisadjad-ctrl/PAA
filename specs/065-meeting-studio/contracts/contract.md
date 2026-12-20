@@ -26,6 +26,8 @@ An optional local Persian VITS engine uses an operator-configured interpreter an
 
 GET and PUT /api/meetings/schedule read or replace one host and workspace policy. Use teamId, daily, at (HH:MM Tehran), incidents, locale, connectionId, model and budget. Both switches default off. Require a valid workspace session and recheck evidence and provider on each turn. No raw failure strings. Autonomous group creation uses autonomous=true. Only successful draft minutes end the discussion.
 
-Only the built-in fictional portrait sheet can texture the local 3D speaker. Never inspect host images, camera frames or microphone input. Local WAV speech follows media time, including seeks. Optional X-PAA-Mouth contains one numeric articulation class every 40 ms (maximum 3000 classes). Omit unavailable tracks. Browser speech uses approximate boundary events only. Prefer supplied video and respect Eco and reduced motion.
+Use still portraits only. Never inspect host images or camera frames. WAV captions follow playback. Windows voice setup must be explicit, validate fixed public assets, and never send meeting data to download services. A failed voice must leave text usable.
+
+An explicit workspace selection aggregates only authorized runs, with membership checks on every read. No implicit widening of team scope. Daily includes the twelve virtual roles. A handoff respects the addressed subset. An explanation for a named listener goes to another speaker. Only approved meeting documents can be attached to minutes.
 
 Assign distinct available language-matching local voices to the current roster before reuse, respecting explicit choices. Show the effective voice and any shortage. Do not fetch remote browser voices.

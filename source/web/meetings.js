@@ -12,6 +12,7 @@ const paaMeetings=(()=>{
   return (action==='challenge'&&n>1?2*n:n)+2;
  }
  function suggest(scope,topic,fallback){
+  if(scope==='daily')return keys.slice();
   const rules=[
    [/سو[ئآا]?گر|سواگر|swagger|openapi|قرارداد|\bapi\b/i,'api arch qa'],
    [/هوش مصنوعی|مدل|توکن|\bai\b|model|token/i,'arch data qa'],
@@ -63,11 +64,53 @@ const paaMeetings=(()=>{
  let profiles={};
  const name=k=>roles[k]?(profiles[k]?.name||L(...roles[k])):({host:L('شما','You'),decision:L('تصمیم میزبان','Host decision'),minutes:L('پیش‌نویس صورت‌جلسه','Draft minutes')})[k]||'';
  const job=k=>profiles[k]?.skill||L(...roles[k].slice(2));
- const btn=(key,text,cl='ghost')=>`<button type="button" class="btn ${cl}" data-do="${key}">${text}</button>`;
+ const icons={mini:'M4 19h16',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',dismiss:'M6 6l12 12M6 18L18 6',exitRoom:'M6 6l12 12M6 18L18 6',gear:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M12 5a7 7 0 1 1 0 14 7 7 0 1 1 0-14M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4',fullscreen:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',more:'M5 12h.2M12 12h.2M19 12h.2',files:'M5 3h10l4 4v14H5zM9 11h6m-6 4h6',endRoom:'M3 15l3-1 1-3q5-2 10 0l1 3 3 1q2-9-9-9T3 15Z'};
+ const btn=(key,text,cl='ghost')=>{
+  const title=esc(text.replace(/^⚙\s*/,''));
+  const svg=icons[key]?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${key==='more'?4:2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`:'';
+  return `<button type="button" class="btn ${cl}${svg?' mt-icon':''}" data-do="${key}" aria-label="${title}" title="${title}">${svg||text}</button>`;
+ };
  const opt=(key,label,yes=false)=>`<option value="${esc(key)}" ${yes?'selected':''}>${esc(label)}</option>`;
  const label=c=>[c.label,c.provider].filter(Boolean).join(' · ');
  const q=(root,id)=>root.querySelector('[data-m="'+id+'"]');
- const status=(root,s)=>{if(q(root,'note'))q(root,'note').textContent=s};
+  const status=(root,s)=>{if(s)meetingNotice(root,s);else{const note=q(root,'note');if(note)note.textContent=''}};
+  const readable=text=>String(text||'')
+   .replace(/\[(?:openReviewSample|service\w*|services|review|conflicts|businessRules|scenarios):?\d*\]/gi,'')
+   .replace(/\bNEEDS_REVIEW\b/g,L('نیازمند بررسی','Needs review'))
+   .replace(/\bAI_INTERRUPTED\b/g,L('تحلیل ناتمام','Interrupted analysis'))
+   .replace(/\bFIELDS_NOT_VERIFIED_IN_SWAGGER\b/g,L('فیلدهای تأییدنشده در سوئگر','Fields not verified in Swagger'))
+   .replace(/\bFAILED\b/g,L('ناموفق','Failed'))
+   .replace(/\bopenReviewSample\b|\bservice\d*\[\d*\]/gi,'')
+   .replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  async function setupVoices(root,button){
+   const locale=L('fa','en'),size=locale==='fa'?'۱۵۰ MB':'۸۶ MB';
+   if(!confirm(L('صدای آفلاین فارسی با حجم حدود '+size+' دانلود و پس از بررسی امنیتی در حافظهٔ همین کاربر فعال شود؟','Download about '+size+' of offline English speech files, verify them and keep them only for this Windows user?')))return false;
+   button.disabled=true;meetingNotice(root,L('دریافت و بررسی فایل‌های صدا شروع شد. این پنجره را باز نگه دارید.','Downloading and verifying speech files. Keep this window open.'));
+   try{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),300000);
+    const res=await fetch('/api/meetings/voice/setup',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({install:true,locale})});clearTimeout(timer);
+    if(!res.ok)throw Error();
+    meetingNotice(root,L('صدای آفلاین آماده شد. یک نمونه پخش کنید.','Offline speech is ready. Play a sample.'));return true
+   }catch{meetingNotice(root,L('دریافت صدا کامل نشد. اینترنت، فضای دیسک یا دسترسی این کاربر را بررسی کنید.','Speech setup did not finish. Check network, disk space and this user account.'));return false}
+   finally{button.disabled=false}
+  }
+ async function daily(button){
+  if(button.disabled)return;
+  if(current?.pinned)return meetingNotice(current.root,L('ابتدا پنجرهٔ جلسه را ببندید.','Close the current room first.'));
+  button.disabled=true;
+  const workspace=sessionStorage.getItem('paa_workspace'),session=token();
+  try{
+   const {p,cs}=await choices();
+   if(!button.isConnected||session!==token()||workspace!==sessionStorage.getItem('paa_workspace'))return;
+   const selected=cs.find(c=>c.id===p.connectionId);
+   if(!selected||!p.model){go('/settings');meetingNotice(document.body,L('پایین تنظیمات، مدل جلسه را انتخاب و ذخیره کن.','Save a meeting model at the bottom of Settings.'));return}
+   meetingStudio.ring();
+   const m=await post('/meetings',{title:L('دیلی • گزارش دیروز','Daily • yesterday'),roles:keys.slice(),profiles:p.profiles,scope:'daily',workspaceWide:true,teamId:0,locale:L('fa','en'),connectionId:p.connectionId,model:p.model,consent:true,budget:-1,autonomous:true});
+   if(session!==token()||workspace!==sessionStorage.getItem('paa_workspace'))return;
+   entry=m.id;go('/meetings?room='+m.id);
+  }catch(err){meetingNotice(document.body,L(err.message,'Could not start the stand-up. Check workspace access and meeting settings.'))}
+  finally{button.disabled=false}
+ }
  const field=(title,body)=>`<label class="mt-field">${title}${body}</label>`;
  function picker(p,cs){
   return `<div class="mt-grid">${field(L('اتصال جلسه','Meeting connection'),`<select data-m="provider">${opt('',L('انتخاب اتصال','Choose a connection'))}${cs.map(c=>opt(c.id,label(c),c.id===p.connectionId)).join('')}</select>`)}${field(L('مدل','Model'),'<select data-m="model" dir="ltr"></select>')}</div>
@@ -126,8 +169,8 @@ const paaMeetings=(()=>{
   return `<div aria-hidden="true" class="mt-real" data-portrait="${i}" style="--px:${i%4*100/3}%;--py:${Math.floor(i/4)*50}%"></div>`;
  }
  function host(p){
-  let u=user()||{},full=[u.firstNameFa,u.lastNameFa].filter(Boolean).join(' ')||u.fullName||L('شما','You');
-  return `<article class="mt-seat mt-host"><small>${L('شما • میزبان','You • Host')}</small><span class="mt-composing">${L('در حال نوشتن','Typing')}</span><div class="mt-portrait"><span>${esc(full[0])}</span><img hidden alt="" class="paa-profile-image"><video muted playsinline hidden></video></div><b>${esc(full)}</b><span>${esc([p.jobTitle,paaWorkspaceLabel()].filter(Boolean).join(' · '))}</span></article>`;
+  let u=user()||{},full=u.firstNameFa||u.first_name_fa||u.fullName?.trim().split(/\s+/)[0]||L('شما','You');
+  return `<article class="mt-seat mt-host"><small>${L('شما','You')}</small><span class="mt-composing">${L('در حال نوشتن','Typing')}</span><div class="mt-portrait"><span>${esc(full[0])}</span><img hidden alt="" class="paa-profile-image"><video muted playsinline hidden></video></div><b>${esc(full)}</b><span>${esc(p.jobTitle||L('میزبان','Host'))}</span></article>`;
  }
  function seats(p,rs){
   return `<div class="mt-seats">${host(p)}${rs.map(k=>`<article class="mt-seat" data-role="${k}" style="--mc:${roles[k][4]}"><small class="mt-ai">AI</small><span class="mt-indicator">${meetingTools.meter}<span class="mt-typing">${L('در حال بررسی','Thinking')}</span><span class="mt-speaking">${L('در حال صحبت','Speaking')}</span></span><span class="mt-listening">${L('شنونده','Listening')}</span>${portrait(k)}<b>${esc(name(k))}</b><span>${esc(job(k))}</span></article>`).join('')}</div>`;
@@ -167,8 +210,7 @@ const paaMeetings=(()=>{
    '':L('موضوع آزاد یا یک تحلیل','Open topic or analysis'),
    team:L('وضعیت و تحلیل‌های تیم','Team status and analyses'),
    swagger:L('تغییرات سوئگر تیم','Team Swagger changes'),
-   models:L('عملکرد مدل‌های هوش مصنوعی','AI model performance'),
-   daily:L('دیلی تیم','Team stand-up')
+   models:L('عملکرد مدل‌های هوش مصنوعی','AI model performance')
   };
   const initial=Object.hasOwn(suggestions,query.get('scope'))?query.get('scope'):'';
   const presetTeam=Number(query.get('team')||paaWorkspace()?.teamId||(teams.length===1?teams[0].id:0));
@@ -177,13 +219,12 @@ const paaMeetings=(()=>{
    [L('نقد چالشی','Challenge'),'ba qa review dev'],[L('معماری','Architecture'),'arch data security dev'],
    [L('کنترل کیفیت','Quality gate'),'chair qa review'],[L('برنامه‌ریزی توسعه','Development planning'),'arch dev ba'],
    [L('تحلیل خطا','Bug investigation'),'qa api dev'],[L('تحلیل اثر تغییر','Impact analysis'),'api arch data scenario'],
-   [L('ایده‌پردازی','Brainstorming'),'chair ba ux'],[L('دیلی تیم','Team stand-up'),'chair ba api qa review'],
-   [L('جلسه خصوصی','Private meeting'),'api'],[L('موضوع آزاد','Open discussion'),'chair']
+   [L('ایده‌پردازی','Brainstorming'),'chair ba ux'],[L('جلسه خصوصی','Private meeting'),'api'],[L('موضوع آزاد','Open discussion'),'chair']
   ];
   root.innerHTML=`<div class="mt-bar"><h1>${L('اتاق جلسات هوشمند','AI meeting room')}</h1>${btn('settings',L('تنظیمات هوش مصنوعی','AI settings'))}</div>
    <div class="mt-split"><section class="mt-panel"><h2>${L('جلسه جدید','New meeting')}</h2>
    <div class="mt-grid">${field(L('موضوع جلسه و منبع اطلاعات','Meeting scope'),`<select data-m="scope">${Object.entries(topics).map(([v,t])=>opt(v,t,v===initial)).join('')}</select>`)}
-   ${field(L('تیم','Team'),`<select data-m="team">${opt('',L('انتخاب تیم','Select team'))}${teams.map(t=>opt(t.id,t.titleFa||t.name,t.id===presetTeam)).join('')}</select>`)}</div>
+   ${field(L('دامنه اطلاعات','Information range'),`<select data-m="team">${opt('',L('انتخاب دامنه','Choose a range'))}${opt('all',L('همهٔ تیم‌های مجاز','All accessible teams'))}${teams.map(t=>opt(t.id,t.titleFa||t.name,t.id===presetTeam)).join('')}</select>`)}</div>
    <small data-m="hint"></small>
    ${field(L('موضوع یا هدف','Topic or goal'),`<input data-m="title" maxlength="180" value="${esc(refs.find(r=>r.id===preset)?.title||'')}" placeholder="${L('مثلاً بررسی آمادگی تحلیل برای توسعه','What needs a decision?')}">`)}
    <div class="mt-grid">${field(L('قالب جلسه','Meeting template'),`<select data-m="type">${templates.map(([t],i)=>opt(i,t)).join('')}</select>`)}
@@ -209,7 +250,7 @@ const paaMeetings=(()=>{
    <details class="mt-person" data-m="schedule"><summary>${L('برنامهٔ دیلی و جلسهٔ فوری','Daily and incident schedule')}</summary>
     <p>${L('یک تیم در این فضای کاری. با سرور روشن و ورود معتبر، خلاصهٔ مجاز برای مدل و بودجهٔ انتخابی بالا ارسال می‌شود. هر جلسه می‌تواند هزینه داشته باشد. نتیجه در جلسه‌های قبلی است.','One team in this workspace. Requires a running server and signed-in session. Shares permitted summaries using the model and budget above. Each meeting may incur charges. See Recent meetings for results.')}</p>
     <div class="mt-grid">
-    ${field(L('تیم برنامه','Scheduled team'),`<select data-m="scheduleTeam">${opt('',L('انتخاب تیم','Choose team'))}${teams.map(t=>opt(t.id,t.titleFa||t.name,t.id===presetTeam)).join('')}</select>`)}
+    ${field(L('دامنهٔ برنامه','Schedule range'),`<select data-m="scheduleTeam">${opt('',L('انتخاب دامنه','Choose a range'))}${opt('all',L('همهٔ تیم‌های مجاز','All accessible teams'))}${teams.map(t=>opt(t.id,t.titleFa||t.name,t.id===presetTeam)).join('')}</select>`)}
     ${field(L('هر روز به وقت تهران','Daily time in Tehran'),'<input type="time" data-m="dailyTime" value="09:00">')}
     </div>
     <label class="mt-check"><input data-m="dailyAuto" type="checkbox">${L('دیلی فعالیت‌های دیروز','Stand-up on yesterday’s activity')}</label>
@@ -218,16 +259,16 @@ const paaMeetings=(()=>{
     <output role="status" data-m="scheduleNote"></output>
    </details>
    <details class="mt-device-check" data-m="checkMedia">
-    <summary>${L('بررسی صدا و تصویر پیش از ورود','Check audio and video before joining')}</summary>
-    <p>${L('این بررسی جلسه‌ای نمی‌سازد. میکروفون و دوربین فقط روی این دستگاه بررسی می‌شوند. برای صدای سرور فقط جملهٔ نمونه و نقش ارسال می‌شود.','No meeting is created. Microphone and camera checks stay on this device. Server playback sends only a sample phrase and role for this language.')}</p>
+    <summary>${L('بررسی صدا پیش از ورود','Check speech before joining')}</summary>
+    <p>${L('این بررسی جلسه‌ای نمی‌سازد. میکروفون فقط روی این دستگاه بررسی می‌شود؛ نمونهٔ گفتار به سرور محلی PAA می‌رود.','No meeting is created. The microphone stays on this device; the sample phrase is sent only to your local PAA server.')}</p>
     <div class="mt-grid">
      ${field(L('صدای نمونه','Sample voice'),`<select data-m="checkRole">${keys.map(k=>opt(k,name(k))).join('')}</select>`)}
-     ${field(L('موتور پخش نمونه','Sample engine'),`<select data-m="checkEngine">${opt('local',L('روی دستگاه','On device'))}${opt('server',L('سرور PAA','PAA server'))}</select>`)}
+     ${field(L('موتور پخش نمونه','Sample engine'),`<select data-m="checkEngine">${opt('server',L('صدای آفلاین PAA','PAA offline speech'))}${opt('local',L('صدای نصب‌شدهٔ ویندوز','Installed Windows voice'))}</select>`)}
     </div>
     <div class="mt-bar">
      <button type="button" class="btn ghost" data-m="checkVoice">${L('پخش نمونه','Play sample')}</button>
      <button type="button" class="btn ghost" data-m="checkMic">${L('میکروفون · ۶ ثانیه','Microphone · 6 seconds')}</button>
-     <button type="button" class="btn ghost" data-m="checkCamera">${L('پیش‌نمایش دوربین','Camera preview')}</button>
+     <button type="button" class="btn ghost" data-m="voiceSetup">${L('دریافت صدای آفلاین','Set up offline speech')}</button>
      <button type="button" hidden class="btn ghost" data-m="checkStop">${L('توقف','Stop')}</button>
     </div>
     <output role="status" data-m="checkStatus"></output>
@@ -239,9 +280,10 @@ const paaMeetings=(()=>{
    <aside><div data-m="preview"></div><section class="mt-panel"><h2>${L('جلسه‌های قبلی','Recent meetings')}</h2><input data-m="search" aria-label="${L('جستجو','Search')}" placeholder="${L('جستجو بر اساس موضوع','Search by topic')}"><div data-m="history"></div></section></aside></div>`;
   const read=bindPicker(root,p,cs);
   state.closeCheck=window.paaMeetingCheck(root,keys);
+  q(root,'voiceSetup').onclick=()=>setupVoices(root,q(root,'voiceSetup'));
   const schedule=q(root,'schedule'),savePlan=q(root,'saveSchedule'),planNote=q(root,'scheduleNote');
   function showPlan(plan){
-   if(plan.teamId)q(root,'scheduleTeam').value=String(plan.teamId);
+   q(root,'scheduleTeam').value=plan.workspaceWide?'all':plan.teamId?String(plan.teamId):'';
    q(root,'dailyTime').value=plan.at||'09:00';
    q(root,'dailyAuto').checked=!!plan.daily;
    q(root,'failureAuto').checked=!!plan.incidents;
@@ -255,7 +297,8 @@ const paaMeetings=(()=>{
    catch{delete schedule.dataset.loaded;planNote.textContent=L('برنامه دریافت نشد. دوباره باز کنید.','Schedule unavailable. Reopen to retry.')}
   };
   savePlan.onclick=async()=>{
-   const body={...read(),daily:q(root,'dailyAuto').checked,incidents:q(root,'failureAuto').checked,at:q(root,'dailyTime').value,teamId:Number(q(root,'scheduleTeam').value),locale:L('fa','en'),budget:Number(q(root,'budget').value)};
+   const range=q(root,'scheduleTeam').value;
+   const body={...read(),daily:q(root,'dailyAuto').checked,incidents:q(root,'failureAuto').checked,at:q(root,'dailyTime').value,teamId:range==='all'?0:Number(range),workspaceWide:range==='all',locale:L('fa','en'),budget:Number(q(root,'budget').value)};
    savePlan.disabled=true;
    try{showPlan(await request('/meetings/schedule',{method:'PUT',body:JSON.stringify(body)}))}
    catch(err){savePlan.disabled=false;planNote.textContent=err.status===409?L('جلسه در حال اجراست. پس از توقف یا پایان دوباره ذخیره کنید.','Stop the current meeting or wait until it ends, then save again.'):L('ذخیره نشد. تیم، ساعت و مدل را بررسی کنید.','Could not save. Check team, time and model.')}
@@ -283,8 +326,8 @@ const paaMeetings=(()=>{
   };
   function refresh(){
    let selected=suggest(scope.value,((scope.value||type.value!=='0')&&title.value===defaultTitle)?'':title.value,templates[type.value][1]);
-   if(type.value!=='10')selected=[...new Set(['chair',...selected])];
-   checks.forEach(i=>i.checked=manual.get(i.value)??(type.value==='10'?i.value==='api':selected.includes(i.value)));
+   if(type.value!=='9')selected=[...new Set(['chair',...selected])];
+   checks.forEach(i=>i.checked=manual.get(i.value)??(type.value==='9'?i.value==='api':selected.includes(i.value)));
    const n=picked().length;
    q(root,'cost').textContent=L('سقف فراخوانی با پیگیری‌ها • گفتگو '+callLimit(n)+'، نقد '+callLimit(n,'challenge')+'، رأی '+n,'Maximum calls including follow-ups • discussion '+callLimit(n)+', debate '+callLimit(n,'challenge')+', poll '+n);
    preview();
@@ -340,7 +383,7 @@ const paaMeetings=(()=>{
     subsetMode.setAttribute('aria-pressed','false');subsetMode.textContent=L('انتخاب موارد مشخص','Choose specific items');
    }
    team.parentElement.hidden=!mode;source.parentElement.hidden=!!mode;
-   q(root,'delegateTopic').parentElement.hidden=type.value==='10';
+   q(root,'delegateTopic').parentElement.hidden=type.value==='9';
    type.parentElement.hidden=!!mode;
    q(root,'hint').textContent=mode&&!teams.length?L('تیم مجاز در دسترس نیست.','No team available.'):hints[mode];
    const next=mode?[topics[mode],team.value?team.selectedOptions[0].text:''].filter(Boolean).join(' · '):(source.value?source.selectedOptions[0].text:'');
@@ -348,12 +391,12 @@ const paaMeetings=(()=>{
    defaultTitle=next.slice(0,180);
    refresh();
   }
-  type.onchange=()=>{manual.clear();if(type.value==='9')scope.value='daily';applyScope()};
-  scope.onchange=()=>{manual.clear();if(type.value==='9'||scope.value)type.value='0';applyScope()};
+  type.onchange=()=>{manual.clear();applyScope()};
+  scope.onchange=()=>{manual.clear();if(scope.value)type.value='0';applyScope()};
   team.onchange=source.onchange=applyScope;
   title.oninput=()=>{refresh()};
   checks.forEach(i=>i.onchange=()=>{
-   if(type.value==='10'&&i.checked)checks.forEach(x=>manual.set(x.value,x===i));
+   if(type.value==='9'&&i.checked)checks.forEach(x=>manual.set(x.value,x===i));
    else manual.set(i.value,i.checked);
    refresh();
   });
@@ -393,9 +436,11 @@ const paaMeetings=(()=>{
    }
    if(b.dataset.do==='auto'){manual.clear();refresh();return}
    if(b.dataset.do!=='start')return;
-   if(scope.value&&!team.value)return status(root,L('ابتدا تیم را انتخاب کنید.','Choose a team first.'));
-   if(type.value==='10'&&picked().length!==1)return status(root,L('فقط یک نفر را برای جلسه خصوصی انتخاب کنید.','Select one advisor for a private meeting.'));
-   const body={...read(),profiles,autonomous:type.value!=='10'&&q(root,'delegateTopic').checked,private:type.value==='10',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value?Number(team.value):0,budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
+   if(scope.value&&!team.value)return status(root,L('ابتدا دامنهٔ اطلاعات را انتخاب کنید.','Choose an information range first.'));
+   if(scope.value==='swagger'&&team.value==='all')return status(root,L('برای سوئگر، یک تیم مشخص را انتخاب کنید.','Choose one team for Swagger.'));
+   if(type.value==='9'&&picked().length!==1)return status(root,L('فقط یک نفر را برای جلسه خصوصی انتخاب کنید.','Select one advisor for a private meeting.'));
+   const all=team.value==='all';
+   const body={...read(),profiles,autonomous:type.value!=='9'&&q(root,'delegateTopic').checked,private:type.value==='9',level:Number(q(root,'level').value),locale:L('fa','en'),analysisId:scope.value?0:Number(source.value),scope:scope.value,teamId:scope.value&&!all?Number(team.value):0,workspaceWide:!!(scope.value&&all),budget:Number(q(root,'budget').value),consent:true,title:q(root,'title').value.trim(),roles:picked()};
    if(!parts.hidden&&!items.hidden){
     if(body.scope==='swagger')body.swaggerVersionId=Number(version.value||0);
     body.picks=[...items.querySelectorAll('input:checked')].map(x=>x.value);
@@ -417,7 +462,7 @@ const paaMeetings=(()=>{
   if(!document.getElementById('mt-faces')){const link=document.createElement('link');link.id='mt-faces';link.rel='stylesheet';link.href='/meeting_faces.css';document.head.append(link)}
   document.body.classList.add('in-meeting');
   state.session=token();state.workspace=sessionStorage.getItem('paa_workspace');
-  root.classList.add('mt-stage','mt-immersive');root.dataset.motion='balanced';
+  root.classList.add('mt-stage','mt-immersive');root.dataset.motion='eco';
   const Lbl=L('ابزارهای جلسه','Meeting controls');
   root.innerHTML=`<header class="mt-head">
    <div class="mt-brand">${meetingTools.mark()}</div>
@@ -430,7 +475,7 @@ const paaMeetings=(()=>{
    <div class="mt-cost"><span data-m="usage"></span><meter min="0" max="1" value="0" data-m="meter"></meter>${btn('budget',L('بودجه','Budget'))}</div></div>
    <div class="mt-grid-live">
     <section class="mt-floor">
-     <header><span data-m="count"></span><select data-m="motion" aria-label="${L('کیفیت نمایش','Motion quality')}">${opt('eco',L('اقتصادی','Eco'))}${opt('balanced',L('متعادل','Balanced'),true)}${opt('ultra',L('پیشرفته','Ultra'))}</select></header>
+     <header><span data-m="count"></span></header>
      ${seats(p,m.roles)}
      <div class="mt-latest" data-m="latest" hidden></div>
      <small data-m="motionNote" role="status"></small>
@@ -443,7 +488,8 @@ const paaMeetings=(()=>{
        <select data-m="voiceRole" aria-label="${L('گوینده','Speaker')}"></select>
        <select data-m="voice" aria-label="${L('صدای محلی','Local voice')}"></select></div>
        <small data-m="voiceCoverage" role="status"></small>
-       ${field(L('پخش پاسخ‌ها','Reply playback'),`<select data-m="playback">${opt('auto',L('صدای محلی خودکار','Automatic local voice'))}${opt('server',L('صدای اختصاصی روی سرور PAA','PAA server voices'))}${opt('video',L('ویدیوی گوینده روی سرور PAA','PAA speaker video'))}</select>`)}
+       ${field(L('پخش پاسخ‌ها','Reply playback'),`<select data-m="playback">${opt('server',L('صدای آفلاین PAA','PAA offline speech'))}${opt('auto',L('صدای نصب‌شدهٔ ویندوز','Installed Windows voice'))}</select>`)}
+       ${btn('voiceSetup',L('دریافت یا ترمیم صدای آفلاین','Set up offline speech'))}
        ${field(L('تشخیص گفتار','Speech recognition'),`<select data-m="recognizer">${opt('browser',L('محلی مرورگر','Local browser'))}${opt('whisper',L('Whisper روی سرور PAA','Whisper on PAA server'))}</select>`)}
        <small>${L('در حالت Whisper صدای میکروفون پس از توقف به سرور PAA فرستاده می‌شود. متن را پیش از ارسال بررسی کنید.','Whisper sends the recording to your PAA server after stop. Review the transcript before sending.')}</small>
        <label class="mt-check"><input type="checkbox" checked data-m="cc">${L('زیرنویس زنده','Live captions')}</label>
@@ -471,29 +517,7 @@ const paaMeetings=(()=>{
   const input=q(root,'input');
   let busy=false;
   const live=()=>state===current&&root.isConnected;
-  const motion=q(root,'motion');
-  let slowFrames=0,lastFrame=0;
-  function sampleFrames(at){
-   if(!live()||motion.value==='eco'){state.frame=0;return}
-   const gap=at-lastFrame;
-   if(document.hidden||!lastFrame||gap>1000)slowFrames=0;
-   else slowFrames=gap>55?slowFrames+1:Math.max(0,slowFrames-2);
-   if(slowFrames>=15){
-    root.dataset.motion=motion.value=motion.value==='ultra'?'balanced':'eco';
-    q(root,'motionNote').textContent=L('برای روان ماندن جلسه، حرکت‌ها کمتر شد.','Motion reduced to keep the meeting responsive.');
-    slowFrames=0;
-   }
-   lastFrame=at;
-   state.frame=requestAnimationFrame(sampleFrames);
-  }
-  motion.onchange=()=>{
-   root.dataset.motion=motion.value;
-   slowFrames=lastFrame=0;q(root,'motionNote').textContent='';
-   if(state.frame)cancelAnimationFrame(state.frame);
-   if(motion.value!=='eco')state.frame=requestAnimationFrame(sampleFrames);
-  };
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)motion.value='eco';
-  motion.onchange();
+  q(root,'motionNote').textContent='';
   state.media=window.paaMeetingMedia?.(root,()=>input,s=>status(root,s));
   const tick=()=>{
    if(!live())return;
@@ -502,7 +526,7 @@ const paaMeetings=(()=>{
   };
   tick();state.ticker=setInterval(tick,1000);
   function messageBody(turn){
-   const text=turn.text||'';
+   const text=readable(turn.text);
    if(!keys.includes(turn.role))return esc(text);
    const blocks=text.split(/\n{2,}/).filter(Boolean);
    return blocks.map(block=>'<p class="mt-prose" dir="'+(/[؀-ۿ]/.test(block)?'rtl':'auto')+'">'+block.split(/(\x60[^\x60\n]+\x60|(?:GET|POST|DELETE|PUT|PATCH) +\/[^\s]+|[a-zA-Z][\w./:-]*)/g).map((part,i)=>i%2?'<bdi dir="ltr">'+esc(part)+'</bdi>':esc(part)).join('')+'</p>').join('');
@@ -513,14 +537,13 @@ const paaMeetings=(()=>{
    return '<details class="mt-contract"><summary>'+esc(L('قرارداد انتخابی · نسخهٔ ','Selected contract · version ')+card.version)+'</summary>'+[...arr(card.operations),...arr(card.changeLabels)].map(op=>'<div dir="ltr">'+esc(op)+'</div>').join('')+btn('contract-'+turn,L('دریافت همین نسخه','Download this version'))+'</details>';
   }
   const renderLog=()=>{
-   const dest=q(root,'log'),expanded=Array.from(dest.querySelectorAll('.mt-contract[open] button'),b=>b.dataset.do),latest=q(root,'latest'),last=arr(m.messages).at(-1);
-   latest.hidden=!last;
-   if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+messageBody(last)+'</div>';
+   const dest=q(root,'log'),nearBottom=dest.scrollHeight-dest.scrollTop-dest.clientHeight<70,expanded=Array.from(dest.querySelectorAll('.mt-contract[open] button'),b=>b.dataset.do),latest=q(root,'latest'),last=arr(m.messages).at(-1);
+   if(!state.presenting){latest.hidden=!last;if(last)latest.innerHTML='<b>'+esc(name(last.role))+'</b><div dir="auto">'+messageBody(last)+'</div>'}
    q(root,'total').textContent=arr(m.messages).length+' / 120';
    dest.innerHTML=arr(m.messages).map((turn,i)=>`<article class="mt-msg mt-${esc(turn.role)}" style="--mc:${roles[turn.role]?.[4]||'var(--mt-accent)'}">
     <header><b>${esc(name(turn.role))}</b><time>${esc(new Date(turn.at).toLocaleTimeString(L('fa-IR','en'),{hour:'2-digit',minute:'2-digit'}))}</time></header><div dir="auto">${messageBody(turn)}</div>${contractCard(i+1)}${m.turnSources?.[i+1]?btn('proof-'+(i+1),L('بررسی شواهد نوبت ','Inspect evidence for turn ')+(i+1))+'<div hidden class="mt-proof" role="status"></div>':''}</article>`).join('')||`<div class="mt-empty">${meetingTools.mark()}<p>${L('از یک نفر یا چند نفر سؤال کنید.','Ask one or more participants a question.')}</p></div>`;
    for(const id of expanded){const card=dest.querySelector('[data-do="'+id+'"]')?.closest('details');if(card)card.open=true}
-   dest.scrollTop=dest.scrollHeight;
+   if(nearBottom)dest.scrollTop=dest.scrollHeight;
   };
   function updateMembers(){
    const seatsNode=root.querySelector('.mt-seats'),temp=document.createElement('div');
@@ -569,9 +592,19 @@ const paaMeetings=(()=>{
     }catch(e){if(live()&&[401,403,404,409].includes(e.status))return go('/meetings');if(live())poll()}
    },1600);
   }
+  let presentation=Promise.resolve();
   function playReply(row){
-   const playback=state.media?.speak(row,keys);
-   if(m.autonomous&&m.ended&&row.role==='minutes')playback?.finally(()=>state.media?.close());
+   presentation=presentation.then(async()=>{
+    if(!live()||document.hidden)return;
+    const text=readable(row.text),latest=q(root,'latest');state.presenting=true;
+    latest.hidden=false;latest.innerHTML='<b>'+esc(name(row.role))+'</b><div dir="auto">'+messageBody({...row,text})+'</div>';
+    const started=performance.now();await state.media?.speak({...row,text},keys);
+    const dwell=Math.min(9000,Math.max(1100,text.length*32))-(performance.now()-started);
+    if(dwell>0)await new Promise(resolve=>setTimeout(resolve,dwell));
+    state.presenting=false;
+    if(m.autonomous&&m.ended&&row.role==='minutes')state.media?.close();
+   }).catch(()=>{state.presenting=false});
+   return presentation
   }
   const paint=(speaker='')=>{
    const pending=m.pending?.length,closed=m.ended||m.archived,waiting=m.questionTo==='host',working=m.working;
@@ -602,7 +635,7 @@ const paaMeetings=(()=>{
    }
    q(root,'actions').innerHTML=busy||working?'':`${!closed?btn('finish',L('پایان جلسه','End meeting'),'mt-end'):''}${m.archived?btn('restore',L('بازگردانی','Restore')):btn('archive',L('آرشیو','Archive'))+btn('rename',L('تغییر نام','Rename'))}${btn('delete',L('حذف جلسه','Delete meeting'))}`;
    studio.sync(busy);
-   status(root,speaker?name(speaker)+L(' در حال بررسی است…',' is thinking…'):closed?L('جلسه بسته است.','Meeting closed.'):waiting?name(m.askedBy)+L(' از شما سؤال دارد.',' has a question for you.'):pending&&m.workerNote?workerMessage(m.workerNote):pending?L('نوبت بعدی','Next participant')+' · '+name(m.pending[0]):'');
+   q(root,'note').textContent=speaker?name(speaker)+L(' در حال بررسی است…',' is thinking…'):closed?L('جلسه بسته است.','Meeting closed.'):waiting?name(m.askedBy)+L(' از شما سؤال دارد.',' has a question for you.'):pending&&m.workerNote?workerMessage(m.workerNote):pending?L('نوبت بعدی','Next participant')+' · '+name(m.pending[0]):'';
   };
   async function send(action,more={}){
    const abort=state.abort=new AbortController();
@@ -616,12 +649,13 @@ const paaMeetings=(()=>{
     if(joined||['invite','removeMember','renameAdvisor'].includes(action))updateMembers();renderLog();desk();
     if(action==='decision'&&m.draft)studio.panel('work');
     if(action==='approve')studio.receipt(m.receipts?.at(-1));
-    if(action==='invite'&&more.text)state.media?.speak(m.messages.at(-1),keys);
-    if(['next','minutes'].includes(action))for(const row of added)playReply(row);
+    if(action==='invite'&&more.text)await playReply(m.messages.at(-1));
+    if(['next','minutes'].includes(action))for(const row of added)await playReply(row);
    }finally{clearTimeout(timer)}
   }
   async function act(key){
    if(studio.handle(key))return;
+   if(key==='voiceSetup'){await setupVoices(root,root.querySelector('[data-do=voiceSetup]'));state.media?.enable?.(s=>{if(s)meetingNotice(root,s)});return}
    if(key.startsWith('contract-')){
     const card=m.shared?.[Number(key.slice(9))];
     if(card)await paaFileDownload('/api/teams/'+Number(card.team)+'/swagger-monitor/versions/'+Number(card.id)+'/download');
@@ -664,7 +698,8 @@ const paaMeetings=(()=>{
      if(!live())return;
      if(fresh.revision!==m.revision)return status(root,L('جلسه تغییر کرده است. دوباره باز کنید.','Meeting changed. Reopen before downloading.'));
     }catch{return live()&&status(root,L('دسترسی جلسه تأیید نشد.','Meeting access could not be verified.'))}
-    const body=[m.title,[m.label,m.model,m.source].filter(Boolean).join(' · '),...arr(m.messages).map(t=>`${name(t.role)}  ${t.at}\n${t.text}`)].join('\n\n');
+    const docs=arr(m.documentHistory).filter(d=>d.state==='approved').map(d=>`${L('مستند تأییدشده','Approved document')} · ${d.title}\n${readable(d.text)}`);
+    const body=[m.title,[m.label,m.model,m.source].filter(Boolean).join(' · '),...arr(m.messages).map(t=>`${name(t.role)}  ${t.at}\n${readable(t.text)}`),...docs].join('\n\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',body],{type:'text/plain;charset=utf-8'}));a.download='meeting.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return;
    }
    if(key==='refresh'){
@@ -707,7 +742,9 @@ const paaMeetings=(()=>{
      const target=round?'':q(root,['invite','removeMember'].includes(key)?key:'who').value;
      const subset=target==='subset'?[...q(root,'subset').querySelectorAll('input:checked')].map(i=>i.value):[];
      if(target==='subset'&&!subset.length&&['ask','vote','challenge'].includes(key)){problem=L('مخاطب را انتخاب کنید.','Choose participants.');return}
-     await send(key,{...report,title,text:['ask','answer','vote','challenge','decision'].includes(key)?text:'',budget,target:target==='subset'?'':target,roles:subset});
+     const documentRequest=key==='ask'&&/(مستند|صورت[ ‌-]?جلسه|document|minutes)/i.test(text)&&/(تغییر|ویرایش|به[ ‌]?روز|پیوست|ایجاد|اصلاح|update|edit|attach|create)/i.test(text);
+     await send(key,{...report,title,text:['ask','answer','vote','challenge','decision'].includes(key)?text:'',budget,target:target==='subset'?'':target,roles:subset,documentRequest});
+     if(documentRequest&&m.draft)studio.panel('work');
      if(['ask','answer','vote','challenge','decision'].includes(key)&&text===input.value.trim()){input.value='';input.oninput()}
      if(m.pending?.length&&['ask','answer','vote','challenge'].includes(key)&&q(root,'background').checked&&!state.stop)await send('background');
     }
@@ -779,6 +816,19 @@ const paaMeetings=(()=>{
    e.preventDefault();launch();
   }
  });
- return {bind,leave,launch,suggest,callLimit};
+ return {bind,leave,launch,suggest,callLimit,daily};
 
 })();
+
+function meetingNotice(root,message){
+ if(!message||!root?.isConnected)return;
+ let box=root.querySelector('.mt-notice');
+ if(!box){
+  box=document.createElement('div');box.className='mt-notice';box.setAttribute('role','alert');
+  const close=document.createElement('button');
+  close.type='button';close.title=paaLocalized('بستن پیام','Dismiss message');close.setAttribute('aria-label',close.title);close.textContent='×';
+  close.onclick=e=>{e.stopPropagation();box.remove()};
+  box.append(document.createElement('span'),close);root.append(box);
+ }
+ box.firstChild.textContent=message;
+}

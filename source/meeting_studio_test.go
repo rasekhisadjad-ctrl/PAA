@@ -28,6 +28,57 @@ func TestStudioNames(t *testing.T) {
 		t.Fatal("explicit selection")
 	}
 }
+
+func TestStudioConversationalTurns(t *testing.T) {
+	d := meetingRoom{Roles: []string{"docs"}, DocumentRequest: true, Documents: []meetingDocument{{ID: "base", Text: "before", Title: "Minutes"}}}
+	d.acceptTurn("docs", "after", "now")
+	if d.Draft == nil || d.Draft.Kind != "update" || d.Draft.Text != "before\n\nafter" || d.Documents[0].Text != "before" || len(d.Receipts) != 0 {
+		t.Fatal("draft must wait for host")
+	}
+	m := meetingRoom{Roles: []string{"chair", "arch", "api", "qa"}}
+	for _, line := range []string{"یکی برای کاوه توضیح بده", "Sara, explain this to Kaveh"} {
+		if !m.prepareRound(meetingInput{Action: "ask", Text: line}) || strings.Join(m.Pending, ",") != "chair" {
+			t.Fatal(m.Pending)
+		}
+	}
+	m.prepareRound(meetingInput{Action: "ask", Text: "نظر همه چیه؟"})
+	m.Pending = nil
+	m.acceptTurn("qa", "نیکا، اینو بگو لطفاً.", "t")
+	if strings.Join(m.Pending, ",") != "api" || m.QuestionTo != "api" {
+		t.Fatal(m.Pending)
+	}
+	m.Pending = nil
+	m.acceptTurn("api", "کاوه گفت بررسی شده.", "t")
+	if len(m.Pending) > 0 {
+		t.Fatal("indirect reference routed")
+	}
+	m.prepareRound(meetingInput{Action: "ask", Roles: []string{"chair", "qa"}})
+	m.Pending = nil
+	m.acceptTurn("chair", "Nika, please check this?", "t")
+	if len(m.Pending) > 0 {
+		t.Fatal("subset leak")
+	}
+	m.prepareRound(meetingInput{Action: "ask", Text: "سارا نظرت چیه؟"})
+	m.Pending = nil
+	m.acceptTurn("chair", "نیکا اینو می‌گی؟", "t")
+	if m.QuestionTo != "api" {
+		t.Fatal("missed direct question")
+	}
+}
+
+func TestStudioWorkspaceBrief(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	m := meetingRoom{Scope: "team", WorkspaceWide: true}
+	raw, ok := a.meetingEvidence(u, &m, true)
+	if !ok || !strings.Contains(raw, "private run") || strings.Contains(raw, "team run") || len(m.VisibleTeams) == 0 {
+		t.Fatal("workspace filter")
+	}
+	a.store.state.Members = nil
+	if _, ok := a.meetingEvidence(u, &m, false); ok {
+		t.Fatal("revocation")
+	}
+}
 func TestStudioSpend(t *testing.T) {
 	a, tok := meetingFixture(t)
 	c, b := dsReq(t, a, "POST", "/api/meetings", tok, `{"title":"Test","roles":["qa"],"model":"meeting","connectionId":19,"consent":true}`)
@@ -396,7 +447,6 @@ func TestStudioWordTiming(t *testing.T) {
 		}
 	}
 }
-
 
 func TestStudioEmbeddedVazirmatn(t *testing.T) {
 	font, err := webFS.ReadFile("web/Vazirmatn.ttf")

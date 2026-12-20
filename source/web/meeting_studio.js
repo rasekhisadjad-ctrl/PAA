@@ -52,9 +52,9 @@ const meetingStudio=(()=>{
   const toolbar=document.createElement('div');toolbar.className='mt-dock';root.append(toolbar);
   toolbar.append(el('media'),button('files'));
   toolbar.insertAdjacentHTML('beforeend',btn('more',L('بیشتر','More'))+btn('endRoom',L('پایان','End'),'mt-end'));
-  top.innerHTML=btn('gear',L('⚙ تنظیمات','⚙ Settings'))+btn('mini',L('کوچک‌سازی','Minimize'));
+  top.innerHTML=btn('gear',L('تنظیمات','Settings'))+btn('fullscreen',L('تمام‌صفحه','Full screen'))+btn('mini',L('کوچک‌سازی','Minimize'))+btn('exitRoom',L('بستن پنجره جلسه','Close meeting window'));
   const liveNote=document.createElement('div');liveNote.className='mt-audio-note';liveNote.setAttribute('role','status');floor.append(liveNote);
-  const showNote=msg=>{liveNote.textContent=msg};
+  const showNote=msg=>{if(msg)meetingNotice(root,msg);else liveNote.textContent=''};
   const inviteNote=document.createElement('div');inviteNote.className='mt-bar';thread.insertBefore(inviteNote,el('entry'));
   const briefBox=document.createElement('details');briefBox.className='mt-brief';briefBox.hidden=true;floor.append(briefBox);
   const log=document.createElement('details');log.className='mt-invite-log';settings.append(log);
@@ -152,7 +152,7 @@ const meetingStudio=(()=>{
    const small=root.classList.toggle('mt-mini');panel('');
    if(small)toolbar.append(el('controls'));else thread.insertBefore(el('controls'),inviteNote);
    document.body.classList.toggle('in-meeting',!small);
-   button('mini').textContent=small?L('بازگشت به جلسه','Restore room'):L('کوچک‌سازی','Minimize');
+   button('mini').outerHTML=small?btn('expand',L('بزرگ‌نمایی جلسه','Restore room')):btn('mini',L('کوچک‌سازی','Minimize'));
    if(!small){root.style.removeProperty('left');root.style.removeProperty('top')}
   }
   const drag=find('.mt-name');
@@ -190,7 +190,12 @@ const meetingStudio=(()=>{
    if(key==='fullscreen'){
     panel('');(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>showNote(L('مرورگر اجازه نداد.','Fullscreen blocked.')));return true
    }
-   if(key==='mini'){if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});minimize();return true}
+   if(key==='mini'||key==='expand'){if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});minimize();return true}
+   if(key==='exitRoom'){
+    stopEntry();state.media?.close?.();leave(true);
+    if(location.pathname==='/meetings')go('/meetings');
+    return true
+   }
    if(key==='dismiss'||key==='gear'||key==='more'){panel(key==='dismiss'||currentPanel===key?'':key);return true}
    if(key==='endRoom'){void act('finish');return true}
    if(key==='alias'){void perform('renameAdvisor',{target:el('advisor').value,text:el('alias').value.trim()}).then(ok=>{if(ok)panel('gear')});return true}
@@ -239,7 +244,7 @@ const meetingStudio=(()=>{
     const normalized=' '+text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
     for(const k of keys){
      if(m.roles.includes(k)||!normalized.includes(' '+name(k).toLowerCase()+' '))continue;
-     if(!/دعوت|بیار|بپرس|نظر|invite|ask|opinion/i.test(text))continue;
+     if(!/دعوت|اضافه|اصافه|افزود|بیار|بپرس|نظر|invite|add|bring|ask|opinion/i.test(text)||/دعوت\s+نکن|اضافه\s+نکن|do not (?:invite|add)/i.test(text))continue;
      const why=L(name(k)+' رو دعوت می‌کنم تا از دید '+job(k)+' به این بحث کمک کنه.','I’ll bring in '+name(k)+' for '+job(k)+'.');
      if(!m.delegated?.[k]&&!confirm(why))return false;
      if(!await perform('invite',{target:k,text:why}))return false;
@@ -249,7 +254,7 @@ const meetingStudio=(()=>{
   }
   async function report(text){
    const m=read(),scope=/سو[ئاآ]?گر|سواگر|swagger|openapi/i.test(text)?'swagger':/دیروز|yesterday/i.test(text)?'daily':/عملکرد.*(مدل|هوش)|(?:مدل|هوش).*عملکرد|model performance|compare models/i.test(text)?'models':'';
-   if(!scope||scope===(m.reportScope||m.scope))return {};
+   if(!scope||scope===(m.reportScope||m.scope)||m.workspaceWide)return {};
    const team=m.reportTeam||m.teamId||paaWorkspace()?.teamId;
    const teams=arr(await get('/teams')).filter(t=>!team||t.id===team);
    if(!teams.length){showNote(L('گزارش تیمی در دسترس نیست.','Team report unavailable.'));return {}}

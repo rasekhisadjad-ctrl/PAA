@@ -45,6 +45,10 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	DocumentRequest   bool                    `json:"documentRequest,omitempty"`
+	WorkspaceWide     bool                    `json:"workspaceWide,omitempty"`
+	VisibleTeams      []int                   `json:"visibleTeams,omitempty"`
+	PeerFloor         bool                    `json:"peerFloor,omitempty"`
 	Autonomous        bool                    `json:"autonomous,omitempty"`
 	IncidentID        int                     `json:"incidentId,omitempty"`
 	IncidentStamp     string                  `json:"incidentStamp,omitempty"`
@@ -97,6 +101,8 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
+	DocumentRequest  bool                      `json:"documentRequest,omitempty"`
+	WorkspaceWide    bool                      `json:"workspaceWide,omitempty"`
 	Autonomous       bool                      `json:"autonomous,omitempty"`
 	SwaggerVersionID int                       `json:"swaggerVersionId,omitempty"`
 	AnswerNow        bool                      `json:"answerNow,omitempty"`
@@ -129,6 +135,7 @@ func (a *App) meetingRoutes(m *http.ServeMux) {
 	m.HandleFunc("POST /api/meetings/transcribe", a.auth(a.meetingTranscribe))
 	m.HandleFunc("GET /api/meetings/receipts", a.auth(a.meetingReceipts))
 	m.HandleFunc("POST /api/meetings/voice", a.auth(a.meetingVoice))
+	m.HandleFunc("POST /api/meetings/voice/setup", a.auth(a.setupSpeech))
 	for _, path := range []string{"GET /api/meetings/settings", "PUT /api/meetings/settings"} {
 		m.HandleFunc(path, a.auth(a.meetingSettingsHTTP))
 	}
@@ -383,6 +390,11 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 		}
 		m = meetingRoom{ID: assistantID(), meetingChoice: in.meetingChoice, Provider: c.Provider, Label: c.Label, Roles: in.Roles, Title: in.Title, AnalysisID: in.AnalysisID, Scope: in.Scope, TeamID: in.TeamID}
 		m.Budget = -1
+		m.WorkspaceWide = in.WorkspaceWide
+		if m.WorkspaceWide && (in.TeamID != 0 || in.AnalysisID != 0 || !slices.Contains([]string{"daily", "team", "models"}, in.Scope)) {
+			jsonError(w, 422, "دامنهٔ گزارش نامعتبر است")
+			return
+		}
 		if in.Picks != nil && ((in.AnalysisID <= 0 && in.Scope != "swagger") || len(in.Picks) == 0 || len(in.Picks) > 20) {
 			jsonError(w, 422, "یک تا بیست مورد انتخاب کنید")
 			return
@@ -646,7 +658,9 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			if role == "decision" && u.Role != "VIEWER" {
 				m.stageDecision(in.Text)
 			}
+			m.DocumentRequest = in.Action == "ask" && in.DocumentRequest && m.Draft == nil && (u.Role == "ADMIN" || u.Role == "ANALYST") && len(m.Decisions) < 50
 		case "skip":
+			m.DocumentRequest = false
 			m.InvitedSpeaker = ""
 			m.WorkerNote = ""
 			m.AskedBy = ""
@@ -796,6 +810,9 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 		rules += " Start the discussion from the topic now. Make one specific observation grounded in available evidence or propose one practical step. Respond to earlier speakers. No further introductions, no host questions or requests to start."
 	}
 	rules += m.dialogueRules(role)
+	if m.DocumentRequest {
+		rules += " Return ONLY the actual concise proposed document amendment, ready to attach to minutes, grounded in the discussion. The app will present the draft for approval. Never claim to have edited or sent a file. Avoid control tags."
+	}
 	if m.Autonomous {
 		rules += " The host delegated this topic. Never wait for the host or use a host tag. Talk directly to peers. Use short, informal, warm turns, one idea at a time. In Persian use everyday phrases like «بچه‌ها، بیایم اول این مورد رو چک کنیم» without repeating a script. Leave missing decisions open."
 		if m.IncidentID != 0 {
@@ -808,9 +825,7 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 			rules += " Close with a short readable recap, one concrete proposed improvement, a suggested specialist and a measurable check. Do not claim approval or implementation."
 		}
 	}
-	if evidence != "" {
-		rules += " Cite supplied evidence arrays with [collection:index] using the original key and zero-based row, e.g. [services:0]. Never cite absent rows."
-	}
+	rules += " Use plain language, never JSON keys, enum codes, indexes or internal role IDs in prose. Describe evidence by human title. In Persian use everyday short sentences and Persian equivalents. For a handoff, address a colleague by name and append the ask tag. The application handles invitations and attaches approved documents. Draft requested changes directly without claiming they were saved. If asked to explain to another participant, speak to them, do not speak on their behalf."
 	raw, limit := m.meetingPrompt(role, evidence)
 	planned := meetingEstimate(rules) + meetingEstimate(raw) + 64
 	if m.Budget != -1 && m.spent()+planned+limit > m.Budget {

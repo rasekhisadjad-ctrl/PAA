@@ -1,6 +1,32 @@
 {
   "requirements": [
     {
+      "requirement": "FR-009",
+      "task": "T022",
+      "code": [
+        "source/meeting_portable.go",
+        "source/meeting_studio.go",
+        "source/meeting_brief.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_invitation.go",
+        "source/meeting_schedule.go",
+        "source/meetings.go",
+        "source/web/app.js",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js",
+        "source/web/meeting_media.js",
+        "source/web/meeting_stage.css",
+        ".github/workflows/voice-check.yml"
+      ],
+      "tests": [
+        "TestVoiceIntegrity",
+        "TestPortableWindowsVoices",
+        "TestStudioConversationalTurns",
+        "TestStudioWorkspaceBrief",
+        "source/tests/meeting-room.test.cjs"
+      ]
+    },
+    {
       "requirement": "FR-008",
       "task": "T019",
       "code": [

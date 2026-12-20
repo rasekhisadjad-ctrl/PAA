@@ -11,6 +11,7 @@ import (
 )
 
 type meetingSchedule struct {
+	WorkspaceWide bool `json:"workspaceWide,omitempty"`
 	meetingChoice
 	TeamID    int    `json:"teamId"`
 	Daily     bool   `json:"daily"`
@@ -73,11 +74,11 @@ func (a *App) scheduleHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 	if p.Daily || p.Incidents {
 		clock, e := time.Parse("15:04", p.At)
 		var test meetingRoom
-		if e != nil || clock.Format("15:04") != p.At || p.TeamID <= 0 || !test.setBudget(p.Budget) || (p.Locale != "fa" && p.Locale != "en") {
+		if e != nil || clock.Format("15:04") != p.At || (p.TeamID <= 0 && !p.WorkspaceWide) || !test.setBudget(p.Budget) || (p.Locale != "fa" && p.Locale != "en") {
 			jsonError(w, 422, "schedule")
 			return
 		}
-		if _, ok := a.meetingBrief(u, &meetingRoom{TeamID: p.TeamID, Scope: "daily"}, false); !ok {
+		if _, ok := a.meetingBrief(u, &meetingRoom{TeamID: p.TeamID, Scope: "daily", WorkspaceWide: p.WorkspaceWide}, false); !ok {
 			jsonError(w, 403, "team")
 			return
 		}
@@ -185,7 +186,10 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 	if h.load(key, &p) != nil || (!p.Daily && !p.Incidents) {
 		return
 	}
-	if _, ok := a.meetingBrief(u, &meetingRoom{TeamID: p.TeamID, Scope: "daily"}, false); !ok {
+	if !p.due(now) && !p.Incidents {
+		return
+	}
+	if _, ok := a.meetingBrief(u, &meetingRoom{TeamID: p.TeamID, Scope: "daily", WorkspaceWide: p.WorkspaceWide}, false); !ok {
 		return
 	}
 	prefix := fmt.Sprintf("user/%d/meeting/%s/%d/", u.ID, u.WorkspaceMode, u.WorkspaceTeamID)
@@ -197,18 +201,19 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 	claim := ""
 	if p.due(now) {
 		m.Scope = "daily"
+		m.WorkspaceWide = p.WorkspaceWide
 		m.Day = meetingYesterday(now)
-		m.Title = "دیلی تیم · " + m.Day
+		m.Title = "دیلی · " + m.Day
 		if p.Locale == "en" {
-			m.Title = "Team stand-up · " + m.Day
+			m.Title = "Daily stand-up · " + m.Day
 		}
-		m.Roles = []string{"chair", "ba", "qa", "review"}
+		m.Roles = []string{"chair", "ba", "api", "arch", "scenario", "data", "qa", "security", "ux", "dev", "review", "docs"}
 		claim = "daily/" + now.In(meetingClock).Format(time.DateOnly)
 	} else if p.Incidents {
 		var candidates []AnalysisRun
 		a.store.mu.RLock()
 		for _, r := range a.store.state.Runs {
-			if r.TeamID == p.TeamID && p.qualifies(r) && a.workspaceRunAllowed(u, r) {
+			if (r.TeamID == p.TeamID || p.WorkspaceWide) && p.qualifies(r) && a.store.workspaceTeamAllowedLocked(u, r.TeamID) && a.store.hasTeamAccessLocked(u.ID, u.Role, r.TeamID) && a.workspaceRunAllowed(u, r) {
 				candidates = append(candidates, r)
 			}
 		}
@@ -220,6 +225,7 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 				continue
 			}
 			claim = "incident/" + stamp
+			m.TeamID = r.TeamID
 			m.IncidentID, m.IncidentStamp = r.ID, stamp
 			title := assistantLimitText(assistantAnalysisTitle(r, nil), 120)
 			m.Title = "بررسی فوری تحلیل ناتمام · " + title

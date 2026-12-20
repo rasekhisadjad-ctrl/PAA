@@ -1,5 +1,7 @@
 # Delivery and verification
 
+- [ ] T022 FR-009 Implemented static stage, hand-offs, approval-only document attachments, one-click and scheduled workspace daily, and explicit Windows speech provisioning. Automated browser/media checks pass; clean Windows synthesis, full repository gate and real VDI/human voice acceptance remain before completion.
+
 - [x] T019 FR-008 Persist separate daily and incident preferences per workspace, suppress duplicates and finish delegated topics without waiting for the host.
 
 - [x] T001 FR-001 Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context.
@@ -8,7 +10,7 @@
 - [x] T004 FR-004 Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
 
 - [ ] T005 Validate live model names, responses, speech, microphone, camera, reconnection, real usage and Windows VDI.
-- [ ] T006 Complete animated faces, verify local microphone and speaker quality and package verified Persian voices for supported Windows configurations.
+- [ ] T006 Verify local microphone and speaker quality and deploy verified Persian and English voices for supported Windows configurations.
 
 - [x] T007 FR-004 Allow the host to accept a private AI call after approval and ask follow-up questions in a separate single-advisor room.
 
@@ -18,7 +20,7 @@
 
 - [x] T010 FR-007 Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
 
-- [ ] T011 Complete independent acceptance of role-specific licensed speech packs and renderer assets, natural motion and accurate word timings. Confirm provider, VDI and release gates with real equipment.
+- [ ] T011 Confirm bilingual voice quality, provider, VDI and release gates with real equipment.
 
 - [x] T012 FR-006 Bind operation-level picks to an authorized active Swagger version. Prevent broad fallback on version changes and route selected analysis collections by advisor specialty.
 

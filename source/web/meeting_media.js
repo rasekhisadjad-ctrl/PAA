@@ -108,7 +108,6 @@ window.paaMeetingMedia = function media(root,input,status){
  });
  async function piper(item,stamp){
   const {msg,keys}=item;
-  const animated=q('playback')?.value==='video'&&root.dataset.motion!=='eco';
   const tile=keys.includes(msg.role)?root.querySelector('[data-role="'+msg.role+'"]'):null;
   const active=()=>playing===item&&stamp===sequence&&enabled&&!document.hidden&&root.isConnected;
   if(!active())return;
@@ -116,7 +115,7 @@ window.paaMeetingMedia = function media(root,input,status){
   const requestTimeout=setTimeout(()=>controller.abort(),46000);
   let url,sound,stopMotion;
   try{
-   const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({animated,role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
+   const res=await fetch('/api/meetings/voice',{signal:controller.signal,method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({role:msg.role,text:msg.text.slice(0,4000),locale:L('fa','en')})});
    if(!res.ok){
     if(res.status===503&&active()){
      unavailable.set(msg.role,Date.now()+30000);
@@ -130,22 +129,7 @@ window.paaMeetingMedia = function media(root,input,status){
    clearTimeout(requestTimeout);
    if(!active())return;
    url=URL.createObjectURL(blob);
-   if(animated&&tile&&blob.type.startsWith('video/webm')){
-    sound=document.createElement('video');sound.playsInline=true;sound.className='mt-speaker-video';sound.src=url;tile.append(sound);
-   }else{
-    if(animated)warn(L('ویدیو آماده نشد. پاسخ صوتی پخش می‌شود.','Video unavailable. Playing audio.'));
-    sound=new Audio(url);
-    if(tile&&window.paaMeetingMotion&&root.dataset.motion!=='eco'&&blob.size<=24*1024*1024){
-     try{
-      const sample=window.paaMeetingMotion.track(await blob.arrayBuffer(),res.headers?.get?.('X-PAA-Mouth'));
-      if(!active())return;
-      if(sample)stopMotion=window.paaMeetingMotion.attach(root,tile,()=>{
-       if(sound.paused||sound.ended||sound.seeking||sound.readyState<3||!active())return [0,0];
-       return sample(sound.currentTime);
-      });
-     }catch{/* Unsupported audio must still play. */}
-    }
-   }
+   sound=new Audio(url);
    output=sound;
    sound.volume=Number(q('volume')?.value??1);sound.playbackRate=Number(q('rate')?.value)||1;
    const words=Array.from(msg.text.slice(0,4000).matchAll(/\S+/gu));
@@ -376,7 +360,10 @@ window.paaMeetingMedia = function media(root,input,status){
      const canRetry=(unavailable.get(item.msg.role)||0)<=Date.now();
      const onServer=!list.length||['server','video'].includes(q('playback')?.value);
      if(onServer&&canRetry)await piper(item,stamp);
-     else if(list.length)await nativeSpeech(item,list,stamp);
+     else if(list.length){
+      try{await nativeSpeech(item,list,stamp)}
+      catch(error){if(stamp===sequence&&canRetry)await piper(item,stamp);else throw error}
+     }
     }
    }catch{
     if(stamp===sequence)warn(L('پخش این پاسخ ممکن نشد. متن در گفتگو هست.','This reply could not play. Its text is in the discussion.'));
@@ -510,7 +497,7 @@ window.paaMeetingCheck=function(root,keys){
   }catch{fail()}
  }
  q('checkMic').onclick=()=>device(false);
- q('checkCamera').onclick=()=>device(true);
+ if(q('checkCamera'))q('checkCamera').onclick=()=>device(true);
  q('checkVoice').onclick=preview;
  stop.onclick=()=>reset(L('بررسی متوقف شد.','Check stopped.'));
  q('checkEngine').onchange=q('checkRole').onchange=()=>reset();
