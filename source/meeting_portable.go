@@ -234,6 +234,10 @@ func (s speechFile) acquire(ctx context.Context, cache, portable string, progres
 }
 
 func receiveSpeech(ctx context.Context, root, cache string, parts []speechFile, emit speechReport) error {
+	return receiveSpeechFrom(ctx, filepath.Join(root, "voices"), cache, parts, emit)
+}
+
+func receiveSpeechFrom(ctx context.Context, portable, cache string, parts []speechFile, emit speechReport) error {
 	p := speechProgress{Count: len(parts)}
 	for _, part := range parts {
 		p.Total += part.size
@@ -256,7 +260,7 @@ func receiveSpeech(ctx context.Context, root, cache string, parts []speechFile, 
 		if e := emit(p); e != nil {
 			return e
 		}
-		if e := part.acquire(ctx, cache, filepath.Join(root, "voices"), func(stage string, n int64) error {
+		if e := part.acquire(ctx, cache, portable, func(stage string, n int64) error {
 			p.Stage, p.Bytes = stage, completed+n
 			return emit(p)
 		}); e != nil {
@@ -283,8 +287,9 @@ func speechCache() (string, error) {
 func (a *App) setupSpeech(w http.ResponseWriter, r *http.Request, u *User) {
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
 	var in struct {
-		Locale  string
-		Install bool
+		Locale    string
+		Install   bool
+		Dictation bool
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 1024)
 	if runtime.GOOS != "windows" || !net.ParseIP(host).IsLoopback() || !a.assistantScopeCurrent(bearerToken(r), *u) || decodeJSON(r, &in) != nil || !in.Install || voiceSets[in.Locale] == nil {
@@ -297,14 +302,20 @@ func (a *App) setupSpeech(w http.ResponseWriter, r *http.Request, u *User) {
 	}
 	defer voiceInstall.Unlock()
 	cache, e := speechCache()
+	portable := filepath.Join(a.root, "voices")
+	parts := append([]speechFile{voiceRuntime}, voiceSets[in.Locale]...)
+	if in.Dictation {
+		portable, _ = dictationPack(a.root, in.Locale)
+		target, model := dictationPack(cache, in.Locale)
+		cache, parts = target, []speechFile{dictationRuntime, model}
+	}
 	if r.Header.Get("Accept") == "application/x-ndjson" {
 		emit := speechStream(w)
 		if e != nil {
 			_ = emit(speechProgress{Stage: "error", Code: "storage"})
 			return
 		}
-		parts := append([]speechFile{voiceRuntime}, voiceSets[in.Locale]...)
-		_ = receiveSpeech(r.Context(), a.root, cache, parts, func(p speechProgress) error {
+		_ = receiveSpeechFrom(r.Context(), portable, cache, parts, func(p speechProgress) error {
 			if p.Stage == "error" {
 				// Original public sources only. Never return redirect URLs or raw transport errors.
 				for _, part := range parts {
@@ -315,7 +326,7 @@ func (a *App) setupSpeech(w http.ResponseWriter, r *http.Request, u *User) {
 		})
 		return
 	}
-	if e != nil || installSpeech(r.Context(), a.root, cache, in.Locale) != nil {
+	if e != nil || receiveSpeechFrom(r.Context(), portable, cache, parts, func(speechProgress) error { return nil }) != nil {
 		jsonError(w, 503, "دریافت یا بررسی فایل صدا انجام نشد")
 		return
 	}

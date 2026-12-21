@@ -212,16 +212,31 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
   start.type=cancel.type='button';start.className='btn primary';cancel.className='btn ghost';
   start.textContent=L('شروع با بستهٔ میکروفون','Start with microphone pack');
   cancel.textContent=L('انصراف','Cancel');
-  dialog.append(info,start,cancel);document.body.append(dialog);
+  dialog.append(info,start);
+  if(window.paaTransfers?.voice){
+   const setup=document.createElement('button'),turn=epoch;
+   setup.type='button';setup.className='btn ghost';
+   setup.textContent=L('دریافت یا ترمیم میکروفون','Set up microphone pack');
+   setup.onclick=async()=>{
+    dialog.close();
+    if(await window.paaTransfers.voice(language,true)&&turn===epoch&&root.isConnected&&!document.hidden){
+     q('recognizer').value='whisper';
+     mic.focus();
+    }
+   };
+   dialog.append(setup);
+  }
+  dialog.append(cancel);document.body.append(dialog);
   dialog.onclose=()=>{dialog.remove();if(choice===dialog)choice=null};
   cancel.onclick=()=>dialog.close();
   start.onclick=()=>{dialog.close();if(root.isConnected&&!document.hidden){q('recognizer').value='whisper';mic.click()}};
   dialog.showModal();cancel.focus();
  }
  async function recordLocal(turn){
+  const sessionToken=token(),scope=sessionStorage.getItem('paa_workspace');
   const capture=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
   let context,node,timer,stopping=false,frames=0;
-  const chunks=[],limit=45*16000,active=()=>turn===epoch&&root.isConnected&&!document.hidden;
+  const chunks=[],limit=45*16000,active=()=>turn===epoch&&root.isConnected&&!document.hidden&&sessionToken===token()&&scope===sessionStorage.getItem('paa_workspace');
   function release(){
    clearTimeout(timer);
    capture.getTracks().forEach(t=>{t.onended=null;t.stop()});
@@ -236,14 +251,21 @@ window.paaMeetingMedia = function media(root,input,status,roomLanguage){
    if(!active()||frames<3200){if(active())status(L('صدا خیلی کوتاه است.','Recording too short.'));return}
    const controller=transcription=new AbortController();
    mic.disabled=true;mic.setAttribute('aria-busy','true');mic.textContent=L('تبدیل گفتار…','Transcribing…');
-   const timeout=setTimeout(()=>controller.abort(),65000);
+   let timeout;
+   const transcribe=async()=>{
+    timeout=setTimeout(()=>controller.abort(),65000);
+    return fetch('/api/meetings/transcribe?lang='+language,{method:'POST',headers:{Authorization:'Bearer '+sessionToken,'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
+   };
    try{
-    const response=await fetch('/api/meetings/transcribe?lang='+language,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/octet-stream'},body:new Blob(chunks),signal:controller.signal});
+    let response=await transcribe();
     if(!active())return;
-    if(response.status===503){
-     const pack=language==='fa'?'PAA-Mic-FA.zip':'PAA-Mic.zip';
-     return status(L('بستهٔ میکروفون پیدا نشد یا ناقص است. کنار برنامه استخراج کن: ','Extract the missing or incomplete microphone pack beside PAA: ')+pack);
+    if(response.status===503&&window.paaTransfers?.voice){
+     clearTimeout(timeout);
+     if(!await window.paaTransfers.voice(language,true)||!active()||controller.signal.aborted)return;
+     response=await transcribe();
+     if(!active())return;
     }
+    if(response.status===503)return status(L('ورودی صدا آماده نیست. در تنظیمات جلسه «دریافت یا ترمیم میکروفون» را بزن.','Speech input unavailable. Use Set up microphone pack in meeting settings.'));
     if(!response.ok)throw Error();
     const data=await response.json();
     if(!active())return;

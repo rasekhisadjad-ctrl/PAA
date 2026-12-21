@@ -74,7 +74,7 @@ window.paaTransfers=(()=>{
    summary.textContent=L('دریافت دستی فایل‌های اصلی','Download original files manually');
    details.append(summary);
    for(const url of files){
-    if(!/^https:\/\/(github\.com\/rhasspy\/piper\/releases\/download|huggingface\.co\/rhasspy\/piper-voices\/resolve)\/[a-zA-Z0-9._/-]+$/.test(url))continue;
+    if(!/^https:\/\/(github\.com\/(?:rhasspy\/piper|ggml-org\/whisper\.cpp)\/releases\/download|huggingface\.co\/(?:rhasspy\/piper-voices|ggerganov\/whisper\.cpp|armantee\/whisper-base-persian-ggml)\/resolve)\/[a-zA-Z0-9._/-]+$/.test(url))continue;
     const link=document.createElement('a');
     link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.dir='ltr';
     link.textContent=url.split('/').pop();details.append(link);
@@ -123,8 +123,9 @@ window.paaTransfers=(()=>{
   };
   return errors[e?.code]||L('ارتباط با برنامهٔ محلی قطع شد.','The connection to PAA was lost.');
  }
- function voice(locale){
-  const progress=panel(L('راه‌اندازی صدای آفلاین','Offline speech setup'));
+ function voice(locale,dictation=false){
+  const folder=dictation?(locale==='fa'?'dictation/fa':'dictation'):'voices';
+  const progress=panel(dictation?L('راه‌اندازی میکروفون جلسه','Meeting microphone setup'):L('راه‌اندازی صدای آفلاین','Offline speech setup'));
   const session=token(),scope=sessionStorage.getItem('paa_workspace');
   const current=()=>session===token()&&scope===sessionStorage.getItem('paa_workspace');
   return new Promise(resolve=>{
@@ -147,10 +148,10 @@ window.paaTransfers=(()=>{
      download:L('دریافت فایل','Downloading'),
      copy:L('کپی از پوشهٔ محلی','Copying local file'),
      verify:L('بررسی سلامت فایل','Verifying file'),
-     ready:L('صدای آفلاین آماده است','Offline speech is ready')
+     ready:dictation?L('تبدیل گفتار به متن آماده است','Dictation is ready'):L('صدای آفلاین آماده است','Offline speech is ready')
     };
     try{
-     const res=await fetch('/api/meetings/voice/setup',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+session,'Content-Type':'application/json',Accept:'application/x-ndjson'},body:JSON.stringify({install:true,locale})});
+     const res=await fetch('/api/meetings/voice/setup',{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+session,'Content-Type':'application/json',Accept:'application/x-ndjson'},body:JSON.stringify({install:true,locale,dictation})});
      await voiceStream(res,event=>{
       watch();
       if(!current()){controller.abort();throw {code:'session'}}
@@ -161,17 +162,19 @@ window.paaTransfers=(()=>{
       progress.update(stage,stages[stage]+' · '+step,bytes,total,file);
      });
      succeeded=true;
-     progress.finish('ready',stages.ready,L('برای بررسی خروجی صدا «پخش نمونه» را بزنید.','Use Play sample to check the output.'));
+     progress.finish('ready',stages.ready,dictation?L('در جلسه با میکروفون صحبت کن، توقف را بزن و متن را پیش از ارسال بررسی کن.','In the room, use Microphone, then Stop. Review your words before sending.'):L('در جلسه بلندگو را روشن کن تا پاسخ اعضا را بشنوی.','Turn on the room speaker to hear replies.'));
     }catch(error){
      const stopped=controller.signal.aborted&&!expired;
      const offline=file&&['dns','network','certificate','http','timeout','incomplete','integrity'].includes(error?.code);
-     const help=offline?source+L(' · در صورت محدودیت شبکه، فایل‌های اصلی را در پوشهٔ voices کنار برنامه بگذارید و دوباره تلاش کنید.',' · If access is restricted, put the original files in the voices folder beside PAA and retry.'):
+     const help=offline?source+L(' · در صورت محدودیت شبکه، فایل‌های اصلی را در پوشهٔ '+folder+' کنار برنامه بگذارید و دوباره تلاش کنید.',' · If access is restricted, put the original files in the '+folder+' folder beside PAA and retry.'):
       L('فایل‌های تأییدشده دوباره دانلود نمی‌شوند.','Verified files will be reused.');
      progress.finish(stopped?'cancelled':'error',expired?L('برنامهٔ محلی پاسخ نداد.','PAA stopped responding.'):stopped?L('دریافت لغو شد.','Download cancelled.'):failure(error),help,current()?run:null);
      if(offline)progress.sources(error.sources);
     }finally{clearTimeout(timer)}
    }
-   progress.confirm(locale==='fa'?L('دریافت و بررسی حدود ۱۵۰ مگابایت برای صدای فارسی روی این دستگاه','Download and verify about 150 MB for Persian speech on this device'):L('دریافت و بررسی حدود ۸۶ مگابایت برای صدای انگلیسی روی این دستگاه','Download and verify about 86 MB for English speech on this device'),run);
+   if(dictation){
+    progress.confirm(locale==='fa'?L('دریافت حدود ۸۶ مگابایت برای تشخیص گفتار فارسی روی این دستگاه','Download about 86 MB for Persian dictation on this device'):L('دریافت حدود ۶۴ مگابایت برای تشخیص گفتار انگلیسی روی این دستگاه','Download about 64 MB for English dictation on this device'),run);
+   }else progress.confirm(locale==='fa'?L('دریافت و بررسی حدود ۱۵۰ مگابایت برای صدای فارسی روی این دستگاه','Download and verify about 150 MB for Persian speech on this device'):L('دریافت و بررسی حدود ۸۶ مگابایت برای صدای انگلیسی روی این دستگاه','Download and verify about 86 MB for English speech on this device'),run);
   });
  }
 

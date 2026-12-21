@@ -83,12 +83,14 @@ const paaMeetings=(()=>{
    .replace(/\bopenReviewSample\b|\bservice\d*\[\d*\]/gi,'')
    .replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
   const prose=turn=>keys.includes(turn.role)||turn.role==='minutes'?readable(turn.text):String(turn.text||'');
- async function setupVoices(root,button,locale){
+ const micSetupLabel=()=>L('دریافت یا ترمیم میکروفون','Set up microphone pack');
+ async function setupVoices(root,button,locale,dictation=false){
   if(button.disabled)return false;
   button.disabled=true;
   try{
-   const ready=await window.paaTransfers.voice(locale||L('fa','en'));
-   if(ready&&root.isConnected&&q(root,'checkEngine'))q(root,'checkEngine').value='server';
+   const ready=await window.paaTransfers.voice(locale||L('fa','en'),dictation);
+   if(ready&&root.isConnected&&dictation&&q(root,'recognizer'))q(root,'recognizer').value='whisper';
+   if(ready&&root.isConnected&&!dictation&&q(root,'checkEngine'))q(root,'checkEngine').value='server';
    return ready;
   }finally{button.disabled=false}
  }
@@ -148,10 +150,11 @@ const paaMeetings=(()=>{
    root.innerHTML=`<h2>${L('هوش مصنوعی جلسات','Meeting AI')}</h2><p>${L('این انتخاب فقط برای جلسه‌های جدید است. مدل تحلیل، دستیار کاری و Developer تغییر نمی‌کند.','Only new meetings use this choice. Analysis, assistant and Developer remain unchanged.')}</p>
    ${picker(p,cs)}${field(L('عنوان شغلی روی کارت شما (اختیاری)','Job title on your card (optional)'),`<input data-m="job" maxlength="90" value="${esc(p.jobTitle||'')}">`)}
    <label class="mt-check"><input type="checkbox" data-m="hostEnd" ${p.requireHostEnd?'checked':''}>${L('جلسه‌های جدید، حتی دیلی خودکار، فقط با تأیید میزبان تمام شوند','Require host approval to end new meetings, including scheduled stand-ups')}</label>
-   <div class="mt-bar">${btn('voiceSetup',L('دریافت صدای آفلاین','Set up offline speech'))}${btn('save',L('ذخیره تنظیمات جلسه','Save meeting settings'),'primary')}${btn('reset',L('پاک‌کردن انتخاب','Clear selection'))}${btn('join',L('ورود به جلسات','Open meetings'))}</div><div role="status" data-m="note"></div>`;
+   <div class="mt-bar">${btn('voiceSetup',L('دریافت صدای آفلاین','Set up offline speech'))}${btn('micSetup',micSetupLabel())}${btn('save',L('ذخیره تنظیمات جلسه','Save meeting settings'),'primary')}${btn('reset',L('پاک‌کردن انتخاب','Clear selection'))}${btn('join',L('ورود به جلسات','Open meetings'))}</div><div role="status" data-m="note"></div>`;
    const read=bindPicker(root,p,cs);
    root.onclick=async e=>{
     let action=e.target.closest('button')?.dataset.do;
+    if(action==='micSetup')return setupVoices(root,e.target.closest('button'),null,true);
     if(action==='voiceSetup')return setupVoices(root,e.target.closest('button'));
     if(action==='join')return go('/meetings');
     if(!['save','reset'].includes(action))return;
@@ -271,6 +274,7 @@ const paaMeetings=(()=>{
      <button type="button" class="btn ghost" data-m="checkMic">${L('میکروفون · ۶ ثانیه','Microphone · 6 seconds')}</button>
      <button type="button" class="btn ghost" data-m="checkCamera">${L('بررسی دوربین','Check camera')}</button>
      <button type="button" class="btn ghost" data-m="voiceSetup">${L('دریافت صدای آفلاین','Set up offline speech')}</button>
+     <button type="button" class="btn ghost" data-m="micSetup">${micSetupLabel()}</button>
      <button type="button" hidden class="btn ghost" data-m="checkStop">${L('توقف','Stop')}</button>
     </div>
     <output role="status" data-m="checkStatus"></output>
@@ -282,6 +286,7 @@ const paaMeetings=(()=>{
    <aside><div data-m="preview"></div><section class="mt-panel"><h2>${L('جلسه‌های قبلی','Recent meetings')}</h2><input data-m="search" aria-label="${L('جستجو','Search')}" placeholder="${L('جستجو بر اساس موضوع','Search by topic')}"><div data-m="history"></div></section></aside></div>`;
   const read=bindPicker(root,p,cs);
   state.closeCheck=window.paaMeetingCheck(root,keys);
+  q(root,'micSetup').onclick=()=>setupVoices(root,q(root,'micSetup'),null,true);
   q(root,'voiceSetup').onclick=()=>setupVoices(root,q(root,'voiceSetup'));
   const schedule=q(root,'schedule'),savePlan=q(root,'saveSchedule'),planNote=q(root,'scheduleNote');
   function showPlan(plan){
@@ -495,6 +500,7 @@ const paaMeetings=(()=>{
        ${field(L('پخش پاسخ‌ها','Reply playback'),`<select data-m="playback">${opt('server',L('صدای آفلاین PAA','PAA offline speech'))}${opt('auto',L('صدای نصب‌شدهٔ ویندوز','Installed Windows voice'))}</select>`)}
        ${btn('voiceSetup',L('دریافت یا ترمیم صدای آفلاین','Set up offline speech'))}
        ${field(L('تشخیص گفتار','Speech recognition'),`<select data-m="recognizer">${opt('browser',L('محلی مرورگر','Local browser'))}${opt('whisper',L('بستهٔ میکروفون PAA','PAA microphone pack'))}</select>`)}
+       ${btn('micSetup',micSetupLabel())}
        <small>${L('با بستهٔ میکروفون حداکثر ۴۵ ثانیه صحبت کن. پس از توقف، صدا برای تبدیل به متن به سرور PAA می‌رود. متن را بررسی کن و ارسال بزن.','Whisper sends the recording to your PAA server after stop. Review the transcript before sending.')}</small>
        <label class="mt-check"><input type="checkbox" checked data-m="cc">${L('زیرنویس زنده','Live captions')}</label>
       </details></div>
@@ -676,6 +682,7 @@ const paaMeetings=(()=>{
   }
   async function act(key){
    if(studio.handle(key))return;
+   if(key==='micSetup')return setupVoices(root,root.querySelector('[data-do=micSetup]'),m.locale,true);
    if(key==='voiceSetup'){
     if(await setupVoices(root,root.querySelector('[data-do=voiceSetup]'),m.locale)&&live()){
      q(root,'playback').value='server';state.media?.enable?.(s=>status(root,s));

@@ -405,3 +405,40 @@ test('captioned speaker and microphone are independent and use room language',as
  await mic.onclick();assert.equal(mic.textContent,'Microphone');assert.equal(speaker['aria-pressed'],'true');
  media.close();
 });
+
+test('microphone setup retries only a missing pack, within the same room and workspace',async()=>{
+ for(const mode of ['ready','cancel','switch','still-missing','busy']){
+  const controls=[],draft={value:'draft',focus(){}},notices=[],offers=[],recordings=[];
+  let node,scope='first',stopped=false;
+  class Context{
+   constructor(){this.audioWorklet={addModule:async()=>{}}}
+   async resume(){} async close(){} createMediaStreamSource(){return {connect:n=>n}}
+  }
+  class Worklet{
+   constructor(){node=this;this.port={postMessage:()=>this.port.onmessage({data:null})}}
+   connect(){} disconnect(){}
+  }
+  const track={stop(){stopped=true}};
+  const root={isConnected:true,querySelector:s=>({'[data-m=media]':{append:b=>controls.push(b)},video:{},'[data-m="recognizer"]':{value:'whisper'},'[data-m="captions"]':{}})[s],querySelectorAll:()=>[]};
+  const context={window:{paaTransfers:{voice:async(...args)=>{offers.push(args);if(mode==='switch')scope='second';return mode!=='cancel'}}},
+   navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track]})}},AudioContext:Context,AudioWorkletNode:Worklet,
+   AbortController,Blob,setTimeout,clearTimeout,sessionStorage:{getItem:()=>scope},token:()=>'session',
+   document:{createElement:()=>({dataset:{},setAttribute(){},removeAttribute(){}}),addEventListener(){},removeEventListener(){}},
+   paaLocalized:(fa,en)=>en,fetch:async(url,opt)=>{
+    recordings.push([url,opt.body.size,stopped]);
+    if(mode==='busy')return {status:429};
+    if(recordings.length===1||mode==='still-missing')return {status:503};
+    return {ok:true,json:async()=>({text:'سلام'})};
+   }};
+  vm.runInNewContext(js('meeting_media.js'),context);
+  const media=context.window.paaMeetingMedia(root,()=>draft,msg=>notices.push(msg),'fa');
+  const mic=controls[2];
+  await mic.onclick();node.port.onmessage({data:new Int16Array(4000)});await mic.onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(offers,mode==='busy'?[]:[['fa',true]]);
+  assert.equal(recordings.length,['ready','still-missing'].includes(mode)?2:1);
+  for(const item of recordings)assert.deepEqual(item,['/api/meetings/transcribe?lang=fa',8000,true]);
+  assert.equal(draft.value,mode==='ready'?'draft سلام':'draft');
+  assert.equal(mic.disabled,false);media.close();
+ }
+});

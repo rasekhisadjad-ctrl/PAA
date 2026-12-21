@@ -67,7 +67,6 @@ func TestPortableWindowsVoices(t *testing.T) {
 		t.Skip("separate Windows voice job")
 	}
 	root := t.TempDir()
-	dir := filepath.Join(root, "voices")
 	a, tok := meetingFixture(t)
 	a.root = root
 	t.Setenv("LOCALAPPDATA", t.TempDir())
@@ -86,30 +85,53 @@ func TestPortableWindowsVoices(t *testing.T) {
 	defer clearSpeechRuntime()
 	ctx, cancel := context.WithTimeout(context.Background(), 7*time.Minute)
 	defer cancel()
-	stt := filepath.Join(root, "dictation")
 	t.Setenv("PAA_WHISPER_BIN", "")
 	t.Setenv("PAA_WHISPER_MODEL", "")
-	if err := receiveSpeech(ctx, stt, stt, []speechFile{dictationRuntime, dictationModel}, func(speechProgress) error { return nil }); err != nil {
-		t.Fatal("dictation download failed")
-	}
-	fa := filepath.Join(stt, "fa")
-	if err := receiveSpeech(ctx, stt, fa, []speechFile{dictationRuntime, persianDictationModel}, func(speechProgress) error { return nil }); err != nil {
-		t.Fatal("Persian dictation download failed")
+	dir, err := speechCache()
+	if err != nil {
+		t.Fatal(err)
 	}
 	for _, lang := range []string{"fa", "en"} {
-		var last speechProgress
-		streamed := false
-		if err := receiveSpeech(ctx, dir, dir, append([]speechFile{voiceRuntime}, voiceSets[lang]...), func(p speechProgress) error {
-			if p.Stage == "download" && p.Bytes > last.Bytes && p.Bytes < p.Total {
-				streamed = true
+		for _, dictation := range []bool{false, true} {
+			want := len(voiceSets[lang]) + 1
+			if dictation {
+				want = 2
 			}
-			last = p
-			return nil
-		}); err != nil {
-			t.Fatal(lang, last.Code, last.Status)
-		}
-		if !streamed || last.Stage != "ready" || last.Bytes != last.Total {
-			t.Fatal("missing measured speech progress")
+			for attempt := 0; attempt < 2; attempt++ {
+				payload, _ := json.Marshal(map[string]any{"install": true, "locale": lang, "dictation": dictation})
+				r := httptest.NewRequest("POST", "/api/meetings/voice/setup", bytes.NewReader(payload)).WithContext(ctx)
+				r.RemoteAddr = "127.0.0.1:1234"
+				r.Header.Set("Authorization", "Bearer "+tok)
+				r.Header.Set("Content-Type", "application/json")
+				r.Header.Set("Accept", "application/x-ndjson")
+				w := httptest.NewRecorder()
+				a.routes().ServeHTTP(w, r)
+				if w.Code != 200 {
+					t.Fatal("setup", lang, dictation, w.Code)
+				}
+				var last speechProgress
+				streamed, cached := false, 0
+				decoder := json.NewDecoder(w.Body)
+				for {
+					var p speechProgress
+					if err := decoder.Decode(&p); err == io.EOF {
+						break
+					} else if err != nil {
+						t.Fatal(err)
+					}
+					if p.Stage == "download" && p.Bytes > last.Bytes && p.Bytes < p.Total {
+						streamed = true
+					}
+					if p.Stage == "cached" {
+						cached++
+					}
+					last = p
+				}
+				if last.Stage != "ready" || last.Count != want || last.Bytes != last.Total || last.Total <= 0 || (attempt == 0 && !streamed) || (attempt == 1 && (streamed || cached != want)) {
+					t.Fatal("setup progress", lang, dictation, attempt, last.Stage, last.Code, last.Status, cached)
+				}
+			}
+			t.Log("verified installation and cached reuse", lang, "dictation", dictation)
 		}
 		for _, role := range []string{"chair", "arch"} {
 			line := "سلام، روزتون بخیر. صدای جلسه رو می‌شنوید؟"
@@ -253,6 +275,8 @@ func TestSpeechTransferStream(t *testing.T) {
 }
 
 func TestDictationPack(t *testing.T) {
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("PAA_WHISPER_BIN", "")
 	t.Setenv("PAA_WHISPER_MODEL", "")
 	root, dir := t.TempDir(), t.TempDir()

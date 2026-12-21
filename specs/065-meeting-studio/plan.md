@@ -37,3 +37,5 @@ Snapshot the host preference at room creation for scheduled and manual paths. Us
 Exercise the authenticated voice route in a clean Windows fixture with verified adjacent files and an empty cache. Keep the delivery artifact separate from repository contents. Include only explicitly selected public dependencies, notices, corresponding sources and synthetic audio samples in speech artifacts. Preserve existing per-user cached installations.
 
 T028. Check the upstream Windows CPU release and multilingual model before pinning their digests. Keep downloads independent and avoid new startup work. Verify transcription with synthetic speech separately from physical device acceptance.
+
+T030 supersedes the bundled delivery in T029. Reuse the measured speech transfer for input with separate per-language directories. Validate both setup requests with a clean Windows profile, then synthesize and transcribe synthetic turns. Check the light archive against the build manifest. Keep human audio and live model checks separate.

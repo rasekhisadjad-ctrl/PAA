@@ -42,6 +42,14 @@ var dictationModel = speechFile{"https://huggingface.co/ggerganov/whisper.cpp/re
 
 var persianDictationModel = speechFile{"https://huggingface.co/armantee/whisper-base-persian-ggml/resolve/main/ggml-base-persian-q8_0.bin", "a8bcb0746be5c9741ba8d1c87c89cccb6fa1452e7878275071f5165a7c43f4a7", 81768602}
 
+func dictationPack(base, lang string) (string, speechFile) {
+	dir := filepath.Join(base, "dictation")
+	if lang == "fa" {
+		return filepath.Join(dir, "fa"), persianDictationModel
+	}
+	return dir, dictationModel
+}
+
 func prepareDictation(root, dir, lang string) (string, string, error) {
 	bin, model := os.Getenv("PAA_WHISPER_BIN"), os.Getenv("PAA_WHISPER_MODEL")
 	if bin != "" || model != "" {
@@ -53,15 +61,19 @@ func prepareDictation(root, dir, lang string) (string, string, error) {
 	if !filepath.IsAbs(root) {
 		return "", "", badSpeechFile
 	}
-	pack := filepath.Join(root, "dictation")
-	selected := dictationModel
-	if lang == "fa" {
-		pack = filepath.Join(pack, "fa")
-		selected = persianDictationModel
-	}
+	pack, selected := dictationPack(root, lang)
 	model = filepath.Join(pack, filepath.Base(selected.url))
 	archive := filepath.Join(pack, filepath.Base(dictationRuntime.url))
-	if !selected.valid(model) {
+	valid := false
+	if cache, err := speechCache(); err == nil {
+		local, _ := dictationPack(cache, lang)
+		binPath := filepath.Join(local, filepath.Base(dictationRuntime.url))
+		modelPath := filepath.Join(local, filepath.Base(selected.url))
+		if dictationRuntime.valid(binPath) && selected.valid(modelPath) {
+			archive, model, valid = binPath, modelPath, true
+		}
+	}
+	if !valid && !selected.valid(model) {
 		return "", "", badSpeechFile
 	}
 	f, err := os.Open(archive)

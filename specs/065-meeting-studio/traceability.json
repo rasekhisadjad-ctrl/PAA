@@ -3,7 +3,7 @@
     {
       "requirement": "FR-013",
       "task": "T028",
-      "code": ["source/meeting_audio.go","source/web/meeting_media.js","source/web/meeting_studio.js","source/web/meeting_stage.css","source/tests/meeting-room.test.cjs"],
+      "code": ["source/meeting_audio.go","source/meeting_portable.go","source/web/meetings.js","source/web/transfers.js","source/web/meeting_media.js","source/web/meeting_studio.js","source/web/meeting_stage.css","source/tests/meeting-room.test.cjs"],
       "tests": ["TestDictationPack","TestPortableWindowsVoices"]
     },
     {
