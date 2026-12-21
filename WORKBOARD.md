@@ -2,7 +2,7 @@
 
 ## PAA-042 • نسخهٔ سبک و دریافت صدای جلسه داخل سامانه
 
-دوشنبه ۲۰۲۶/۱۲/۲۱، اولویت A. در دست اجرا روی [PR 35](https://github.com/rasekhisadjad-ctrl/PAA/pull/35). بستهٔ عادی ۳.۱.۱ بدون مدل صوتی، دریافت مجزای ورودی و خروجی جلسه به انتخاب کاربر. هشدار کنترل مخزن 2628e30 با اصلاح نگاشت تکراری در 062235b و [آزمون موفق](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/50676642677) رفع شد. پذیرش واقعی مدل و VDI همچنان باز است.
+دوشنبه ۲۰۲۶/۱۲/۲۱، اولویت A. در [PR 35](https://github.com/rasekhisadjad-ctrl/PAA/pull/35) روی 8a3c449، بستهٔ عادی ۳.۱.۱ بدون مدل صوتی و با دریافت مجزای ورودی و خروجی داخل برنامه ساخته شد. [آزمون ویندوز](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/50734036924) و [آزمون موتورهای صوتی با گفتار مصنوعی](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/50734036903) موفق بود. [شواهد T030](specs/065-meeting-studio/convergence-report.md). هشدار کنترل مخزن 2628e30 با اصلاح نگاشت تکراری در 062235b و [آزمون موفق](https://github.com/rasekhisadjad-ctrl/PAA/actions/runs/50676642677) رفع شد. پذیرش واقعی مدل و VDI همچنان باز است.
 
 ## PAA-041 • بستهٔ یکپارچهٔ آزمایشی ۳.۱.۰
 

@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Ship a light 3.1.1 Windows pilot with in-app meeting microphone downloads and verified speech recovery",
-  "reviewedAt": "2026-12-21T05:17:00Z",
+  "reason": "Record verified 3.1.1 light Windows pilot, speech setup checks and remaining device gates",
+  "reviewedAt": "2026-12-21T05:21:21Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "e2af0263a5a832a026f421e5ce2aa7c638ec3ad34021d17999ab449c409a05d4",
+    "WORKBOARD.md": "3bb40aedec0f770f88e28c75d591fb19257da3b31a2fb839d7db1fdc990a0aa3",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -703,10 +703,10 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "296b6062562ec173a09bcc5513bc6165609b65749b9076e097c7785e0ef60c68",
     "specs/065-meeting-studio/contracts/contract.md": "cb45fac8f3538b96f8914d2ef5669427d834b83591e80d9310bc1036a2fa78dc",
-    "specs/065-meeting-studio/convergence-report.md": "605bd085d3ba1703baab15f33e0821d20bf8e718a2f4a2738c93b9c8c4ce67e2",
+    "specs/065-meeting-studio/convergence-report.md": "48bd36d96ae9a9a8a429805e9696e4b59a4ddd1abe7a09d3dde1444bc9d36574",
     "specs/065-meeting-studio/plan.md": "537585d783ae612ac1f253f5e91c3242a8848ed5997cd97064219134b3d384b5",
     "specs/065-meeting-studio/spec.md": "8fc35273bf9a6c5c376147c482234ae096cca894531cbbcb69a633f73a4f4ae0",
-    "specs/065-meeting-studio/tasks.md": "b26cd275285aea55b1d4da59fd386f519f6ff84ca4e7c454181c15053aab32a4",
+    "specs/065-meeting-studio/tasks.md": "a958c9c9f20dbf519116d66319bc42b4c750f7cb5a19010675336bc74294b8ab",
     "specs/065-meeting-studio/traceability.json": "f6e39ea895482f519498001b58bbd6c6d630be8be3c4ee73eea89c889b8b0401"
   }
 }
