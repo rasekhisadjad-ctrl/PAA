@@ -1,6 +1,6 @@
 # Delivery and verification
 
-- [ ] T029 FR-013 Verify the 3.1.0 Windows pilot combined with both input models, the output runtime and three voices after extraction. Keep the release gates open.
+- [x] T029 FR-013 Verify the 3.1.0 Windows pilot combined with both input models, the output runtime and three voices after extraction. Keep the release gates open.
 - [x] T028 FR-013 Verify separate microphone and speaker controls, editable voice drafts, Windows recognition with pinned optional assets and independent download packs.
 - [x] T027 FR-012 Verify offline pack integrity, real Windows voice endpoint, production errors and playback recovery without network access during speech.
 - [x] T026 FR-011 Check named daily handoff, peer reply, controlled close, themed transcript, audio replay and enterprise transport with synthetic fixtures. Live acceptance stays in T005, T006 and T011.
