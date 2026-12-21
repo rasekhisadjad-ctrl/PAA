@@ -1,0 +1,24 @@
+# Meeting studio 3.1.1
+
+- **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Show progress on shared foreground loading and file transfers.
+
+- **FR-009** Use still portraits, a first-name host, accessible icon controls, dismissible errors and paced bilingual text and speech. Explicitly support offline voice provisioning on Windows. Route spoken-style peer requests and document previews, preserving host approval. Launch a full-roster stand-up separately and allow workspace-wide authorized analysis history.
+
+- **FR-001** Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context. Preserve the active peer question when shortening long histories and respect invitation boundaries, blind rounds and explicit audiences.
+- **FR-002** Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
+- **FR-003** Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.
+- **FR-004** Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
+
+- **FR-005** Present readable Persian turns and route contract gaps to the API advisor with authorized, version-specific evidence and peer review.
+
+- **FR-006** Choose individual analysis sections, services and review records with stale-source rejection and show a bounded onboarding brief to each newcomer.
+
+- **FR-013** Show distinct, captioned microphone and speaker icons. Restore the editor for dictation from the compact view. Support optional independently downloadable offline input and output packs. Ship a light Windows ZIP without voice assets. Offer separate, explicit, language-specific downloads inside PAA for speaking and hearing real meeting turns. Keep the transcript editable before sending.
+
+- **FR-007** Support user-initiated offline Persian or English transcription and synchronized local playback with caption and speaker feedback.
+
+- **FR-008** Let the host schedule a daily Tehran stand-up, opt into incident discussions for newly failed or AI-interrupted analyses, and delegate a manual topic through draft minutes and close. Use conversational peer turns, team-scoped evidence and actionable improvement proposals without granting write authority.
+
+- **FR-011** Open stand-ups with a warm greeting. Hand off by actual name in queue order. Let peers respond to any earlier colleague or share supported work, with occasional appropriate humour. Allow host-only closure for delegated meetings, replay spoken turns, export any meeting using the active theme and app font independently of approved documents, and diagnose enterprise meetings without external fallback.
+
+- **FR-012** Enable Persian and English speech from a verified offline pack beside the Windows executable, independently of a successful setup download on the user’s workstation. Distinguish missing assets, synthesis errors and browser playback restrictions. Keep customer text local.

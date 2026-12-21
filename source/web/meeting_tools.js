@@ -7,7 +7,7 @@ const meetingTools=(()=>{
  <g fill="currentColor"><circle cx="21" cy="6" r="3.6"/><circle cx="42" cy="25" r="3.6"/><circle cx="12" cy="37" r="3.6"/></g></svg>`;
  const meter=`<span class="mt-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`;
  const local=(fa,en)=>paaLocalized(fa,en);
- function tools({root,q,btn,opt,name,job,keys,field,read,perform,note}){
+ function tools({root,q,btn,opt,name,job,keys,field,prose,read,perform,note}){
   const el=k=>q(root,k),L=local;
   const panel=el('desk');
   const box=(label,v)=>`<div class="mt-item"><small>${label}</small><div dir="auto">${esc(v)}</div></div>`;
@@ -16,9 +16,11 @@ const meetingTools=(()=>{
    const participants=m.roles.map(k=>name(k)+' / '+job(k)).join(' · ');
    const decisions=turns.filter(x=>x.role==='decision').map(x=>'– '+x.text);
    const tasks=arr(m.tasks).map(t=>[t.done?'✓':'○',t.text,t.owner,t.due].filter(Boolean).join(' · '));
-   return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?.text||turns.slice(-6).map(t=>name(t.role)+' — '+t.text).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
+   return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?prose(minutes):turns.slice(-6).map(t=>name(t.role)+' — '+prose(t)).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
   };
-  panel.innerHTML=`<details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
+  panel.innerHTML=`<section class="mt-report"><strong>${L('دریافت فایل جلسه','Download meeting')}</strong>
+  <div class="mt-bar">${btn('report-html',L('نسخهٔ آفلاین با فونت سامانه','Offline with app font'),'primary')}${btn('report-docx','Word')}${btn('report-pdf','PDF')}</div></section>
+  <details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
    <div data-m="approved"></div>
    <div data-m="editor">
    ${field(L('مقصد','Destination'),'<select data-m="dest"></select>')}
@@ -66,7 +68,7 @@ const meetingTools=(()=>{
    el('approved').innerHTML=latest?`<details><summary>${esc(latest.title)} · ${L('تأییدشده','Approved')}</summary>${box(latest.at,latest.text)}</details>
     <div class="mt-bar"><select data-m="style" aria-label="${L('قالب خروجی','Output theme')}">${opt('system',L('سامانه','System'),style==='system')}${opt('dotin',L('داتین','Dotin'),style==='dotin')}</select>
     ${['md','docx','pdf'].map(x=>btn('file-'+x,x.toUpperCase())).join('')}</div>`:'';
-   el('diff').innerHTML=draft?box(L('مقصد و منبع','Destination and source'),[targets[draft.kind],m.source||m.title].join(' · '))+
+   el('diff').innerHTML=draft?box(L('کارشناس، مقصد و منبع','Advisor, destination and source'),[name(draft.advisor)||'',targets[draft.kind],m.source||m.title].join(' · '))+
     (draft.before?box(L('قبل','Before'),draft.before):'')+box(L('پیشنهاد','Proposed'),draft.title+'\n'+draft.text)+
     (locked?'':`<div class="mt-bar">${btn('approve',L('تأیید و اعمال','Approve and apply'),'primary')}${btn('revise',L('ویرایش','Edit'))}${btn('reject',L('رد','Reject'))}</div>`):'';
    el('versions').innerHTML=arr(m.documentHistory).slice().reverse().map(v=>`<details><summary>${esc(v.title)} · ${v.state==='approved'?L('اعمال شد','Applied'):L('رد شد','Rejected')}</summary>${box(esc(targets[v.kind]+' · '+v.at),v.text)}</details>`).join('');
@@ -97,13 +99,14 @@ const meetingTools=(()=>{
      if(key==='revise'){el('dest').value=d.kind;if(d.kind==='reviewEdit'){await el('dest').onchange();el('reviewPick').value=d.reviewRef}el('docText').value=d.text;el('docTitle').value=d.title;el('docText').focus()}
      else{el('docText').value='';el('dest').value='new';el('dest').onchange();note(key==='approve'?L('تغییر ثبت شد.','Change applied.'):L('پیشنهاد رد شد.','Rejected.'))}
     }
-   }else if(key.startsWith('file-')){
-    const format=key.slice(5);
+   }else if(key.startsWith('file-')||key.startsWith('report-')){
+    const report=key.startsWith('report-'),format=key.split('-')[1];
+    const theme=report?(document.documentElement.dataset.theme==='dotin'?'dotin':'system'):el('style').value;
     try{
-     const res=await fetch('/api/meetings/'+m.id+'/export?format='+format+'&style='+el('style').value+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
+     const res=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)('/api/meetings/'+m.id+'/export?format='+format+'&style='+theme+(report?'&scope=transcript':'')+'&lang='+L('fa','en'),{headers:{Authorization:'Bearer '+token()},cache:'no-store'});
      if(!res.ok)throw Error();
      const url=URL.createObjectURL(await res.blob()),a=document.createElement('a');
-     a.href=url;a.download='meeting.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+     a.href=url;a.download=(report?'meeting-transcript.':'meeting.')+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
     }catch{note(L('خروجی آماده نشد. مجوز و مرورگر محلی PDF را بررسی کنید.','Export unavailable. Check access and local browser for PDF.'))}
    }
   }

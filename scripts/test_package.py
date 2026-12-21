@@ -21,6 +21,9 @@ class PackageTests(unittest.TestCase):
                      'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
                      'LICENSE','THIRD_PARTY_NOTICES.txt','docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
             (self.root/name).write_text('synthetic packaging fixture\n',encoding='utf-8')
+        (self.root/'source/web/Vazirmatn.ttf').write_bytes(b'\x00\x01\x00\x00' + b'\x00'*200_000)
+        (self.root/'source/web/Vazirmatn-OFL.txt').write_text(
+            'SIL OPEN FONT LICENSE Version 1.1\n',encoding='utf-8')
         (self.root/'dist/ProductAnalysisAgent.exe').write_bytes(b'MZ-test-only')
         self.digest = hashlib.sha256(b'MZ-test-only').hexdigest()
         (self.root/'.env').write_text('secret=never-package-this')
@@ -44,12 +47,14 @@ class PackageTests(unittest.TestCase):
                 'STOP_PRODUCT_ANALYSIS_AGENT.cmd', 'START_PAA_SILENT.vbs',
                 'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd', 'DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd',
                 'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'INSTALLATION_FA.md', 'SOURCE_ASSET_NOTICE_FA.md',
-                'NotoSans-LICENSE.txt', 'release-manifest.json',
+                'NotoSans-LICENSE.txt', 'Vazirmatn-OFL.txt', 'release-manifest.json',
             })
             self.assertNotIn('.env',z.namelist())
             self.assertNotIn('data/paa.db',z.namelist())
             manifest = json.loads(z.read('release-manifest.json'))
             self.assertEqual(manifest['sourceRevision'],self.revision)
+            self.assertEqual(manifest['missingVisualAssets'],[])
+            self.assertEqual(manifest['bundledVisualAssets'][0]['name'],'Vazirmatn 33.0.3')
             for name,digest in manifest['files'].items():
                 self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),digest)
 

@@ -1,0 +1,72 @@
+name: Meeting studio Windows acceptance build
+on:
+  push:
+    branches: [feat/065-meeting-studio]
+    paths:
+      - .github/workflows/meeting-acceptance.yml
+      - scripts/**
+      - source/**
+      - THIRD_PARTY_NOTICES.txt
+      - docs/SOURCE_ASSET_NOTICE_FA.md
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Validate, build, smoke and package this revision
+        shell: pwsh
+        run: |
+          ./scripts/paa.ps1 check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 smoke
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 scan -History
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/paa.ps1 package
+          exit $LASTEXITCODE
+      - name: Show concise validation failures
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($name in @('sdd','python','go','vet','javascript')) {
+            $path = ".artifacts/$name.log"
+            if (Test-Path $path) {
+              Write-Output "--- $name"
+              Select-String -Path $path -Pattern 'FAIL|Error|AssertionError|undefined|_test.go:[0-9]+|not found|missing' | Select-Object -Last 80 | ForEach-Object { $_.Line }
+            }
+          }
+      - name: Check the package for the VDI pilot
+        shell: pwsh
+        run: |
+          $zip = Get-Item dist/PAA-3.1.1-windows-x64.zip
+          $manifest = Get-Content dist/release-manifest.json -Raw | ConvertFrom-Json
+          if ($manifest.sourceRevision -ne $env:GITHUB_SHA) { throw 'Revision mismatch' }
+          if ($manifest.status -notlike 'release candidate*') { throw 'Expected a candidate' }
+          Get-FileHash $zip.FullName -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: PAA-3.1.1-VDI-candidate
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            dist/PAA-3.1.1-windows-x64.zip
+            dist/release-manifest.json
+            dist/SHA256SUMS.txt

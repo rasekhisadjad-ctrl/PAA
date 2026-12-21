@@ -50,7 +50,7 @@ async function paaScopedExport(){
  if(Array.from(password).length<10){toast(paaT("رمز باید حداقل ۱۰ نویسه داشته باشد"),'error');return}
  const end=paaBeginWait();
  try{
-  const r=await fetch(paaExportURL('/api/database/workspace-export'),{method:'POST',headers:{Authorization:`Bearer ${token()}`,'Content-Type':'application/json','X-PAA-Interactive':'1'},body:JSON.stringify({password})});
+  const r=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)(paaExportURL('/api/database/workspace-export'),{method:'POST',headers:{Authorization:`Bearer ${token()}`,'Content-Type':'application/json','X-PAA-Interactive':'1'},body:JSON.stringify({password})});
   if(!r.ok)throw Error(paaResponseMessage(await r.json().catch(()=>null),'خطای پشتیبان‌گیری',r.status));
   const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='PAA-workspace-'+Date.now()+'.paaworkspace';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);toast(paaT("پشتیبان رمزگذاری‌شده آماده شد"));
  }catch(e){toast(e.message,'error')}finally{end()}
@@ -65,7 +65,7 @@ const paaBuilderFields={analysis_runs:['id','team_id','business_id','status','pr
 function paaBuilderColumns(){const t=document.getElementById('paaBuilderTable')?.value,el=document.getElementById('paaBuilderColumns');if(el&&paaBuilderFields[t])el.innerHTML=['*',...paaBuilderFields[t]].map(v=>`<option value="${v}">${v}</option>`).join('')}
 function paaBuildQuery(){const t=document.getElementById('paaBuilderTable').value,col=document.getElementById('paaBuilderColumns').value||'*',order=document.getElementById('paaBuilderOrder').value,limit=Number(document.getElementById('paaBuilderLimit').value);document.getElementById('paaSqlText').value=`SELECT ${col} FROM ${t} ORDER BY id ${order} LIMIT ${limit}`;toast(paaT("Query ساخته شد"))}
 async function paaBackupSave(){try{await request('/database/backup-settings',{method:'PUT',body:JSON.stringify({enabled:document.getElementById('paaBackupEnabled').checked,intervalHours:Number(document.getElementById('paaBackupInterval').value),retain:Number(document.getElementById('paaBackupRetain').value)})});toast(paaT("سیاست پشتیبان‌گیری ثبت شد"));render()}catch(e){toast(e.message,'error')}}
-async function paaBackupNow(){try{toast(paaT("در حال تهیه پشتیبان…"));await request('/database/backup-now',{method:'POST',body:'{}',signal:null,background:true});toast(paaT("نسخه پشتیبان ایجاد شد"));render()}catch(e){toast(e.message,'error')}}
+async function paaBackupNow(){try{toast(paaT("در حال تهیه پشتیبان…"));await request('/database/backup-now',{method:'POST',body:'{}',signal:null,waitMessage:'در حال تهیه پشتیبان…'});toast(paaT("نسخه پشتیبان ایجاد شد"));render()}catch(e){toast(e.message,'error')}}
 function paaBackupDownload(name){
  const form=document.createElement('form');
  form.method='POST';form.action=paaExportURL('/api/database/backups/'+encodeURIComponent(name)).href;

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -145,5 +146,54 @@ func TestMeetingRecoveryAndIsolation(t *testing.T) {
 	}
 	if code, _ = dsReq(t, a, "GET", path, tok, ""); code != 404 {
 		t.Fatal("room still present")
+	}
+}
+
+func TestMeetingEnterpriseTransport(t *testing.T) {
+	a, tok := meetingFixture(t)
+	c := a.store.state.AIConnections[2]
+	c.Mode, c.Provider, c.Model = "ENTERPRISE_CHAT", enterpriseProvider, "assistance-model"
+	c.EnterpriseThinking = true
+	c.EnterpriseMaxTokens = 3000
+	c.EnterpriseDevModel = "developer-model"
+	c.EnterpriseDevVerifiedAt = "verified"
+	a.store.state.AIConnections[2] = c
+	u := &User{ID: 1}
+	if _, ok := a.meetingConnection(u, meetingChoice{19, "developer-model"}); !ok {
+		t.Fatal("verified secondary model lost after cache expiry")
+	}
+	if _, ok := a.meetingConnection(u, meetingChoice{19, "unknown"}); ok {
+		t.Fatal("unexpected model")
+	}
+	previous := enterpriseEndpoint
+	defer func() { enterpriseEndpoint = previous }()
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if json.NewDecoder(r.Body).Decode(&body) != nil || body["model"] != "assistance-model" || asInt(body["max_tokens"]) <= 520 || asInt(body["max_tokens"]) > 3000 || r.Header.Get("x-user-id") != "1" || r.Header.Get("Authorization") != "Bearer test-key" {
+			t.Error("enterprise settings")
+		}
+		if _, ok := anyMap(asSlice(body["messages"])[1])["content"].(string); !ok {
+			t.Error("expected plain text")
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"choices":[{"finish_reason":"stop","message":{"content":"Ready"}}],"usage":{"total_tokens":25,"prompt_tokens":22,"completion_tokens":3}}`)
+	}))
+	defer api.Close()
+	enterpriseEndpoint = api.URL + "/v1/chat/completions"
+	m := meetingRoom{ID: assistantID(), Scope: "daily", Roles: []string{"chair", "qa"}, Budget: -1}
+	v, e := a.meetingReply(context.Background(), c, u, &m, "chair", "", "en")
+	if e != nil || v != "Ready" || m.Usage.TotalTokens != 25 {
+		t.Fatal("enterprise turn", e, m.Usage)
+	}
+	if code := meetingFailure(fmt.Errorf("HTTP 403 private details")); code != "permission" {
+		t.Fatal(code)
+	}
+	if status, _ := dsReq(t, a, "PUT", "/api/meetings/settings", tok, `{"requireHostEnd":true}`); status != 200 {
+		t.Fatal(status)
+	}
+	status, b := dsReq(t, a, "POST", "/api/meetings", tok, `{"connectionId":19,"model":"assistance-model","consent":true,"title":"sample","roles":["chair"]}`)
+	var created meetingRoom
+	if status != 200 || json.Unmarshal(b, &created) != nil || !created.RequireHostEnd {
+		t.Fatal(status)
 	}
 }
