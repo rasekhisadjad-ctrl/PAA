@@ -8,7 +8,9 @@
 - [x] T025 FR-010 Verify measured voice progress, partial failure, cancellation, recovery, visibility over older dialogs, bilingual themes and common transfers.
 - [x] T024 FR-001 Keep the active peer question in long histories and handle informal handoffs without leaking control tags or crossing audience limits.
 - [x] T023 FR-009 Verify repeated restore, failover to a matching device voice, cancellation, readable evidence and opening a generated draft for approval.
-- [ ] T031 FR-014 Verify dated daily titles, reviewed-date context, role labels, owner/due/status action rows, carry-over accountability and non-repeating short hand-offs in Persian and English exports.\n\n- [ ] T022 FR-009 Static stage, hand-offs, attachment drafts, workspace daily and explicit speech setup implemented. Windows build and synthesis passed on 0d8765b. Human and VDI acceptance remain open.
+- [ ] T031 FR-014 Verify dated daily titles, reviewed-date context, role labels, owner/due/status action rows, carry-over accountability and non-repeating short hand-offs in Persian and English exports.
+
+- [ ] T022 FR-009 Static stage, hand-offs, attachment drafts, workspace daily and explicit speech setup implemented. Windows build and synthesis passed on 0d8765b. Human and VDI acceptance remain open.
 
 - [x] T019 FR-008 Persist separate daily and incident preferences per workspace, suppress duplicates and finish delegated topics without waiting for the host.
 
