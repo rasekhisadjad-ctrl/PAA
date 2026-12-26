@@ -561,6 +561,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			m.WorkerNote = ""
 			m.Revision++
 			m.Updated = now()
+			_ = syncCarriedTasks(h, prefix, &m)
 			if h.save(prefix+id, m) != nil {
 				jsonError(w, 500, "خطای ذخیره")
 				return
@@ -575,7 +576,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 409, "پرسش فعالی وجود ندارد")
 				return
 			}
-		case "task", "complete", "reopen", "removeTask":
+		case "task", "complete", "reopen", "removeTask", "reportTask", "execute":
 			if !m.task(in) {
 				jsonError(w, 422, "اقدام یا تاریخ نامعتبر است")
 				return

@@ -263,11 +263,11 @@ func meetingWord(title, text string, en, dotin bool) ([]byte, error) {
 }
 func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	lang := "fa"
-	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "owner": "مسئول", "due": "موعد", "done": "انجام شد", "open": "باز", "carried": "پیگیری اقدام قبلی", "approved": "مستند تأییدشده", "other": "جلسه"}
+	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "owner": "مسئول", "due": "موعد", "done": "انجام شد", "open": "باز", "carried": "پیگیری اقدام قبلی", "status": "وضعیت", "approved": "مستند تأییدشده", "other": "جلسه"}
 	roleLabels := map[string]string{"chair": "هماهنگ‌کننده", "ba": "تحلیل کسب‌وکار", "arch": "معمار", "qa": "بازرس کیفیت", "api": "کارشناس قرارداد API", "scenario": "تحلیل‌گر سناریو", "data": "کارشناس داده", "security": "کارشناس امنیت", "ux": "طراح تجربه", "dev": "توسعه‌دهنده", "review": "بازبین", "docs": "مستندساز"}
 	if en {
 		lang = "en"
-		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "owner": "Owner", "due": "Due", "done": "Done", "open": "Open", "carried": "Carried action", "approved": "Approved document", "other": "Meeting"}
+		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "owner": "Owner", "due": "Due", "done": "Done", "open": "Open", "carried": "Carried action", "status": "Status", "approved": "Approved document", "other": "Meeting"}
 		roleLabels = map[string]string{"chair": "Facilitator", "ba": "Business analyst", "arch": "Architect", "qa": "Quality reviewer", "api": "API contract specialist", "scenario": "Scenario analyst", "data": "Data specialist", "security": "Security specialist", "ux": "UX designer", "dev": "Developer", "review": "Reviewer", "docs": "Documenter"}
 	}
 	title := m.Title
@@ -318,7 +318,7 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	for _, task := range m.PreviousActionRows {
 		status := labels["open"]
 		if task.Done { status = labels["done"] }
-		parts := []string{labels["carried"], labels["owner"] + ": " + strings.TrimSpace(task.Owner), labels["due"] + ": " + strings.TrimSpace(task.Due), labels["open"] + ": " + strings.TrimSpace(task.Text), map[bool]string{true: labels["done"], false: labels["open"]}[task.Done]}
+		status := task.Status; if status=="" { status=map[bool]string{true:"done",false:"open"}[task.Done] }; parts := []string{labels["carried"], labels["owner"] + ": " + strings.TrimSpace(task.Owner), labels["due"] + ": " + strings.TrimSpace(task.Due), labels["status"] + ": " + status, labels["open"] + ": " + strings.TrimSpace(task.Text), strings.TrimSpace(task.Evidence)}
 		rows = append(rows, strings.Join(parts, " · "))
 	}
 	for _, task := range m.Tasks {

@@ -21,11 +21,9 @@ type meetingVote struct {
 	At     string `json:"at"`
 }
 type meetingTask struct {
-	ID    string `json:"id"`
-	Text  string `json:"text"`
-	Owner string `json:"owner"`
-	Due   string `json:"due"`
-	Done  bool   `json:"done"`
+ ID string `json:"id"`; Text string `json:"text"`; Owner string `json:"owner"`; Due string `json:"due"`; Done bool `json:"done"`
+ Status string `json:"status,omitempty"`; Evidence string `json:"evidence,omitempty"`; Reported string `json:"reported,omitempty"`; Attempts int `json:"attempts,omitempty"`
+ SourceRoom string `json:"sourceRoom,omitempty"`; SourceTask string `json:"sourceTask,omitempty"`
 }
 type meetingLive struct {
 	Recipients    []string                  `json:"recipients,omitempty"`
@@ -74,7 +72,7 @@ func (m *meetingRoom) task(in meetingInput) bool {
 				return false
 			}
 		}
-		m.Tasks = append(m.Tasks, meetingTask{assistantID(), in.Text, in.Owner, in.Due, false})
+		m.Tasks = append(m.Tasks, meetingTask{ID: assistantID(), Text: in.Text, Owner: in.Owner, Due: in.Due, Status: "open"})
 		return true
 	}
 	for i := range m.Tasks {
@@ -82,7 +80,12 @@ func (m *meetingRoom) task(in meetingInput) bool {
 			if in.Action == "removeTask" {
 				m.Tasks = slices.Delete(m.Tasks, i, i+1)
 			} else {
-				m.Tasks[i].Done = in.Action == "complete"
+				switch in.Action {
+case "complete": m.Tasks[i].Done, m.Tasks[i].Status, m.Tasks[i].Evidence = true, "done", assistantLimitText(in.Text, 800); m.Tasks[i].Reported = nowISO()
+case "reopen": m.Tasks[i].Done, m.Tasks[i].Status = false, "open"
+case "reportTask": if strings.TrimSpace(in.Text)=="" { return false }; m.Tasks[i].Status, m.Tasks[i].Evidence = "in_progress", assistantLimitText(in.Text,800); m.Tasks[i].Reported=nowISO(); m.Tasks[i].Attempts++
+case "execute": m.Tasks[i].Status="in_progress"; m.Tasks[i].Reported=nowISO(); m.Tasks[i].Attempts++
+}
 			}
 			return true
 		}
@@ -173,7 +176,7 @@ func (m *meetingRoom) acceptTurn(role, raw, at string) {
 			if ok && !strings.Contains(target, "\n") && strings.TrimSpace(text[:i]) != "" {
 				body := strings.TrimSpace(text[:i])
 				// A refused directive must not turn into a different implicit request.
-				if kind == "ask" || kind == "invite" || kind == "vote" {
+				if kind == "ask" || kind == "invite" || kind == "vote" || kind == "task" {
 					hasDirective = true
 					text = body
 				}
@@ -348,7 +351,11 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 			if !v.Done {
 				// Keep the full accountability tuple for the export and a short prompt-safe summary.
 				if !slices.ContainsFunc(m.PreviousActionRows, func(row meetingTask) bool { return row.ID == v.ID }) {
-					m.PreviousActionRows = append(m.PreviousActionRows, v)
+					carried := v
+					carried.SourceRoom, carried.SourceTask = r.ID, v.ID
+					carried.Status = "open"
+					m.PreviousActionRows = append(m.PreviousActionRows, carried)
+					m.Tasks = append(m.Tasks, carried)
 					m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
 				}
 			}
@@ -359,4 +366,14 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 		break
 	}
 	return nil
+}
+
+func syncCarriedTasks(h *assistantHub, prefix string, m *meetingRoom) error {
+ for _, current := range m.Tasks {
+  if current.SourceRoom=="" || current.SourceTask=="" || current.Status=="open" { continue }
+  var source meetingRoom
+  if h.load(prefix+current.SourceRoom,&source)!=nil { continue }
+  for i := range source.Tasks { if source.Tasks[i].ID==current.SourceTask { source.Tasks[i].Done=current.Done; source.Tasks[i].Status=current.Status; source.Tasks[i].Evidence=current.Evidence; source.Tasks[i].Reported=current.Reported; source.Tasks[i].Attempts+=current.Attempts; _=h.save(prefix+source.ID,source); break } }
+ }
+ return nil
 }

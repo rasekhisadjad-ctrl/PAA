@@ -124,6 +124,7 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 			}
 			m.Pending = m.Pending[1:]
 			m.acceptTurn(role, answer, nowISO())
+			_ = syncCarriedTasks(h, strings.TrimSuffix(key, m.ID), &m)
 			m.Revision++
 			m.Updated = nowISO()
 			if h.save(key, m) != nil {
