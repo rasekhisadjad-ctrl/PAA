@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review v3.1.4 accountability execution lifecycle and carried-task evidence",
-  "reviewedAt": "2026-12-27T00:15:00Z",
+  "reviewedAt": "2026-12-27T00:25:00Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -143,7 +143,7 @@
     "source/meeting_contract.go": "04a8d7c66f44d9710d2de3312bf634a1fe54c0a173381fd15ed9da480cff3ddb",
     "source/meeting_cost.go": "dc90c2bd08d8309f4fb5205dc8025185b977046a23c5f8b0c841234b7d0052de",
     "source/meeting_dialogue.go": "d3a4a7a1daff79e09b8280408c1791861b72b56bfe1862c10d5ab357ebf229f0",
-    "source/meeting_documents.go": "2a35d6fc7049ebe06861ff7708a30992b698c3b793b42929ac6e99ea1b7c4af5",
+    "source/meeting_documents.go": "d06007211ee2e1e23bdfe973a7739c34a3fe75cef4592a4717365ddffe7db363",
     "source/meeting_invitation.go": "c041439adeca5e5fd11f85e20fe2a0598224be1319b708dbe2efdc2318e93cc9",
     "source/meeting_live_test.go": "e18b27edee71ca9f2e04e68f69b7233b7f162c4cd0f2600a6104a83288d665d3",
     "source/meeting_portable.go": "1f5d5cc73bbfa9dedf2d08de308d72f53078fbb2bc176e5949a662af647ff33d",
