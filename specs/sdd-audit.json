@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Record verified 3.1.1 light Windows pilot, speech setup checks and remaining device gates",
-  "reviewedAt": "2026-12-21T05:21:21Z",
+  "reason": "Record dated daily export accountability fixes on the light Windows meeting studio while retaining live model and VDI gates",
+  "reviewedAt": "2026-12-26T22:40:30Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "3bb40aedec0f770f88e28c75d591fb19257da3b31a2fb839d7db1fdc990a0aa3",
+    "WORKBOARD.md": "56a871a009bd79a61b8f23c9e430410af1c3fdcd1e146075fcd377a520195d85",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -143,7 +143,7 @@
     "source/meeting_contract.go": "04a8d7c66f44d9710d2de3312bf634a1fe54c0a173381fd15ed9da480cff3ddb",
     "source/meeting_cost.go": "dc90c2bd08d8309f4fb5205dc8025185b977046a23c5f8b0c841234b7d0052de",
     "source/meeting_dialogue.go": "97a33ec54cb2b85201c6a46c2f978e2fc195eca4184b350f8fb438ef6e04b478",
-    "source/meeting_documents.go": "90dc09942144eb2f610ba89c63724c6d4462d3a0e3d576aa7c913824510d0ada",
+    "source/meeting_documents.go": "b37947a7787ae358bd4d94460c0acd039a942e43843fb40d38c2ddea2ffc119d",
     "source/meeting_invitation.go": "c041439adeca5e5fd11f85e20fe2a0598224be1319b708dbe2efdc2318e93cc9",
     "source/meeting_live_test.go": "e18b27edee71ca9f2e04e68f69b7233b7f162c4cd0f2600a6104a83288d665d3",
     "source/meeting_portable.go": "d61573f756c190014c5f28fcb58787b70b2fd96f6eaa22f2f4cc8972554d202c",
@@ -159,7 +159,7 @@
     "source/meeting_vits.go": "1ddc439c2c1460b3025f7628018fe9485a58e2ac1283ad6d18ad5b227af24e72",
     "source/meeting_voice.py": "825e428dcfe262853266f4ad8c7249328425d2f186563ba5ee544ad0c30dc157",
     "source/meeting_worker.go": "d8803f64bdb4ba21b1c6df84615332d806f9c20d0c1d49809b572b90245e3f77",
-    "source/meetings.go": "4ffb7b11eb79832a3244b2b0e750646eb9c25c72893c2d2b277f422f33211af1",
+    "source/meetings.go": "cb1d6d5b6484f6aa9e82ce61b0d7567b80cbf8b332c1dfba5fa23f893cae26ca",
     "source/meetings_test.go": "5ab61bdfe901ab088a18e8ebb60b596161e341a39cace9563a7276664623e74f",
     "source/navigation_perf_test.go": "73566737110a069d1f457ed02250fb11aa2bf2d13d199d40d5b2da1f4f0dfbef",
     "source/parser.go": "ac100f3f6bb13e88721e4456e25e588f3c9c9a5f02ae2b3244a686b4f5dfd508",
@@ -270,7 +270,7 @@
     "source/web/meeting_studio.js": "a2c7b4a6fbf80838996128d4cde622ff365c385b7fc7e69fe69bd166204afe9d",
     "source/web/meeting_tools.js": "e4beb9914545227d47b386ba1c18e734f850b72032e0dca75b5eebebe935ef8f",
     "source/web/meetings.css": "54690f94b7545c9c32f3f8d2a0a81dbafdbc2bcdd7f49ea3907467371c11a31e",
-    "source/web/meetings.js": "31f074d288038ed8e5b833aa1d71002e9dface23c67539bf3c0602ad41654a28",
+    "source/web/meetings.js": "4850ac56a424e38bb5ea203ef686830c67a7af1955531cfb5784ff113face5d9",
     "source/web/messages.js": "6cba5b8685d2d3390b529dc81db97df41aeecd20b821ecc770fd4481e575f4f4",
     "source/web/paa-latin-regular.woff": "5347db6e448f538cb930967066d659ddeaf823ff157da043c6a5ed3b680ce0ab",
     "source/web/performance_ui_v193.css": "a22da2dda66c5502a871127a7e0a2bf76e324097327906cf1f0bc69e26312c42",
@@ -705,8 +705,8 @@
     "specs/065-meeting-studio/contracts/contract.md": "cb45fac8f3538b96f8914d2ef5669427d834b83591e80d9310bc1036a2fa78dc",
     "specs/065-meeting-studio/convergence-report.md": "48bd36d96ae9a9a8a429805e9696e4b59a4ddd1abe7a09d3dde1444bc9d36574",
     "specs/065-meeting-studio/plan.md": "537585d783ae612ac1f253f5e91c3242a8848ed5997cd97064219134b3d384b5",
-    "specs/065-meeting-studio/spec.md": "8fc35273bf9a6c5c376147c482234ae096cca894531cbbcb69a633f73a4f4ae0",
-    "specs/065-meeting-studio/tasks.md": "a958c9c9f20dbf519116d66319bc42b4c750f7cb5a19010675336bc74294b8ab",
-    "specs/065-meeting-studio/traceability.json": "f6e39ea895482f519498001b58bbd6c6d630be8be3c4ee73eea89c889b8b0401"
+    "specs/065-meeting-studio/spec.md": "15ee97bfe517c8eb4860079d9f7365472c8182534c0ab32334bd2f4ad4624dcc",
+    "specs/065-meeting-studio/tasks.md": "bde56edbcc749bf5cc56f26cbb750d667393b6b30fb4bd638d44c887e49378dd",
+    "specs/065-meeting-studio/traceability.json": "2fecf1a5b4a18165b8dc82ac8b1140f083fc6394e12885f3b81e381a4e450c37"
   }
 }
