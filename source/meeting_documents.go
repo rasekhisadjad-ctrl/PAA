@@ -263,16 +263,25 @@ func meetingWord(title, text string, en, dotin bool) ([]byte, error) {
 }
 func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	lang := "fa"
-	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "done": "انجام شد", "open": "باز", "approved": "مستند تأییدشده", "other": "جلسه"}
+	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "owner": "مسئول", "due": "موعد", "done": "انجام شد", "open": "باز", "approved": "مستند تأییدشده", "other": "جلسه"}
+	roleLabels := map[string]string{"chair": "هماهنگ‌کننده", "ba": "تحلیل کسب‌وکار", "arch": "معمار", "qa": "بازرس کیفیت", "api": "کارشناس قرارداد API", "scenario": "تحلیل‌گر سناریو", "data": "کارشناس داده", "security": "کارشناس امنیت", "ux": "طراح تجربه", "dev": "توسعه‌دهنده", "review": "بازبین", "docs": "مستندساز"}
 	if en {
 		lang = "en"
-		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "done": "Done", "open": "Open", "approved": "Approved document", "other": "Meeting"}
+		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "owner": "Owner", "due": "Due", "done": "Done", "open": "Open", "approved": "Approved document", "other": "Meeting"}
+		roleLabels = map[string]string{"chair": "Facilitator", "ba": "Business analyst", "arch": "Architect", "qa": "Quality reviewer", "api": "API contract specialist", "scenario": "Scenario analyst", "data": "Data specialist", "security": "Security specialist", "ux": "UX designer", "dev": "Developer", "review": "Reviewer", "docs": "Documenter"}
 	}
 	var rows []string
 	for i, turn := range m.Messages {
 		name := labels[turn.Role]
 		if name == "" {
 			name = m.displayName(turn.Role, lang)
+			role := strings.TrimSpace(m.Profiles[turn.Role].Skill)
+			if role == "" {
+				role = roleLabels[turn.Role]
+			}
+			if role != "" {
+				name += " · " + role
+			}
 		}
 		if name == "" {
 			name = labels["other"]
@@ -291,7 +300,8 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 		if task.Done {
 			state = "done"
 		}
-		rows = append(rows, strings.TrimSpace(strings.Join([]string{labels["task"], labels[state], task.Text, task.Owner, task.Due}, " ")))
+		parts := []string{labels["task"], labels["owner"] + ": " + strings.TrimSpace(task.Owner), labels["due"] + ": " + strings.TrimSpace(task.Due), labels[state] + ": " + strings.TrimSpace(task.Text)}
+		rows = append(rows, strings.Join(parts, " · "))
 	}
 	for _, doc := range m.Documents {
 		rows = append(rows, labels["approved"]+" · "+doc.Title+"\n"+doc.Text)
