@@ -42,6 +42,8 @@ type meetingLive struct {
 	Votes         []meetingVote             `json:"votes,omitempty"`
 	Tasks         []meetingTask             `json:"tasks,omitempty"`
 	PreviousTasks []string                  `json:"previousTasks,omitempty"`
+	// Structured carry-over rows keep owner, due date and completion state visible in the next daily.
+	PreviousActionRows []meetingTask          `json:"previousActionRows,omitempty"`
 	Draft         *meetingDocument          `json:"draft,omitempty"`
 	Documents     []meetingDocument         `json:"documents,omitempty"`
 	Decisions     []meetingDocument         `json:"documentHistory,omitempty"`
@@ -344,9 +346,13 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 		}
 		for _, v := range r.Tasks {
 			if !v.Done {
-				m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
+				// Keep the full accountability tuple for the export and a short prompt-safe summary.
+				if !slices.ContainsFunc(m.PreviousActionRows, func(row meetingTask) bool { return row.ID == v.ID }) {
+					m.PreviousActionRows = append(m.PreviousActionRows, v)
+					m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
+				}
 			}
-			if len(m.PreviousTasks) == 6 {
+			if len(m.PreviousActionRows) == 6 {
 				break
 			}
 		}
