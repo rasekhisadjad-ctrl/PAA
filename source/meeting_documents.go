@@ -317,8 +317,22 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	}
 	for _, task := range m.PreviousActionRows {
 		status := labels["open"]
-		if task.Done { status = labels["done"] }
-		status := task.Status; if status=="" { status=map[bool]string{true:"done",false:"open"}[task.Done] }; parts := []string{labels["carried"], labels["owner"] + ": " + strings.TrimSpace(task.Owner), labels["due"] + ": " + strings.TrimSpace(task.Due), labels["status"] + ": " + status, labels["open"] + ": " + strings.TrimSpace(task.Text), strings.TrimSpace(task.Evidence)}
+		if task.Done {
+			status = labels["done"]
+		}
+		if task.Status != "" {
+			status = task.Status
+		} else if task.Done {
+			status = labels["done"]
+		}
+		parts := []string{
+			labels["carried"],
+			labels["owner"] + ": " + strings.TrimSpace(task.Owner),
+			labels["due"] + ": " + strings.TrimSpace(task.Due),
+			labels["status"] + ": " + status,
+			labels["open"] + ": " + strings.TrimSpace(task.Text),
+			strings.TrimSpace(task.Evidence),
+		}
 		rows = append(rows, strings.Join(parts, " · "))
 	}
 	for _, task := range m.Tasks {
