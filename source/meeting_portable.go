@@ -83,6 +83,44 @@ func speechStream(w http.ResponseWriter) speechReport {
 	}
 }
 
+// Keep the response active while the upstream download has no bytes to report.
+func speechStreamHeartbeat(ctx context.Context, interval time.Duration, write speechReport) (context.Context, speechReport, func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	var mu sync.Mutex
+	send := func(progress speechProgress) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		err := write(progress)
+		if err != nil || progress.Stage == "ready" || progress.Stage == "error" {
+			cancel()
+		}
+		return err
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if send(speechProgress{Stage: "heartbeat"}) != nil {
+					return
+				}
+			}
+		}
+	}()
+	return ctx, send, func() {
+		cancel()
+		<-done
+	}
+}
+
 type speechFailure struct {
 	code   string
 	status int
@@ -315,7 +353,9 @@ func (a *App) setupSpeech(w http.ResponseWriter, r *http.Request, u *User) {
 			_ = emit(speechProgress{Stage: "error", Code: "storage"})
 			return
 		}
-		_ = receiveSpeechFrom(r.Context(), portable, cache, parts, func(p speechProgress) error {
+		ctx, emit, stop := speechStreamHeartbeat(r.Context(), 5*time.Second, emit)
+		defer stop()
+		_ = receiveSpeechFrom(ctx, portable, cache, parts, func(p speechProgress) error {
 			if p.Stage == "error" {
 				// Original public sources only. Never return redirect URLs or raw transport errors.
 				for _, part := range parts {

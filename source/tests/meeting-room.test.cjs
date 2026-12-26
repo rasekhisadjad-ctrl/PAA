@@ -349,12 +349,13 @@ test('voice setup waits for verified completion across arbitrary stream chunks',
   for(let i=0;i<bytes.length;i+=7)controller.enqueue(bytes.slice(i,i+7));
   controller.close();
  }}),{headers:{'Content-Type':'application/x-ndjson'}});
- const events=[{stage:'download',bytes:5,total:10},{stage:'verify',bytes:10,total:10}];
+ const events=[{stage:'download',bytes:5,total:10},{stage:'heartbeat'},{stage:'verify',bytes:10,total:10}];
+ await assert.rejects(read(new Response(null,{status:503}),()=>{}),e=>e.code==='service'&&e.status===503);
  const seen=[];
  await assert.rejects(read(response(events),()=>{}),e=>e.code==='incomplete');
  await assert.rejects(read(response([...events,{stage:'error',code:'integrity'}]),()=>{}),e=>e.code==='integrity');
  await read(response([...events,{stage:'ready',bytes:10,total:10}]),e=>seen.push(e.stage));
- assert.deepEqual(seen,['download','verify','ready']);
+ assert.deepEqual(seen,['download','heartbeat','verify','ready']);
 });
 
 test('absent voice offers setup once and honours a choice to stay in text',async()=>{

@@ -140,3 +140,9 @@ Source 21f125560b4ece5f2476c5d8eb82b0784ea671a4 passed [repository checks](https
 - Windows ran the authenticated setup route for both languages and both directions with a clean user cache. Verified streamed downloads and cached reuse, real synthesis of synthetic lines, then offline transcription and keyword checks. No recordings or speech assets included in the light ZIP.
 - Checked the CI artifact digest, SHA256SUMS, ZIP CRC, manifest, version, revision, 12 payload hashes and embedded microphone setup code. PAA-3.1.1-windows-x64.zip is 13847803 bytes, SHA-256 `b9d25493dd4bb2205ca38f9b8332e11a416e09d0deb9a857cc17fe0d9e500355`.
 - The microphone creates a draft for explicit sending. AI replies can be spoken. No open human-to-human audio channel. T005, T006, T011 and T022 remain open for live model and physical Windows VDI acceptance. No main merge or official release.
+
+### 3.1.2 candidate changes
+
+- The local Node meeting suite passed 27 tests, including fragmented speech status events and HTTP failure reporting.
+- Added Go regression coverage for progress during upstream waits and bilingual transcript dates across midnight in Tehran. Windows candidate CI provides the build and smoke checks.
+- Live model access, the original workstation failure and physical VDI acceptance remain open. The stand-up prompt asks owners to report on recorded commitments. Independent action execution remains open.

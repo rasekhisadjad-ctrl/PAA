@@ -203,10 +203,7 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 		m.Scope = "daily"
 		m.WorkspaceWide = p.WorkspaceWide
 		m.Day = meetingYesterday(now)
-		m.Title = "دیلی · " + m.Day
-		if p.Locale == "en" {
-			m.Title = "Daily stand-up · " + m.Day
-		}
+		m.Title = meetingDailyTitle(now, p.Locale == "en")
 		m.Roles = []string{"chair", "ba", "api", "arch", "scenario", "data", "qa", "security", "ux", "dev", "review", "docs"}
 		claim = "daily/" + now.In(meetingClock).Format(time.DateOnly)
 	} else if p.Incidents {
@@ -303,4 +300,21 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 	}
 	release = false
 	a.startMeetingWorker(h, *u, token, prefix+m.ID, m)
+}
+
+func meetingDailyDate(stamp time.Time, en bool) string {
+	stamp = stamp.In(meetingClock)
+	if en {
+		return stamp.Format("Monday 2006-01-02")
+	}
+	days := [...]string{"یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"}
+	return days[stamp.Weekday()] + " " + stamp.Format(time.DateOnly)
+}
+
+func meetingDailyTitle(stamp time.Time, en bool) string {
+	title := "جلسهٔ روزانه"
+	if en {
+		title = "Daily stand-up"
+	}
+	return title + " · " + meetingDailyDate(stamp, en)
 }

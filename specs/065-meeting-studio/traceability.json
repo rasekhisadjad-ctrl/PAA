@@ -6,12 +6,14 @@
       "code": [
         "source/web/meetings.js",
         "source/meeting_documents.go",
-        "source/meetings.go"
+        "source/meetings.go",
+        "source/meeting_schedule.go"
       ],
       "tests": [
         "TestMeetingTranscript",
         "TestDailyNamedFloor",
-        "TestStudioConversationalTurns"
+        "TestStudioConversationalTurns",
+        "TestDailyExportDates"
       ]
     },
     {
@@ -84,7 +86,8 @@
       "tests": [
         "TestSpeechTransferProgress",
         "TestSpeechTransferFailure",
-        "TestSpeechTransferStream"
+        "TestSpeechTransferStream",
+        "TestSpeechSetupHeartbeat"
       ]
     },
     {

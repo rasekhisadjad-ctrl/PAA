@@ -1,6 +1,6 @@
-# Meeting studio 3.1.1
+# Meeting studio 3.1.2
 
-- **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Show progress on shared foreground loading and file transfers.
+- **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Keep progress updates flowing during upstream waits without increasing the byte count. Show progress on shared foreground loading and file transfers.
 
 - **FR-009** Use still portraits, a first-name host, accessible icon controls, dismissible errors and paced bilingual text and speech. Explicitly support offline voice provisioning on Windows. Route spoken-style peer requests and document previews, preserving host approval. Launch a full-roster stand-up separately and allow workspace-wide authorized analysis history.
 
@@ -23,4 +23,4 @@
 
 - **FR-012** Enable Persian and English speech from a verified offline pack beside the Windows executable, independently of a successful setup download on the user’s workstation. Distinguish missing assets, synthesis errors and browser playback restrictions. Keep customer text local.
 
-- **FR-014** Label daily exports with the meeting date, reviewed date and participant role. Render each action with owner, due date and status, carry open actions into the next daily and require the owner to report a new fact, blocker or next step without repeating another speaker.
+- **FR-014** Label daily exports with the Tehran meeting date, the reviewed date and participant role. Apply this to past rooms and to manual and scheduled meetings. Render each action with owner, due date and status, carry open actions into the next daily and require the owner to report a new fact, blocker or next step without repeating another speaker.

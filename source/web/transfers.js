@@ -85,7 +85,7 @@ window.paaTransfers=(()=>{
  }
 
  async function voiceStream(response,report){
-  if(!response.ok)throw {code:({401:'session',403:'local',409:'busy'})[response.status]||'connection'};
+  if(!response.ok)throw {code:({401:'session',403:'local',409:'busy'})[response.status]||'service',status:response.status};
   if(!response.body||!response.headers.get('Content-Type')?.includes('application/x-ndjson'))throw {code:'version'};
   const reader=response.body.getReader(),decoder=new TextDecoder();
   let pending='';
@@ -119,6 +119,7 @@ window.paaTransfers=(()=>{
    local:L('نصب صدا فقط با ورود معتبر روی خود ویندوز میزبان امکان‌پذیر است.','Use a signed-in session on the Windows host.'),
    session:L('دوباره وارد سامانه شوید.','Sign in again.'),
    busy:L('دریافت صدا در پنجرهٔ دیگری در جریان است.','Another window is setting up speech.'),
+   service:L('برنامهٔ محلی پاسخ ناموفق داد','PAA returned an unsuccessful response')+' (HTTP '+Number(e.status)+')',
    version:L('نسخهٔ برنامه و صفحه هماهنگ نیست. برنامه را دوباره باز کنید.','Restart PAA and reload this page.')
   };
   return errors[e?.code]||L('ارتباط با برنامهٔ محلی قطع شد.','The connection to PAA was lost.');
@@ -155,6 +156,7 @@ window.paaTransfers=(()=>{
      await voiceStream(res,event=>{
       watch();
       if(!current()){controller.abort();throw {code:'session'}}
+      if(event.stage==='heartbeat')return;
       const {stage,index,count,bytes,total}=event;
       file=event.file||'';
       source=index===1?'GitHub':'Hugging Face';

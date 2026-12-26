@@ -270,7 +270,27 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 		labels = map[string]string{"host": "Host", "minutes": "Draft minutes", "decision": "Host decision", "task": "Action", "owner": "Owner", "due": "Due", "done": "Done", "open": "Open", "approved": "Approved document", "other": "Meeting"}
 		roleLabels = map[string]string{"chair": "Facilitator", "ba": "Business analyst", "arch": "Architect", "qa": "Quality reviewer", "api": "API contract specialist", "scenario": "Scenario analyst", "data": "Data specialist", "security": "Security specialist", "ux": "UX designer", "dev": "Developer", "review": "Reviewer", "docs": "Documenter"}
 	}
+	title := m.Title
 	var rows []string
+	if m.Scope == "daily" {
+		if started, err := time.Parse(time.RFC3339, m.Started); err == nil {
+			if title == "دیلی • گزارش دیروز" || title == "Daily • yesterday" {
+				title = meetingDailyTitle(started, en)
+			}
+			label := "تاریخ برگزاری"
+			if en {
+				label = "Meeting date"
+			}
+			rows = append(rows, label+" · "+meetingDailyDate(started, en))
+		}
+		if reviewed, err := time.ParseInLocation(time.DateOnly, m.Day, meetingClock); err == nil {
+			label := "تاریخ مورد بررسی"
+			if en {
+				label = "Reviewed date"
+			}
+			rows = append(rows, label+" · "+meetingDailyDate(reviewed, en))
+		}
+	}
 	for i, turn := range m.Messages {
 		name := labels[turn.Role]
 		if name == "" {
@@ -306,7 +326,7 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	for _, doc := range m.Documents {
 		rows = append(rows, labels["approved"]+" · "+doc.Title+"\n"+doc.Text)
 	}
-	return meetingDocument{Title: m.Title, Text: strings.Join(rows, "\n\n")}
+	return meetingDocument{Title: title, Text: strings.Join(rows, "\n\n")}
 }
 
 // Self-contained on a workstation without an installed Persian font or network.
