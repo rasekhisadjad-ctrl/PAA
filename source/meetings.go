@@ -844,7 +844,7 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 	}
 	rules += " Use plain language, never JSON keys, enum codes, indexes or internal role IDs in prose. Describe evidence by human title. In Persian use everyday short sentences and Persian equivalents. For a handoff, address a colleague by name and append the ask tag. The application handles invitations and attaches approved documents. Draft requested changes directly without claiming they were saved. If asked to explain to another participant, speak to them, do not speak on their behalf."
 	if m.dailyFloor(role) {
-		rules += " Daily stand-up. Give a brief update about yesterday supported by evidence, respond to ANY earlier colleague by name, or combine both. One clear idea, up to two sentences. Do not recite totals again. If there is no recorded work, respond to a useful earlier point or offer one check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
+		rules += " Daily stand-up. Give one brief update about yesterday supported by evidence, respond to one earlier colleague by name, or combine both. Use at most two short sentences and one idea per sentence. Never repeat another speaker's full wording, totals or already-settled point. Add only a new fact, blocker, change or next step. If there is no recorded work, respond to one useful earlier point or offer one concrete check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
 	}
 	raw, limit := m.meetingPrompt(role, evidence)
 	enterprise := c.Mode == "ENTERPRISE_CHAT"
