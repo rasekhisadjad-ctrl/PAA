@@ -261,6 +261,7 @@ func meetingWord(title, text string, en, dotin bool) ([]byte, error) {
 	}
 	return buf.Bytes(), nil
 }
+// Meeting transcript keeps accountability status explicit for exported daily reports.
 func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 	lang := "fa"
 	labels := map[string]string{"host": "میزبان", "minutes": "پیش‌نویس صورت‌جلسه", "decision": "تصمیم میزبان", "task": "اقدام", "owner": "مسئول", "due": "موعد", "done": "انجام شد", "open": "باز", "carried": "پیگیری اقدام قبلی", "status": "وضعیت", "approved": "مستند تأییدشده", "other": "جلسه"}
