@@ -1,28 +1,91 @@
 {
   "requirements": [
     {
+      "requirement": "FR-014",
+      "task": "T031",
+      "code": [
+        "source/web/meetings.js",
+        "source/meeting_documents.go",
+        "source/meetings.go"
+      ],
+      "tests": [
+        "TestDailyDatedTitle",
+        "TestMeetingTranscriptRoles",
+        "TestDailyAccountableActions"
+      ]
+    },
+    {
       "requirement": "FR-013",
       "task": "T028",
-      "code": ["source/meeting_audio.go","source/meeting_portable.go","source/web/meetings.js","source/web/transfers.js","source/web/meeting_media.js","source/web/meeting_studio.js","source/web/meeting_stage.css","source/tests/meeting-room.test.cjs"],
-      "tests": ["TestDictationPack","TestPortableWindowsVoices"]
+      "code": [
+        "source/meeting_audio.go",
+        "source/meeting_portable.go",
+        "source/web/meetings.js",
+        "source/web/transfers.js",
+        "source/web/meeting_media.js",
+        "source/web/meeting_studio.js",
+        "source/web/meeting_stage.css",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestDictationPack",
+        "TestPortableWindowsVoices"
+      ]
     },
     {
       "requirement": "FR-012",
       "task": "T027",
-      "code": ["source/meeting_portable.go","source/meeting_studio.go","source/web/meeting_media.js"],
-      "tests": ["TestPortableWindowsVoices","TestOfflineVoiceSelection"]
+      "code": [
+        "source/meeting_portable.go",
+        "source/meeting_studio.go",
+        "source/web/meeting_media.js"
+      ],
+      "tests": [
+        "TestPortableWindowsVoices",
+        "TestOfflineVoiceSelection"
+      ]
     },
     {
       "requirement": "FR-011",
       "task": "T026",
-      "code": ["source/meetings.go","source/meeting_dialogue.go","source/meeting_schedule.go","source/meeting_documents.go","source/meeting_worker.go","source/web/meetings.js","source/web/meeting_tools.js","source/web/meeting_media.js"],
-      "tests": ["TestDailyNamedFloor", "TestMeetingTranscript", "TestMeetingEnterpriseTransport"]
+      "code": [
+        "source/meetings.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_schedule.go",
+        "source/meeting_documents.go",
+        "source/meeting_worker.go",
+        "source/web/meetings.js",
+        "source/web/meeting_tools.js",
+        "source/web/meeting_media.js"
+      ],
+      "tests": [
+        "TestDailyNamedFloor",
+        "TestMeetingTranscript",
+        "TestMeetingEnterpriseTransport"
+      ]
     },
     {
       "requirement": "FR-010",
       "task": "T025",
-      "code": ["source/meeting_portable.go", "source/web/transfers.js", "source/web/meetings.js", "source/web/app.js", "source/web/meeting_stage.css", "source/web/index.html", "source/web/meeting_tools.js", "source/web/export_identity.js", "source/web/database_ui_v180.js", "source/web/assistant.js", "source/web/swagger_compare.js", "source/web/verification.js"],
-      "tests": ["TestSpeechTransferProgress", "TestSpeechTransferFailure", "TestSpeechTransferStream"]
+      "code": [
+        "source/meeting_portable.go",
+        "source/web/transfers.js",
+        "source/web/meetings.js",
+        "source/web/app.js",
+        "source/web/meeting_stage.css",
+        "source/web/index.html",
+        "source/web/meeting_tools.js",
+        "source/web/export_identity.js",
+        "source/web/database_ui_v180.js",
+        "source/web/assistant.js",
+        "source/web/swagger_compare.js",
+        "source/web/verification.js"
+      ],
+      "tests": [
+        "TestSpeechTransferProgress",
+        "TestSpeechTransferFailure",
+        "TestSpeechTransferStream"
+      ]
     },
     {
       "requirement": "FR-009",
