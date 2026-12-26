@@ -84,6 +84,8 @@ const paaMeetings=(()=>{
    .replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
   const prose=turn=>keys.includes(turn.role)||turn.role==='minutes'?readable(turn.text):String(turn.text||'');
  const micSetupLabel=()=>L('دریافت یا ترمیم میکروفون','Set up microphone pack');
+ const dayText=(date,locale)=>date.toLocaleDateString(locale==='fa'?'fa-IR':'en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const dailyTitle=()=>{const today=new Date(),previous=new Date(today);previous.setDate(today.getDate()-1);return L('دیلی • '+dayText(today,'fa')+' • گزارش '+dayText(previous,'fa'),'Daily • '+dayText(today,'en')+' • report for '+dayText(previous,'en'));};
  async function setupVoices(root,button,locale,dictation=false){
   if(button.disabled)return false;
   button.disabled=true;
@@ -105,7 +107,7 @@ const paaMeetings=(()=>{
    const selected=cs.find(c=>c.id===p.connectionId);
    if(!selected||!p.model){go('/settings');meetingNotice(document.body,L('پایین تنظیمات، مدل جلسه را انتخاب و ذخیره کن.','Save a meeting model at the bottom of Settings.'));return}
    meetingStudio.ring();
-   const m=await post('/meetings',{title:L('دیلی • گزارش دیروز','Daily • yesterday'),roles:keys.slice(),profiles:p.profiles,scope:'daily',workspaceWide:true,teamId:0,locale:L('fa','en'),connectionId:p.connectionId,model:p.model,consent:true,budget:-1,autonomous:true});
+   const m=await post('/meetings',{title:dailyTitle(),roles:keys.slice(),profiles:p.profiles,scope:'daily',workspaceWide:true,teamId:0,locale:L('fa','en'),connectionId:p.connectionId,model:p.model,consent:true,budget:-1,autonomous:true});
    if(session!==token()||workspace!==sessionStorage.getItem('paa_workspace'))return;
    entry=m.id;go('/meetings?room='+m.id);
   }catch(err){meetingNotice(document.body,L(err.message,'Could not start the stand-up. Check workspace access and meeting settings.'))}
