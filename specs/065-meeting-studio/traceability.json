@@ -9,9 +9,9 @@
         "source/meetings.go"
       ],
       "tests": [
-        "TestDailyDatedTitle",
-        "TestMeetingTranscriptRoles",
-        "TestDailyAccountableActions"
+        "TestMeetingTranscript",
+        "TestDailyNamedFloor",
+        "TestStudioConversationalTurns"
       ]
     },
     {
