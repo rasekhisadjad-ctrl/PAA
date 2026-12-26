@@ -21,9 +21,17 @@ type meetingVote struct {
 	At     string `json:"at"`
 }
 type meetingTask struct {
- ID string `json:"id"`; Text string `json:"text"`; Owner string `json:"owner"`; Due string `json:"due"`; Done bool `json:"done"`
- Status string `json:"status,omitempty"`; Evidence string `json:"evidence,omitempty"`; Reported string `json:"reported,omitempty"`; Attempts int `json:"attempts,omitempty"`
- SourceRoom string `json:"sourceRoom,omitempty"`; SourceTask string `json:"sourceTask,omitempty"`
+	ID string `json:"id"`
+	Text string `json:"text"`
+	Owner string `json:"owner"`
+	Due string `json:"due"`
+	Done bool `json:"done"`
+	Status string `json:"status,omitempty"`
+	Evidence string `json:"evidence,omitempty"`
+	Reported string `json:"reported,omitempty"`
+	Attempts int `json:"attempts,omitempty"`
+	SourceRoom string `json:"sourceRoom,omitempty"`
+	SourceTask string `json:"sourceTask,omitempty"`
 }
 type meetingLive struct {
 	Recipients    []string                  `json:"recipients,omitempty"`
