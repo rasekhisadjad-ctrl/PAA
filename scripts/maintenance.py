@@ -230,7 +230,7 @@ def smoke():
     revision = git('rev-parse','HEAD')
     binary = ROOT/'dist/ProductAnalysisAgent.exe'
     report = {'revision':revision,'version':read_version(),'success':False,
-              'scope':'native Windows startup/SQLite/health only; not VDI, UI or live provider acceptance'}
+              'scope':'Windows background and foreground EXE, SQLite restart, health and HTML; excludes visible browser, VDI and live AI'}
     with tempfile.TemporaryDirectory(prefix='paa-native-') as temporary:
         root = Path(temporary)
         shutil.copyfile(binary,root/binary.name)
@@ -238,25 +238,36 @@ def smoke():
             sock.bind(('127.0.0.1',0));port = sock.getsockname()[1]
         env = dict(os.environ,PAA_DATA_HOME=str(root/'disposable-data'),
                    PAA_BIND='127.0.0.1:'+str(port),PAA_SWAGGER_AUTO='0')
-        process = subprocess.Popen([str(root/binary.name),'--background'],env=env,cwd=root)
+        base = 'http://127.0.0.1:'+str(port)
         try:
-            for _ in range(100):
-                if process.poll() is not None:
-                    raise ValueError('Native application exited before health was ready')
+            for args in (['--background'], []):
+                mode = 'background' if args else 'direct'
+                process = subprocess.Popen([str(root/binary.name), *args],env=env,cwd=root)
                 try:
-                    with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/api/health',timeout=.5) as response:
-                        health = json.load(response)
-                    if health.get('version') != read_version() or not (root/'disposable-data/paa.db').is_file():
-                        raise ValueError('Native health/version/SQLite check failed')
-                    report['success'] = True
-                    report['exeSHA256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
-                    return
-                except OSError:
-                    time.sleep(.15)
-            raise ValueError('Native health readiness timed out')
+                    deadline = time.monotonic() + 30
+                    while time.monotonic() < deadline:
+                        if process.poll() is not None:
+                            raise ValueError(mode+' application exited before health was ready')
+                        try:
+                            with urllib.request.urlopen(base+'/api/health',timeout=.5) as response:
+                                health = json.load(response)
+                            break
+                        except OSError:
+                            time.sleep(.15)
+                    else:
+                        raise ValueError(mode+' health readiness timed out')
+                    if health.get('version') != read_version() or health.get('status') != 'ok' or not (root/'disposable-data/paa.db').is_file():
+                        raise ValueError(mode+' health/version/SQLite check failed')
+                    with urllib.request.urlopen(base+'/',timeout=5) as page:
+                        if b'<html' not in page.read().lower():
+                            raise ValueError(mode+' HTML unavailable')
+                    print(mode+' Windows EXE: health, SQLite and HTML passed',flush=True)
+                finally:
+                    if process.poll() is None:
+                        process.terminate();process.wait(timeout=10)
+            report['success'] = True
+            report['exeSHA256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
         finally:
-            if process.poll() is None:
-                process.terminate();process.wait(timeout=10)
             write_json(ROOT/'.artifacts/native-smoke.json',report)
 
 

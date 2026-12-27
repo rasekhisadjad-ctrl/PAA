@@ -1,4 +1,6 @@
-# Meeting studio 3.1.2
+# Meeting studio 3.1.5
+
+- **FR-015** Opening the Windows EXE directly must expose startup progress before storage work, offer a manual address if the browser fails to appear, and protect existing profile data.
 
 - **FR-010** Display centered live speech provisioning progress above previous notices with bytes, stage, elapsed time, speed and an estimate when measurable. Support cancellation, safe recovery and localized errors. Keep progress updates flowing during upstream waits without increasing the byte count. Show progress on shared foreground loading and file transfers.
 

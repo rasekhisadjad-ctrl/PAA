@@ -8,11 +8,11 @@ import (
 	"runtime"
 )
 
-func openBrowser(url string) {
+func openBrowser(url string) bool {
 	if runtime.GOOS == "darwin" {
-		_ = exec.Command("open", url).Start()
+		return exec.Command("open", url).Start() == nil
 	} else {
-		_ = exec.Command("xdg-open", url).Start()
+		return exec.Command("xdg-open", url).Start() == nil
 	}
 }
 func fatalUI(msg string) { fmt.Println(msg) }

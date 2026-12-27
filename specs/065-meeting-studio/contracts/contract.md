@@ -1,5 +1,7 @@
 # Meeting studio
 
+During local initialization GET / shows elapsed time and a fixed stage label. Health returns 503 until the real routes are ready. Other API requests remain unavailable. A duplicate launch may reuse only a matching PAA version. Background startup never opens a browser. Keep the profile authoritative even when legacy media exist.
+
 Start is a deliberate action with visible destination. Budget -1 means no room spending limit. An explicitly selected audience always wins. Only an authorized host may add a new advisor or approve a write. Notifications expose authorized results to the owner only.
 
 Accepting a call opens a separate private room using the configured model and the named advisor. The host sees the destination first. The opening question uses at most 3200 characters of the approved document plus the selected room source. No microphone capture starts automatically.

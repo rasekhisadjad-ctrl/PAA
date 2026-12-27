@@ -1,6 +1,12 @@
 {
   "requirements": [
     {
+      "requirement": "FR-015",
+      "task": "T032",
+      "code": ["source/main.go", "source/launch.go", "source/platform_windows.go", "source/platform_other.go", "source/storage_home_v180.go", "source/store.go", "scripts/maintenance.py"],
+      "tests": ["TestLocalLaunchGate", "TestLocalLaunchIdentity", "TestLegacyMediaStaysInProfile", "TestBrowserLaunchFallback", "TestLegacyLookupIndex"]
+    },
+    {
       "requirement": "FR-014",
       "task": "T031",
       "code": [
