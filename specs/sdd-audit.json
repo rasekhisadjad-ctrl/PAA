@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Show local startup before SQLite, verify browser handoff and smoke-test foreground Windows 3.1.5",
-  "reviewedAt": "2026-12-27T05:55:14Z",
+  "reason": "Record 3.1.5 Windows launch evidence and pending VDI verification",
+  "reviewedAt": "2026-12-27T05:59:51Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "c1c2a1fa420995ecd29bfde256119c0dec88abe63bf8f842afba2379c884e549",
+    "WORKBOARD.md": "977fdd89b8417d59f829d6ef6361597019e75fa8ae9d832b040f0da1cab4c5e7",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
