@@ -31,11 +31,36 @@ func preparePersistentData(root string) (string, error) {
 	if _, err := os.Stat(legacy); os.IsNotExist(err) {
 		return dest, os.MkdirAll(dest, 0700)
 	}
-	// The package is portable: opening the existing data tree is immediate and
-	// avoids copying potentially huge recordings/attachments before the UI appears.
-	// The legacy directory is never deleted or modified.
-	return legacy, nil
+	// The package is portable: if recordings/attachments are present, opening the
+	// existing tree is immediate instead of copying gigabytes before the UI appears.
+	// Small legacy trees still use the verified profile migration path below.
+	if legacyHasLargeMedia(legacy) {
+		return legacy, nil
+	}
 }
+func legacyHasLargeMedia(root string) bool {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return false
+	}
+	mediaDirs := map[string]bool{
+		"audio": true, "recordings": true, "meeting-audio": true,
+		"meeting_audio": true, "media": true, "attachments": true,
+	}
+	for _, entry := range entries {
+		name := strings.ToLower(entry.Name())
+		if entry.IsDir() && mediaDirs[name] {
+			return true
+		}
+		for _, ext := range []string{".wav", ".mp3", ".ogg", ".webm", ".mp4", ".m4a"} {
+			if strings.HasSuffix(name, ext) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func migrateLegacyFiles(from, to string) error {
 	return filepath.Walk(from, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
