@@ -1,7 +1,7 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review specialist action drafts, consent/usage gates, scoped daily carry-over, bilingual UI/export and 3.1.6 candidate tests",
-  "reviewedAt": "2026-12-27T11:32:56.491335+00:00",
+  "reason": "Record successful 3.1.6 candidate checks and keep real provider and VDI acceptance open",
+  "reviewedAt": "2026-12-27T11:37:58.157414+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "3bf717f5d2d1a0df12fcef8d8e0b825b62e5b55417affa05df24c8b375533f7e",
+    "WORKBOARD.md": "668cf2b25eb8a21b928d1937b145787fb6665ae44efbe68bb3f66836c44eb67d",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -711,7 +711,7 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "dcd396a65720e03af715a345a2b27dd204c6d4a096fbd1142030fa003e4d4dc2",
     "specs/065-meeting-studio/contracts/contract.md": "a6a14c69d2e5052a496d97d64283edfee19d6f014c35f570e48a88bc123b79ca",
-    "specs/065-meeting-studio/convergence-report.md": "8bc2191bc7965137460e1246486372618624dfacfcee4b42cdeed27216ba5871",
+    "specs/065-meeting-studio/convergence-report.md": "d2acea212ad0487ecefddee32f3613bf2bf96bba77421c8a987832cd438e876b",
     "specs/065-meeting-studio/plan.md": "21acd085bd376313f2ec43bc5c1a76504a069223fe32376ea94bbf4aea6d3711",
     "specs/065-meeting-studio/spec.md": "cd4c7ac07fa40c947c4a988ca07c7f1c92690d912506bd1c3a7c258686f6e09b",
     "specs/065-meeting-studio/tasks.md": "a08bfb70881e9dbab80961b1496e163834328df08cc84932a36dfdfeeec8b8d9",
