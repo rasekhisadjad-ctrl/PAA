@@ -97,12 +97,30 @@ const {chromium} = require('playwright');
         return room.id;
       }, locale);
       await page.locator('.mt-stage').waitFor();
-      const actionSummary=page.locator('[data-m=desk] summary').filter({hasText:locale==='fa'?'اقدامات و پیگیری':'Actions and follow-up'});
       const openActions=async()=>{
         await page.locator('[data-do=files]').click();
-        await actionSummary.click();
+        await page.locator('[data-m=actionList][open]').waitFor();
       };
+      const mediaRequests=[];
+      page.on('request',req=>{
+        if(/\/api\/meetings\/(voice|transcribe)/.test(req.url()))mediaRequests.push(req.url());
+      });
+      assert.equal(await page.locator('.mt-stage [data-device], .mt-stage video, .mt-stage [data-do=focusSpeaker]').count(),0);
+      await page.setViewportSize({width:1440,height:900});
+      assert(await page.locator('.mt-thread').evaluate(el=>el.getBoundingClientRect().right<=document.querySelector('.mt-floor').getBoundingClientRect().left));
       await page.setViewportSize({width:locale==='fa'?390:1440,height:900});
+      const composer=page.locator('[data-m=input]');
+      await composer.fill('Fixture writer input');
+      const hostFrame=page.locator('[data-stage-role=host].mt-active .mt-turn-text');
+      await hostFrame.filter({hasText:'Fixture writer input'}).waitFor();
+      await page.locator('[data-m=who]').selectOption('qa');
+      await page.locator('[data-do=ask]').click();
+      const writer=page.locator('[data-stage-role=qa].mt-active .mt-turn-text');
+      await writer.filter({hasText:'Fixture turn answer.'}).waitFor();
+      await page.locator('[data-m=log]').getByText('Fixture writer input',{exact:true}).waitFor();
+      await page.locator('[data-m=log]').getByText('Fixture turn answer.',{exact:true}).waitFor();
+      assert.equal(await page.locator('.mt-turn-frame:not([hidden])').count(),1);
+      assert(parseFloat(await writer.evaluate(el=>getComputedStyle(el).fontSize))>=18);
       await openActions();
       await page.locator('[data-m=taskText]').fill('Fixture action evidence');
       await page.locator('[data-m=taskOwner]').fill('qa');
@@ -127,7 +145,7 @@ const {chromium} = require('playwright');
       const review=await page.evaluate(id=>get('/meetings/'+id),id);
       assert.equal(review.tasks[0].done,false);
       assert.equal(review.tasks[0].status,'in_progress');
-      assert.equal(review.usage.totalTokens,370);
+      assert.equal(review.usage.totalTokens,740);
       await page.locator('[data-do=toggle-0]').waitFor();
       page.once('dialog',d=>d.accept('Synthetic completion evidence'));
       await page.locator('[data-do=toggle-0]').click();
@@ -154,14 +172,23 @@ const {chromium} = require('playwright');
         assert(bounds.document.scroll<=width+1&&bounds.stage.scroll<=bounds.stage.width+1&&bounds.drawer&&bounds.drawer.scroll<=bounds.drawer.width+1,
           'meeting containment '+locale+'/'+theme+'/'+width+': '+JSON.stringify(bounds));
       }
-      await page.locator('[data-do=back]').click();
+      page.once('dialog',d=>d.accept());
+      await page.locator('[data-do=follow-up]').click();
+      await page.waitForURL(url=>url.searchParams.has('room')&&url.searchParams.get('room')!==id);
+      await page.locator('.mt-stage').waitFor();
+      await openActions();
+      await page.locator('[data-m=priorResults] summary').click();
+      await page.locator('[data-m=priorResults]').getByText('Synthetic completion evidence',{exact:true}).waitFor();
+      assert.equal(mediaRequests.length,0);
+      await page.locator('.mt-drawer:not([hidden]) [data-do=dismiss]').click();
+      await page.locator('[data-do=exitRoom]').click();
       await page.locator('.logout').waitFor();
       await page.locator('.logout').focus();
       assert.equal(await page.locator('.logout').evaluate(el => el === document.activeElement), true);
       await page.keyboard.press('Enter');
       await page.locator('#authForm').waitFor();
       assert.deepEqual(errors, []);
-      cases.push({locale, theme, widths: [1440, 390], keyboard: true, invalidLogin: true, emptyDashboard: true, meetingActionReview: true, completionPersisted: true});
+      cases.push({locale, theme, widths: [1440, 390], keyboard: true, invalidLogin: true, emptyDashboard: true, meetingActionReview: true, completionPersisted: true, writerFrame: true, followUpEvidence: true, noMedia: true});
       await context.close();
     }
     fs.writeFileSync(process.env.PAA_BROWSER_REPORT, JSON.stringify({result: 'PASS', cases,

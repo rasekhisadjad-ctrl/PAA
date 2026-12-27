@@ -3,10 +3,10 @@ package main
 import (
 	"encoding/json"
 	"io"
-	"strings"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -40,14 +40,22 @@ func TestRepositoryBrowserFixture(t *testing.T) {
 	// The only allowed provider here is a loopback fixture; no real calls.
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
-		if !strings.Contains(string(raw), "READ-ONLY review") || !strings.Contains(string(raw), "Fixture action evidence") || !strings.Contains(string(raw), "currentStatusCounts") {
+		request := string(raw)
+		var reply string
+		switch {
+		case strings.Contains(request, "READ-ONLY review") && strings.Contains(request, "Fixture action evidence") && strings.Contains(request, "currentStatusCounts"):
+			reply = "Fixture specialist draft."
+		case strings.Contains(request, "Fixture writer input") && strings.Contains(request, "currentStatusCounts"):
+			reply = "Fixture turn answer."
+		default:
 			t.Error("unexpected browser fixture request")
 			http.Error(w, "unexpected fixture request", http.StatusBadRequest)
 			return
 		}
 		time.Sleep(300 * time.Millisecond)
 		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, `{"status":"completed","output_text":"Fixture specialist draft.","usage":{"input_tokens":320,"output_tokens":50}}`)
+		json.NewEncoder(w).Encode(map[string]any{"status":"completed","output_text":reply,"usage":map[string]int{"input_tokens":320,"output_tokens":50}})
+
 	}))
 	defer provider.Close()
 	oldURL := analysisResponsesURL

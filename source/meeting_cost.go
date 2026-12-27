@@ -142,10 +142,10 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["addressed"] = []string{role}
 		context["answerParticipant"] = m.AskedBy
 	}
-	if first == 0 && m.Scope == "daily" && !m.Private {
+	if first == 0 && !m.Private && !m.Voting && m.Blind == 0 && (m.Scope == "daily" || m.FollowUpRoot != "") {
 		var assigned []map[string]string
 		remaining := 0
-		for _, t := range m.Tasks {
+		for _, t := range append(slices.Clone(m.PriorResults), m.Tasks...) {
 			if t.SourceRoom == "" || m.taskRole(t) != role {
 				continue
 			}
@@ -175,6 +175,15 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		}
 		context["actions"] = actions
 		context["advisoryVotes"] = m.Votes
+		if len(m.PriorResults) > 0 {
+			results := slices.Clone(m.PriorResults[:min(6, len(m.PriorResults))])
+			for i := range results {
+				results[i].Text = assistantLimitText(results[i].Text, 180)
+				results[i].Evidence = assistantLimitText(results[i].Evidence, 240)
+				results[i].ReviewDraft, results[i].SourceRoom, results[i].SourceTask = "", "", ""
+			}
+			context["priorConfirmedResults"] = results
+		}
 	}
 	if evidence != "" {
 		if len(m.Picks) > 0 && m.ReportScope == "" && m.Scope == "" {

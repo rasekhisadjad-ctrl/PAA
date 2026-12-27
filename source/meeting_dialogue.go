@@ -54,6 +54,7 @@ type meetingLive struct {
 	PreviousTasks []string                  `json:"previousTasks,omitempty"`
 	// Structured carry-over rows keep owner, due date and completion state visible in the next daily.
 	PreviousActionRows []meetingTask          `json:"previousActionRows,omitempty"`
+	PriorResults       []meetingTask          `json:"priorResults,omitempty"`
 	Draft         *meetingDocument          `json:"draft,omitempty"`
 	Documents     []meetingDocument         `json:"documents,omitempty"`
 	Decisions     []meetingDocument         `json:"documentHistory,omitempty"`
@@ -135,7 +136,7 @@ func (m *meetingRoom) roundRecipients() []string {
 }
 func (m *meetingRoom) dialogueRules(role string) string {
 	if role == "minutes" {
-		return " Provide minutes in the selected language. Separate approved decisions from ideas and votes. Include actions with dates, dissent, evidence and unresolved questions. Do not output control tags."
+		return " Write a concise outcome in the selected language. Organize it as: result for the user, decisions actually approved, recommended actions with a named owner and observable acceptance check, and remaining blockers. Use a short bullet for each. Refer to concrete evidence. Keep proposals separate from registered actions, and never invent a deadline, result or approval. Do not output control tags."
 	}
 	levels := []string{"Focus on the key decision.", "Use specialist evidence and precise source references.", "Test assumptions and edge cases.", "Give a falsifiable counterexample and explicit acceptance gate.", "Challenge the proposal as a red-team reviewer, test failure and recovery without inventing dissent."}
 	extra := " You are " + role + ". " + levels[m.Level] + " Address the previous question directly. Use only the selected language for all prose, including questions."
@@ -362,7 +363,7 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 }
 // Choose history by its original start, not by SQLite replacement rowid or a
 // mutable update time. An archive changes visibility, not action continuity.
-func (h *assistantHub) latestDailyForCarry(prefix string, m *meetingRoom) (*meetingRoom, error) {
+func (h *assistantHub) latestMeetingForCarry(prefix string, m *meetingRoom, lineage string) (*meetingRoom, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	st, err := h.db.prepare("SELECT payload FROM assistant_data WHERE k LIKE " + sqlQuote(prefix+"%") + " ORDER BY rowid DESC")
@@ -385,20 +386,28 @@ func (h *assistantHub) latestDailyForCarry(prefix string, m *meetingRoom) (*meet
 		}
 		raw, _ := st.columnValue(0).([]byte)
 		var r struct {
-			ID, Scope, ReportScope, Started, Updated string
+			ID, Scope, ReportScope, Started, Updated, FollowUpRoot string
 			TeamID, ReportTeam, AnalysisID, IncidentID int
 			WorkspaceWide, Private bool
 			VisibleTeams []int
 		}
-		if json.Unmarshal(raw, &r) != nil || r.ID == "" || r.ID == m.ID || r.Private ||
-			r.Scope != "daily" || r.TeamID != m.TeamID || r.WorkspaceWide != m.WorkspaceWide ||
-			r.ReportTeam != m.ReportTeam || r.ReportScope != m.ReportScope || r.AnalysisID != m.AnalysisID ||
-			r.IncidentID != m.IncidentID {
+		if json.Unmarshal(raw, &r) != nil || r.ID == "" || r.ID == m.ID || r.Private {
 			continue
 		}
-		if m.WorkspaceWide && (len(r.VisibleTeams) == 0 || len(r.VisibleTeams) != len(m.VisibleTeams) ||
-			slices.ContainsFunc(r.VisibleTeams, func(id int) bool { return !slices.Contains(m.VisibleTeams, id) })) {
-			continue
+		if lineage != "" {
+			if r.ID != lineage && r.FollowUpRoot != lineage {
+				continue
+			}
+		} else {
+			if r.Scope != "daily" || r.TeamID != m.TeamID || r.WorkspaceWide != m.WorkspaceWide ||
+				r.ReportTeam != m.ReportTeam || r.ReportScope != m.ReportScope || r.AnalysisID != m.AnalysisID ||
+				r.IncidentID != m.IncidentID {
+				continue
+			}
+			if m.WorkspaceWide && (len(r.VisibleTeams) == 0 || len(r.VisibleTeams) != len(m.VisibleTeams) ||
+				slices.ContainsFunc(r.VisibleTeams, func(id int) bool { return !slices.Contains(m.VisibleTeams, id) })) {
+				continue
+			}
 		}
 		started, parseErr := time.Parse(time.RFC3339, r.Started)
 		dated := parseErr == nil
@@ -433,7 +442,7 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 	if _, ok := a.meetingEvidence(u, m, false); !ok {
 		return nil
 	}
-	r, err := h.latestDailyForCarry(prefix, m)
+	r, err := h.latestMeetingForCarry(prefix, m, "")
 	if err != nil || r == nil {
 		return err
 	}
@@ -442,8 +451,20 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 	if _, ok := a.meetingEvidence(u, r, false); !ok {
 		return nil
 	}
+	m.inheritActions(r)
+	return nil
+}
+
+// Previous results are snapshots for reporting. Only unfinished rows can be edited in this room.
+func (m *meetingRoom) inheritActions(r *meetingRoom) {
+	seen := map[string]bool{}
 	for _, v := range r.Tasks {
-		if v.Done || len(m.Tasks) >= 50 || slices.ContainsFunc(m.Tasks, func(row meetingTask) bool { return row.ID == v.ID }) {
+		seen[v.ID] = true
+		if v.Done {
+			m.addPriorResult(r.ID, v)
+			continue
+		}
+		if len(m.Tasks) >= 50 || slices.ContainsFunc(m.Tasks, func(row meetingTask) bool { return row.ID == v.ID }) {
 			continue
 		}
 		carried := v
@@ -459,5 +480,43 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 			m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
 		}
 	}
-	return nil
+	for _, v := range r.PriorResults {
+		if !seen[v.ID] {
+			m.addPriorResult(r.ID, v)
+		}
+	}
+}
+
+func (m *meetingRoom) addPriorResult(room string, task meetingTask) {
+	if !task.Done || strings.TrimSpace(task.Evidence) == "" || len(m.PriorResults) >= 12 {
+		return
+	}
+	if task.SourceRoom == "" {
+		task.SourceRoom, task.SourceTask = room, task.ID
+	}
+	task.Status = "done"
+	m.PriorResults = append(m.PriorResults, task)
+}
+
+// Use the latest stored continuation of this specific topic. Never infer relatedness from a title.
+func (a *App) meetingFollowUp(h *assistantHub, prefix, id string, u *User) (*meetingRoom, string, error) {
+	var picked meetingRoom
+	if !assistantResourceID.MatchString(id) || h.load(prefix+id, &picked) != nil || picked.ID != id || picked.Private {
+		return nil, "", nil
+	}
+	if _, ok := a.meetingEvidence(u, &picked, false); !ok {
+		return nil, "", nil
+	}
+	root := picked.FollowUpRoot
+	if root == "" {
+		root = picked.ID
+	}
+	latest, err := h.latestMeetingForCarry(prefix, &meetingRoom{}, root)
+	if err != nil || latest == nil {
+		return nil, "", err
+	}
+	if _, ok := a.meetingEvidence(u, latest, false); !ok {
+		return nil, "", nil
+	}
+	return latest, root, nil
 }

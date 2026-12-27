@@ -166,7 +166,7 @@ func TestMeetingDailyChronology(t *testing.T) {
 		}}}
 	newer := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10, Archived: true,
 		meetingLive: meetingLive{Started: "2026-12-26T09:00:00Z", Tasks: []meetingTask{
-			{ID: "previous", Text: "Already resolved", Owner: "Mahsa", Status: "done", Done: true},
+			{ID: "previous", Text: "Already resolved", Owner: "Mahsa", Status: "done", Done: true, Evidence: "Confirmed in daily"},
 			{ID: "latest", Text: "Remaining action", Owner: "Mahsa", Status: "in_progress", ReviewDraft: "Scoped draft"},
 		}}}
 	private := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10,
@@ -190,6 +190,9 @@ func TestMeetingDailyChronology(t *testing.T) {
 	}
 	if got := next.Tasks[0]; got.ID != "latest" || got.SourceRoom != newer.ID || got.ReviewDraft != "Scoped draft" || got.Status != "in_progress" {
 		t.Fatal(got)
+	}
+	if len(next.PriorResults) != 1 || next.PriorResults[0].Evidence != "Confirmed in daily" {
+		t.Fatal("daily lost the completed result", next.PriorResults)
 	}
 	var saved meetingRoom
 	if h.load(prefix+newer.ID, &saved) != nil || !saved.Archived || len(saved.Tasks) != 2 || !saved.Tasks[0].Done {
@@ -263,4 +266,71 @@ func TestMeetingActionStop(t *testing.T) {
 		saved.Tasks[0].ReviewDraft != "" || saved.Tasks[0].Done || calls.Load() != 1 {
 		t.Fatal("cancelled review persisted or still active", code, string(raw))
 	}
+}
+
+func TestMeetingFollowUpResults(t *testing.T) {
+	a, tok := meetingFixture(t)
+	h, err := a.assistantHub()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prefix = "user/1/meeting/personal/0/"
+	original := meetingRoom{ID: assistantID(), Scope: "team", TeamID: 10, Roles: []string{"qa", "api"},
+		Title: "Recovery contract", Provider: "OPENAI", Budget: -1,
+		meetingChoice: meetingChoice{ConnectionID: 19, Model: "meeting"},
+		meetingLive: meetingLive{Started: "2026-12-25T09:00:00Z", Tasks: []meetingTask{
+			{ID: "covered", Owner: "Mahsa", OwnerRole: "qa", Text: "Check failed recovery", Done: true, Evidence: "Verified failed response"},
+			{ID: "next", Owner: "Nika", OwnerRole: "api", Text: "Clarify timeout", ReviewDraft: "Timeout gap", Status: "in_progress"},
+		}}}
+	if err := h.save(prefix+original.ID, original); err != nil {
+		t.Fatal(err)
+	}
+	create := func(id string, want int) meetingRoom {
+		t.Helper()
+		code, raw := dsReq(t, a, "POST", "/api/meetings", tok,
+			fmt.Sprintf(`{"followUp":%q,"teamId":20,"scope":"swagger","consent":true,"locale":"en"}`, id))
+		if code != want {
+			t.Fatal(code, string(raw))
+		}
+		var room meetingRoom
+		if code == 200 && json.Unmarshal(raw, &room) != nil {
+			t.Fatal("decode")
+		}
+		return room
+	}
+	next := create(original.ID, 200)
+	if next.FollowUpRoot != original.ID || next.TeamID != 10 || next.Scope != "team" || next.Model != "meeting" ||
+		next.Working || len(next.Pending) != 0 || len(next.Tasks) != 1 || next.Tasks[0].ReviewDraft != "Timeout gap" ||
+		len(next.PriorResults) != 1 || next.PriorResults[0].Evidence != "Verified failed response" {
+		t.Fatal("follow-up lost source or action state", next)
+	}
+	qa, _ := next.meetingPrompt("qa", "")
+	api, _ := next.meetingPrompt("api", "")
+	if !strings.Contains(qa, "Verified failed response") || strings.Contains(qa, "Timeout gap") ||
+		strings.Contains(api, "Verified failed response") || !strings.Contains(api, "Timeout gap") {
+		t.Fatal("role-scoped action evidence", qa, api)
+	}
+	if !strings.Contains(meetingTranscript(&next, true).Text, "Verified failed response") {
+		t.Fatal("missing export evidence")
+	}
+	if !next.task(meetingInput{Action: "complete", Target: "next", Text: "Checked timeout field"}) || h.save(prefix+next.ID, next) != nil {
+		t.Fatal("save subsequent result")
+	}
+	latest := create(original.ID, 200)
+	if len(latest.Tasks) != 0 || len(latest.PriorResults) != 2 || latest.PriorResults[0].Evidence != "Checked timeout field" {
+		t.Fatal("old room resurrected completed action", latest.Tasks, latest.PriorResults)
+	}
+	private := original
+	private.ID, private.Private = assistantID(), true
+	if h.save(prefix+private.ID, private) != nil {
+		t.Fatal("save private")
+	}
+	create(private.ID, 404)
+	other := original
+	other.ID, other.TeamID = assistantID(), 20
+	if h.save(prefix+other.ID, other) != nil {
+		t.Fatal("save unauthorized team")
+	}
+	create(other.ID, 404)
+	create(assistantID(), 404)
 }

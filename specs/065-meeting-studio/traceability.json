@@ -1,6 +1,26 @@
 {
   "requirements": [
     {
+      "requirement": "FR-017",
+      "task": "T035",
+      "code": [
+        "source/meetings.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_action_review.go",
+        "source/meeting_cost.go",
+        "source/web/meetings.js",
+        "source/web/meeting_studio.js",
+        "source/web/meeting_tools.js",
+        "source/web/meeting_stage.css",
+        "quality/repository-ui.browser.cjs"
+      ],
+      "tests": [
+        "TestMeetingFollowUpResults",
+        "TestMeetingDailyChronology",
+        "TestRepositoryBrowserFixture"
+      ]
+    },
+    {
       "requirement": "FR-016",
       "task": "T033",
       "code": [

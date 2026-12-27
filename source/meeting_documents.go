@@ -355,6 +355,13 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 		}
 		rows = append(rows, row)
 	}
+	for _, result := range m.PriorResults {
+		label := "نتیجهٔ تأییدشدهٔ قبلی"
+		if en {
+			label = "Prior confirmed result"
+		}
+		rows = append(rows, label+" · "+result.Owner+" · "+result.Text+"\n"+result.Evidence)
+	}
 	for _, doc := range m.Documents {
 		rows = append(rows, labels["approved"]+" · "+doc.Title+"\n"+doc.Text)
 	}

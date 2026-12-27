@@ -174,10 +174,6 @@ body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){visibility:hidden}
 .mt-immersive.mt-mini .mt-dock{gap:4px}
 .mt-immersive .mt-seat.mt-voice .mt-typing{display:none!important}
 
-@media(min-width:851px){
- .mt-immersive.mt-focus-speaker:not(.mt-mini) .mt-seats:has(.mt-voice,.mt-active){grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:start}
- .mt-immersive.mt-focus-speaker:not(.mt-mini) .mt-seats :is(.mt-voice),.mt-immersive.mt-focus-speaker:not(.mt-mini) .mt-seats:not(:has(.mt-voice)) .mt-active{order:-2;grid-column:span 2;grid-row:span 2;height:clamp(312px,45vh,44vw)}
-}
 .mt-immersive .mt-prose{margin:0;line-height:1.95;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;text-align:start;unicode-bidi:plaintext}
 .mt-immersive .mt-prose+.mt-prose{margin-block-start:.6em}
 .mt-immersive .mt-prose bdi{unicode-bidi:isolate}
@@ -289,4 +285,49 @@ body.in-meeting .main{inline-size:100%;margin:0}
  .mt-immersive:not(.mt-mini) .mt-head .mt-name{flex:1 1 190px}
  .mt-immersive:not(.mt-mini) .mt-head .mt-buttons{flex:0 1 auto;flex-wrap:wrap}
  .mt-immersive .mt-drawer{inset-inline:12px;width:auto;max-inline-size:none}
+}
+
+/* Text and portrait share a card. The transcript remains physically left on wide screens. */
+.mt-immersive .mt-grid-live{direction:ltr;grid-template-areas:"thread floor";grid-template-columns:clamp(300px,32vw,450px) minmax(0,1fr)}
+.mt-immersive .mt-floor{grid-area:floor}
+.mt-immersive .mt-thread{grid-area:thread}
+.mt-immersive .mt-seats{align-content:start}
+.mt-immersive .mt-seat[data-stage-role].mt-active{
+ order:-2;grid-area:auto / 1 / span 1 / -1;display:grid;align-content:center;align-items:start;
+ grid-template-columns:clamp(64px,14vw,144px) minmax(0,1fr);column-gap:clamp(10px,2vw,20px);
+ row-gap:4px;padding:clamp(12px,2vw,22px);height:auto;min-height:165px;
+ container-type:normal;background:#17283d;color:#eef8ff;outline:2px solid var(--mc,#74ecd4);outline-offset:-2px;
+}
+.mt-immersive .mt-seat[data-stage-role].mt-active::after{content:none}
+.mt-immersive .mt-seat.mt-active :is(.mt-ai,.mt-listening),.mt-immersive .mt-host.mt-active>small{display:none}
+.mt-immersive .mt-seat[data-stage-role].mt-active :is(.mt-real,.mt-portrait){
+ position:relative!important;grid-column:1;grid-row:1 / 4;align-self:start;z-index:0;
+ width:100%!important;height:auto!important;aspect-ratio:1;border-radius:12px!important;margin:0!important;
+}
+.mt-immersive .mt-seat[data-stage-role].mt-active :is(b,.mt-role-label,.mt-turn-frame){grid-column:2;text-align:start;min-width:0}
+.mt-immersive .mt-seat[data-stage-role].mt-active b{font-size:clamp(16px,1.7vw,22px)}
+.mt-immersive .mt-seat.mt-minutes-seat.mt-active{grid-template-columns:minmax(0,1fr);min-height:0}
+.mt-immersive .mt-seat.mt-minutes-seat.mt-active :is(b,.mt-turn-frame){grid-column:1}
+.mt-turn-frame{margin-block-start:5px;padding-block-start:7px;border-top:1px solid #879db580}
+.mt-turn-frame small{color:#c6e8f4;font-size:12px}
+.mt-turn-text{
+ max-block-size:clamp(110px,29vh,300px);overflow:auto;white-space:pre-wrap;
+ overflow-wrap:anywhere;line-height:1.75;font-size:clamp(18px,2vw,25px);text-align:start;font-weight:600;
+}
+.mt-immersive .mt-seat.mt-active .mt-role-label{font-size:13px}
+[data-theme=dotin] .mt-immersive .mt-seat[data-stage-role].mt-active{background:#fff;color:#123629}
+[data-theme=dotin] .mt-immersive .mt-seat[data-stage-role].mt-active :is(b,span){color:#123629!important;text-shadow:none}
+[data-theme=dotin] .mt-immersive .mt-seat[data-stage-role].mt-active .mt-turn-frame small{color:#375c4b!important;text-shadow:none}
+.mt-immersive.mt-mini .mt-seat[data-stage-role].mt-active{grid-template-columns:minmax(0,1fr);min-width:min(100%,276px);max-width:100%;height:auto}
+.mt-immersive.mt-mini .mt-seat.mt-active :is(.mt-real,.mt-portrait){display:none}
+.mt-immersive.mt-mini .mt-seat.mt-active :is(b,.mt-turn-frame){grid-column:1}
+.mt-immersive.mt-mini .mt-seat.mt-host.mt-active{display:grid}
+.mt-immersive.mt-mini .mt-turn-text{font-size:16px;max-block-size:90px}
+.mt-outcome .mt-item{margin-block:10px}
+.mt-outcome h3{margin-block:0 6px}
+@media(max-width:850px){
+ .mt-immersive .mt-seats:has(.mt-active){max-height:54vh}
+ .mt-immersive .mt-seat[data-stage-role].mt-active{grid-template-columns:64px minmax(0,1fr);min-height:135px}
+ .mt-immersive .mt-seat.mt-minutes-seat.mt-active{grid-template-columns:minmax(0,1fr)}
+ .mt-immersive .mt-dock{z-index:4}
 }

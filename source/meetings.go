@@ -46,6 +46,7 @@ type meetingMessage struct {
 	At   string `json:"at"`
 }
 type meetingRoom struct {
+	FollowUpRoot      string                  `json:"followUpRoot,omitempty"`
 	RequireHostEnd    bool                    `json:"requireHostEnd,omitempty"`
 	DocumentRequest   bool                    `json:"documentRequest,omitempty"`
 	WorkspaceWide     bool                    `json:"workspaceWide,omitempty"`
@@ -103,6 +104,7 @@ type meetingRoom struct {
 	Updated     string           `json:"updated"`
 }
 type meetingInput struct {
+	FollowUp         string                    `json:"followUp,omitempty"`
 	DocumentRequest  bool                      `json:"documentRequest,omitempty"`
 	WorkspaceWide    bool                      `json:"workspaceWide,omitempty"`
 	Autonomous       bool                      `json:"autonomous,omitempty"`
@@ -310,6 +312,7 @@ func (h *assistantHub) meetingList(prefix string) ([]meetingRoom, error) {
 			m.Votes = nil
 			m.PreviousTasks = nil
 			m.PreviousActionRows = nil
+			m.PriorResults = nil
 			m.Profiles = nil
 			out = append(out, m)
 		}
@@ -386,6 +389,30 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 	var m meetingRoom
 	now := func() string { return time.Now().UTC().Format(time.RFC3339) }
 	if id == "" {
+		var previous *meetingRoom
+		var lineage string
+		if in.FollowUp != "" {
+			if !in.Consent || u.Role == "VIEWER" {
+				jsonError(w, 403, "ساخت جلسهٔ پیگیری مجاز نیست")
+				return
+			}
+			previous, lineage, err = a.meetingFollowUp(h, prefix, in.FollowUp, u)
+			if err != nil {
+				jsonError(w, 500, "خواندن جلسهٔ قبلی ممکن نشد")
+				return
+			}
+			if previous == nil {
+				jsonError(w, 404, "جلسهٔ قابل پیگیری پیدا نشد")
+				return
+			}
+			in = meetingInput{
+				meetingChoice: previous.meetingChoice, Title: previous.Title, Roles: previous.Roles,
+				Consent: true, Locale: in.Locale, Profiles: previous.Profiles, Level: previous.Level,
+				AnalysisID: previous.AnalysisID, Scope: previous.Scope, TeamID: previous.TeamID,
+				WorkspaceWide: previous.WorkspaceWide, Picks: previous.Picks,
+				SwaggerVersionID: previous.SwaggerVersionID, Budget: previous.Budget,
+			}
+		}
 		c, ok := a.meetingConnection(u, in.meetingChoice)
 		if !ok || !in.Consent || !meetingValidProfiles(in.Profiles) || in.Level < 0 || in.Level > 4 || in.Private && len(in.Roles) != 1 || in.Title == "" || len(in.Roles) < 1 || len(in.Roles) > 12 {
 			jsonError(w, 422, "اتصال، اعضا، موضوع و مجوز ارسال را بررسی کنید")
@@ -428,6 +455,15 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			m.prepareRound(meetingInput{Action: "ask"})
 		}
 		m.Profiles = in.Profiles
+		if previous != nil {
+			m.FollowUpRoot = lineage
+			m.VisibleTeams = slices.Clone(previous.VisibleTeams)
+			m.ReportTeam, m.ReportScope, m.ReportDay = previous.ReportTeam, previous.ReportScope, previous.ReportDay
+			m.IncidentID, m.IncidentStamp = previous.IncidentID, previous.IncidentStamp
+			m.Fingerprint = previous.Fingerprint
+			m.ChangePicks = slices.Clone(previous.ChangePicks)
+			m.inheritActions(previous)
+		}
 		if in.Budget != 0 && !m.setBudget(in.Budget) {
 			jsonError(w, 422, "بودجه توکن نامعتبر است")
 			return
@@ -438,7 +474,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			if in.Title == "جلسهٔ روزانه" || in.Title == "Daily stand-up" {
 				m.Title = meetingDailyTitle(stamp, in.Locale == "en")
 			}
-			if a.carryTasks(h, prefix, u, &m) != nil {
+			if previous == nil && a.carryTasks(h, prefix, u, &m) != nil {
 				jsonError(w, 500, "خواندن اقدامات قبلی ممکن نشد")
 				return
 			}
@@ -832,7 +868,10 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 	}
 	rules += " Use plain language, never JSON keys, enum codes, indexes or internal role IDs in prose. Describe evidence by human title. In Persian use everyday short sentences and Persian equivalents. For a handoff, address a colleague by name and append the ask tag. The application handles invitations and attaches approved documents. Draft requested changes directly without claiming they were saved. If asked to explain to another participant, speak to them, do not speak on their behalf."
 	if m.dailyFloor(role) {
-		rules += " Daily stand-up. Give one brief update about yesterday supported by evidence, respond to one earlier colleague by name, or combine both. Use at most two short sentences and one idea per sentence. First check lastStandupOpenTasks for your commitments. An AI review draft is a suggestion, not verified execution; report its actual finding as a draft and say what remains. Host evidence is not your own work. Do not claim completion from a draft. If more actions remain, give a short next step. Do not claim completion without evidence. Never repeat another speaker's full wording, totals or already-settled point. Add only a new fact, blocker, change or next step. If there is no recorded work, respond to one useful earlier point or offer one concrete check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
+		rules += " Daily stand-up. Give one brief update about yesterday supported by evidence, respond to one earlier colleague by name, or combine both. Use at most two short sentences and one idea per sentence. First check lastStandupOpenTasks for your commitments. Report the concrete result, evidence or blocker. Credit host-confirmed evidence to the record and identify AI outputs as drafts awaiting confirmation. Give a specific next step for open work. Do not claim completion without evidence. Never repeat another speaker's full wording, totals or already-settled point. Add only a new fact, blocker, change or next step. If there is no recorded work, respond to one useful earlier point or offer one concrete check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
+	}
+	if role != "minutes" && !m.Private && !m.Voting && m.Blind == 0 && (m.FollowUpRoot != "" || len(m.PriorResults) > 0) {
+		rules += " For an assigned prior commitment, report its recorded finding, verification or blocker and the next step. Do not repeat the whole history or invent work."
 	}
 	raw, limit := m.meetingPrompt(role, evidence)
 	return a.meetingModelRequest(ctx, c, u, m, rules, raw, limit)

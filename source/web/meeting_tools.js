@@ -18,8 +18,9 @@ const meetingTools=(()=>{
    const tasks=arr(m.tasks).map(t=>[t.done?'✓':'○',t.text,t.owner,t.due,t.reviewDraft?L('پیش‌نویس بررسی (نه تأیید انجام)','Review draft (not confirmed completion)')+': '+t.reviewDraft:''].filter(Boolean).join(' · '));
    return [[m.started?.slice(0,10),user()?.fullName,m.provider,m.model,m.source].filter(Boolean).join(' · '),participants,minutes?prose(minutes):turns.slice(-6).map(t=>name(t.role)+' — '+prose(t)).join('\n'),decisions.length?L('تصمیم‌های میزبان','Host decisions')+'\n'+decisions.join('\n'):'',tasks.length?L('اقدامات','Actions')+'\n'+tasks.join('\n'):''].filter(Boolean).join('\n\n');
   };
-  panel.innerHTML=`<section class="mt-report"><strong>${L('دریافت فایل جلسه','Download meeting')}</strong>
-  <div class="mt-bar">${btn('report-html',L('نسخهٔ آفلاین با فونت سامانه','Offline with app font'),'primary')}${btn('report-docx','Word')}${btn('report-pdf','PDF')}</div></section>
+  panel.innerHTML=`<section class="mt-outcome" data-m="outcome"></section>
+  <details class="mt-report"><summary>${L('دریافت فایل جلسه','Download meeting')}</summary>
+  <div class="mt-bar">${btn('report-html',L('نسخهٔ آفلاین با فونت سامانه','Offline with app font'),'primary')}${btn('report-docx','Word')}${btn('report-pdf','PDF')}</div></details>
   <details data-m="docs"><summary>${L('مستندات و تأیید تغییر','Documents and approval')}</summary>
    <div data-m="approved"></div>
    <div data-m="editor">
@@ -29,11 +30,12 @@ const meetingTools=(()=>{
    ${field(L('متن قابل ویرایش','Editable content'),'<textarea data-m="docText" dir="auto" rows="8" maxlength="18000"></textarea>')}
    <div class="mt-bar">${btn('prefill',L('از گفتگو و جمع‌بندی','Use discussion and minutes'))}${btn('preview',L('پیش‌نمایش تغییر','Preview change'),'primary')}</div></div>
    <div data-m="diff"></div><div data-m="versions"></div></details>
-   <details><summary>${L('اقدامات و پیگیری','Actions and follow-up')}</summary>
+   <details data-m="actionList" open><summary>${L('اقدامات و پیگیری','Actions and follow-up')}</summary>
+   <div data-m="priorResults"></div>
    <div data-m="tasks"></div><div data-m="actionProgress" role="status" aria-live="polite" hidden></div>
    <div data-m="newTask">${field(L('اقدام','Action'),'<input data-m="taskText" maxlength="500">')}
    <div class="mt-grid">${field(L('مسئول','Owner'),'<input data-m="taskOwner" maxlength="80" list="mt-action-owners"><datalist id="mt-action-owners" data-m="actionOwners"></datalist>')}${field(L('موعد','Due'),'<input type="date" data-m="taskDue">')}</div>
-   ${btn('task',L('ثبت اقدام','Add action'))}</div></details>
+   ${btn('task',L('ثبت اقدام','Add action'))}${btn('task-and-review',L('ثبت و بررسی با مسئول','Assign and review'))}</div></details>
    <div data-m="votes"></div>`;
   el('docTitle').value=read().title;
   let reviews=[];
@@ -75,31 +77,64 @@ const meetingTools=(()=>{
     (locked?'':`<div class="mt-bar">${btn('approve',L('تأیید و اعمال','Approve and apply'),'primary')}${btn('revise',L('ویرایش','Edit'))}${btn('reject',L('رد','Reject'))}</div>`):'';
    el('versions').innerHTML=arr(m.documentHistory).slice().reverse().map(v=>`<details><summary>${esc(v.title)} · ${v.state==='approved'?L('اعمال شد','Applied'):L('رد شد','Rejected')}</summary>${box(esc(targets[v.kind]+' · '+v.at),v.text)}</details>`).join('');
    el('newTask').hidden=locked||m.ended||user()?.role==='VIEWER';
+   const minutes=arr(m.messages).filter(turn=>turn.role==='minutes').at(-1);
+   const decisions=arr(m.messages).filter(turn=>turn.role==='decision').slice(-5);
+   const open=arr(m.tasks).filter(t=>!t.done).length;
+   el('outcome').innerHTML='<h3>'+L('خروجی جلسه','Meeting outcome')+'</h3>'+
+    (minutes?box(L('جمع‌بندی','Summary'),prose(minutes)):'<p>'+L('برای ثبت نتیجه و گام بعد، جمع‌بندی را بزنید.','Use Minutes to capture the outcome and next step.')+'</p>')+
+    decisions.map(t=>box(L('تصمیم ثبت‌شده','Recorded decision'),t.text)).join('')+
+    (m.tasks?.length?'<small>'+esc(L('اقدام باز ','Open actions ')+open+' · '+L('تأییدشده ','Confirmed ')+(m.tasks.length-open))+'</small>':'');
+   el('priorResults').innerHTML=arr(m.priorResults).length?'<details><summary>'+L('نتایج تأییدشدهٔ قبلی','Prior confirmed results')+'</summary>'+
+    arr(m.priorResults).map(t=>box(esc((actionRole(m,t)?name(actionRole(m,t)):t.owner)+' · '+t.text),t.evidence)).join('')+'</details>':'';
    el('actionOwners').innerHTML=m.roles.map(k=>'<option value="'+esc(name(k))+'"></option>').join('');
    el('tasks').innerHTML=arr(m.tasks).map((t,i)=>{
     const state=t.done?L('انجام شد','Done'):t.status==='in_progress'?L('در حال پیگیری','In progress'):L('باز','Open');
     const role=actionRole(m,t),owner=role?name(role)+' / '+job(role):t.owner;
     const label=[t.sourceRoom?L('پیگیری اقدام قبلی','Carried action'):'',state,owner,t.due].filter(Boolean).join(' · ');
-    const canReview=!locked&&!reviewing&&!!role&&!t.done&&!t.reviewDraft&&!arr(m.pending).length&&!m.questionTo&&user()?.role!=='VIEWER'&&(m.analysisId||m.scope||m.teamId);
+    const canReview=!locked&&!reviewing&&!!role&&!t.done&&!t.reviewDraft&&!arr(m.pending).length&&!m.questionTo&&user()?.role!=='VIEWER';
     return box(esc(label),t.text)+(t.reviewDraft?box(L('پیش‌نویس بررسی هوش مصنوعی؛ نه تأیید انجام','AI review draft; not confirmed completion'),[t.reviewedAt,t.reviewDraft].filter(Boolean).join('\n')):'')+(t.evidence?box(L('گزارش میزبان','Host report'),t.evidence):'')+
-     (locked||reviewing||user()?.role==='VIEWER'?'':(canReview?btn('execute-'+i,L('بررسی خواندنی با مسئول AI','Read-only AI review')):'')+(!t.done?btn('report-'+i,L('ثبت وضعیت','Report status')):'')+btn('toggle-'+i,t.done?L('بازگشایی','Reopen'):L('تأیید انجام','Confirm done'))+btn('remove-'+i,L('حذف','Delete')));
+     (locked||reviewing||user()?.role==='VIEWER'?'':(canReview?btn('execute-'+i,L('بررسی با مسئول','Review with assignee')):'')+(!t.done?btn('report-'+i,L('ثبت وضعیت','Report status')):'')+btn('toggle-'+i,t.done?L('بازگشایی','Reopen'):L('تأیید انجام','Confirm done'))+btn('remove-'+i,L('حذف','Delete')));
    }).join('');
    const vote={yes:L('موافق','Yes'),no:L('مخالف','No'),abstain:L('ممتنع','Abstain')};
    el('votes').innerHTML=m.votes?.length?`<details open><summary>${L('رأی‌های مشورتی • یک مدل مشترک','Advisory votes • one shared model')}</summary>${m.votes.map(v=>box(esc((v.turn?'#'+v.turn+' · '+(m.messages?.[v.turn-1]?.text||'').slice(0,100)+' · ':'')+name(v.role)+' · '+vote[v.choice]),v.reason)).join('')}</details>`:'';
   }
+  const confirmReview=()=>confirm(L(
+   'یک درخواست برای انجام بخش تحلیلی این کار با مدل و شواهد مجاز جلسه ارسال شود؟',
+   'Send one request to the meeting model to do the analytical work with authorized evidence?'));
+  async function reviewAction(t){
+   reviewing=true;
+   const progress=el('actionProgress');
+   progress.hidden=false;
+   const started=Date.now();
+   const tick=()=>{progress.textContent=L('در حال بررسی اقدام · زمان سپری‌شده: ','Reviewing action · elapsed: ')+Math.floor((Date.now()-started)/1000)+L(' ثانیه',' s')};
+   tick();
+   const timer=setInterval(tick,1000);
+   render();
+   try{
+    if(await perform('execute',{target:t.id,consent:true}))note(L('نتیجهٔ بررسی ذخیره شد و آمادهٔ تأیید است.','Review result saved for confirmation.'));
+   }finally{
+    clearInterval(timer);reviewing=false;progress.hidden=true;render();
+   }
+  }
   async function act(key){
    const m=read(),d=m.draft;
-   if(key==='task'){
-    const text=el('taskText').value.trim();if(!text)return el('taskText').focus();
-    if(await perform('task',{text,owner:el('taskOwner').value.trim(),due:el('taskDue').value}))for(const k of ['taskText','taskOwner','taskDue'])el(k).value='';
+   if(key==='task'||key==='task-and-review'){
+    if(reviewing)return;
+    const text=el('taskText').value.trim(),owner=el('taskOwner').value.trim(),due=el('taskDue').value;
+    if(!text)return el('taskText').focus();
+    const run=key==='task-and-review';
+    if(run){
+     if(!actionRole(m,{owner})||m.pending?.length||m.questionTo)return note(L('یک مسئول حاضر را انتخاب کنید و منتظر پایان نوبت جاری بمانید.','Choose a present assignee and wait for the current turn to finish.'));
+     if(!confirmReview())return;
+    }
+    if(!await perform('task',{text,owner,due}))return;
+    for(const k of ['taskText','taskOwner','taskDue'])el(k).value='';
+    const assigned=arr(read().tasks).at(-1);
+    if(run&&assigned)await reviewAction(assigned);
    }else if(key.startsWith('execute-')){
     const t=m.tasks[Number(key.split('-')[1])];
-    if(!t||reviewing||!confirm(L('یک درخواست به مدل منتخب جلسه برای بررسی این اقدام و شواهد مجاز ارسال می‌شود. هیچ تغییر یا تکمیل خودکاری انجام نمی‌شود. ادامه؟','Send one request to the selected meeting model to review this action and authorized evidence? No automatic changes or completion.')))return;
-    reviewing=true;const progress=el('actionProgress');progress.hidden=false;
-    const started=Date.now(),tick=()=>{progress.textContent=L('در حال بررسی اقدام توسط مسئول AI · زمان سپری‌شده: ','AI specialist reviewing · elapsed: ')+Math.floor((Date.now()-started)/1000)+L(' ثانیه',' s')};
-    tick();const timer=setInterval(tick,1000);render();
-    try{if(await perform('execute',{target:t.id,consent:true}))note(L('پیش‌نویس بررسی ذخیره شد؛ اقدام هنوز باز است.','Review draft saved; the action remains open.'))}
-    finally{clearInterval(timer);reviewing=false;progress.hidden=true;render()}
+    if(!t||reviewing||!confirmReview())return;
+    await reviewAction(t);
    }else if(key.startsWith('toggle-')||key.startsWith('remove-')||key.startsWith('report-')){
     const t=m.tasks[Number(key.split('-')[1])],del=key.startsWith('remove-'),report=key.startsWith('report-');
     if(!t)return;
