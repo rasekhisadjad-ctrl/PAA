@@ -193,7 +193,7 @@ func (a *App) runScheduled(h *assistantHub, u *User, token string, now time.Time
 		return
 	}
 	prefix := fmt.Sprintf("user/%d/meeting/%s/%d/", u.ID, u.WorkspaceMode, u.WorkspaceTeamID)
-	m := meetingRoom{Autonomous: true, TeamID: p.TeamID, meetingChoice: p.meetingChoice, Provider: p.Provider, Revision: 1, meetingLive: meetingLive{Locale: p.Locale, Started: nowISO()}}
+	m := meetingRoom{Autonomous: true, TeamID: p.TeamID, meetingChoice: p.meetingChoice, Provider: p.Provider, Revision: 1, meetingLive: meetingLive{Locale: p.Locale, Started: time.Now().UTC().Format(time.RFC3339Nano)}}
 	if !m.setBudget(p.Budget) {
 		return
 	}

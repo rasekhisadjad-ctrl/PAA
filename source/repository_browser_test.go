@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"io"
+	"strings"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -18,6 +20,10 @@ func TestRepositoryBrowserFixture(t *testing.T) {
 	}
 	s, app, _ := v190Fixture(t)
 	app.root = t.TempDir()
+	secret, err := app.encryptSecret("synthetic-browser-only")
+	if err != nil {
+		t.Fatal(err)
+	}
 	hash, salt := hashPasswordV4("FixturePass123")
 	s.mu.Lock()
 	s.state.Users[0].PasswordHash = hash
@@ -25,12 +31,28 @@ func TestRepositoryBrowserFixture(t *testing.T) {
 	s.state.Users[0].PasswordScheme = "PBKDF2"
 	s.state.Users[0].FullName = "Fixture Analyst"
 	s.state.Runs = nil
-	s.state.AIConnections = nil
+	s.state.AIConnections = []AIConnection{{ID: 19, UserID: 1, Mode: "API_KEY", Provider: "OPENAI", Status: "CONNECTED", Model: "meeting", EncAccess: secret}}
 	if err := s.saveLocked(); err != nil {
 		s.mu.Unlock()
 		t.Fatal(err)
 	}
 	s.mu.Unlock()
+	// The only allowed provider here is a loopback fixture; no real calls.
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		if !strings.Contains(string(raw), "READ-ONLY review") || !strings.Contains(string(raw), "Fixture action evidence") || !strings.Contains(string(raw), "currentStatusCounts") {
+			t.Error("unexpected browser fixture request")
+			http.Error(w, "unexpected fixture request", http.StatusBadRequest)
+			return
+		}
+		time.Sleep(300 * time.Millisecond)
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"status":"completed","output_text":"Fixture specialist draft.","usage":{"input_tokens":320,"output_tokens":50}}`)
+	}))
+	defer provider.Close()
+	oldURL := analysisResponsesURL
+	analysisResponsesURL = provider.URL
+	defer func() { analysisResponsesURL = oldURL }()
 	done := make(chan struct{})
 	var stop sync.Once
 	routes := app.routes()
@@ -52,7 +74,7 @@ func TestRepositoryBrowserFixture(t *testing.T) {
 	}
 	select {
 	case <-done:
-	case <-time.After(3 * time.Minute):
+	case <-time.After(5 * time.Minute):
 		t.Fatal("browser driver did not finish")
 	}
 }

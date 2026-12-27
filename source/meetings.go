@@ -420,7 +420,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			return
 		}
 		m.RequireHostEnd = prefs.RequireHostEnd
-		m.Started = now()
+		m.Started = time.Now().UTC().Format(time.RFC3339Nano)
 		m.Level = in.Level
 		m.Private = in.Private
 		m.Autonomous = in.Autonomous && !m.Private

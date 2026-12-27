@@ -11,12 +11,19 @@
         "source/meeting_worker.go",
         "source/meeting_documents.go",
         "source/web/meeting_tools.js",
-        "source/tests/meeting-room.test.cjs"
+        "source/tests/meeting-room.test.cjs",
+        "source/repository_browser_test.go",
+        "quality/repository-ui.browser.cjs",
+        "scripts/maintenance.py",
+        ".github/workflows/meeting-acceptance.yml"
       ],
       "tests": [
         "TestMeetingActionReview",
         "TestMeetingActionCarry",
-        "TestMeetingActionPrompt"
+        "TestMeetingActionPrompt",
+        "TestMeetingDailyChronology",
+        "TestMeetingActionStop",
+        "TestRepositoryBrowserFixture"
       ]
     },
     {

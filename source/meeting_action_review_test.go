@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestMeetingActionReview(t *testing.T) {
@@ -148,5 +149,118 @@ func TestMeetingActionPrompt(t *testing.T) {
 	rules,raw := m.actionReviewPrompt(m.Tasks[0],"qa",`{"sample":"authorized"}`)
 	if !strings.Contains(rules,"Never claim") || !strings.Contains(raw,"authorized") || strings.Contains(raw,"Other role") {
 		t.Fatal(raw)
+	}
+}
+
+func TestMeetingDailyChronology(t *testing.T) {
+	a, tok := meetingFixture(t)
+	u, _ := a.store.authenticateWorkspaceToken(tok, false)
+	h, err := a.assistantHub()
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := "user/1/meeting/personal/0/"
+	older := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10,
+		meetingLive: meetingLive{Started: "2026-12-25T09:00:00Z", Tasks: []meetingTask{
+			{ID: "previous", Text: "Already resolved", Owner: "Mahsa", Status: "open"},
+		}}}
+	newer := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10, Archived: true,
+		meetingLive: meetingLive{Started: "2026-12-26T09:00:00Z", Tasks: []meetingTask{
+			{ID: "previous", Text: "Already resolved", Owner: "Mahsa", Status: "done", Done: true},
+			{ID: "latest", Text: "Remaining action", Owner: "Mahsa", Status: "in_progress", ReviewDraft: "Scoped draft"},
+		}}}
+	private := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10,
+		meetingLive: meetingLive{Private: true, Started: "2026-12-26T12:00:00Z", Tasks: []meetingTask{{ID: "private", Text: "Private action"}}}}
+	legacy := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10, Updated: "2026-12-27T08:00:00Z",
+		meetingLive: meetingLive{Tasks: []meetingTask{{ID: "legacy", Text: "Undated action"}}}}
+	for _, m := range []meetingRoom{older, newer, private, legacy} {
+		if err := h.save(prefix+m.ID, m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Editing last week's room changes rowid/Updated, not the daily sequence.
+	older.Updated = "2026-12-27T08:59:00Z"
+	if err := h.save(prefix+older.ID, older); err != nil {
+		t.Fatal(err)
+	}
+	next := meetingRoom{ID: assistantID(), Scope: "daily", TeamID: 10,
+		meetingLive: meetingLive{Started: "2026-12-27T09:00:00Z"}}
+	if err := a.carryTasks(h, prefix, u, &next); err != nil || len(next.Tasks) != 1 {
+		t.Fatal("wrong daily chosen", err, next.Tasks)
+	}
+	if got := next.Tasks[0]; got.ID != "latest" || got.SourceRoom != newer.ID || got.ReviewDraft != "Scoped draft" || got.Status != "in_progress" {
+		t.Fatal(got)
+	}
+	var saved meetingRoom
+	if h.load(prefix+newer.ID, &saved) != nil || !saved.Archived || len(saved.Tasks) != 2 || !saved.Tasks[0].Done {
+		t.Fatal("historical state changed")
+	}
+}
+
+func TestMeetingActionStop(t *testing.T) {
+	a, tok := meetingFixture(t)
+	started := make(chan struct{})
+	var calls atomic.Int32
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) == 1 {
+			close(started)
+		}
+		select {
+		case <-r.Context().Done():
+		case <-time.After(8 * time.Second):
+			http.Error(w, "fixture deadline", 503)
+		}
+	}))
+	defer api.Close()
+	old := analysisResponsesURL
+	analysisResponsesURL = api.URL
+	defer func() { analysisResponsesURL = old }()
+	code, raw := dsReq(t, a, "POST", "/api/meetings", tok, `{"connectionId":19,"model":"meeting","title":"Review cancellation","roles":["qa"],"scope":"team","teamId":10,"locale":"en","consent":true}`)
+	var m meetingRoom
+	if code != 200 || json.Unmarshal(raw, &m) != nil {
+		t.Fatal(code, string(raw))
+	}
+	path := "/api/meetings/" + m.ID
+	body, _ := json.Marshal(meetingInput{Action: "task", Text: "Review cancellation", Owner: "qa", Revision: m.Revision, Locale: "en"})
+	code, raw = dsReq(t, a, "POST", path, tok, string(body))
+	if code != 200 || json.Unmarshal(raw, &m) != nil || len(m.Tasks) != 1 {
+		t.Fatal(code, string(raw))
+	}
+	body, _ = json.Marshal(meetingInput{Action: "execute", Target: m.Tasks[0].ID, Revision: m.Revision, Consent: true, Locale: "en"})
+	result := make(chan int, 1)
+	go func() {
+		c, _ := dsReq(t, a, "POST", path, tok, string(body))
+		result <- c
+	}()
+	select {
+	case <-started:
+	case <-time.After(4 * time.Second):
+		t.Fatal("provider not called")
+	}
+	code, raw = dsReq(t, a, "GET", path+"/status", tok, "")
+	if code != 200 || !strings.Contains(string(raw), `"working":true`) {
+		t.Error("active review not visible", code, string(raw))
+	}
+	code, _ = dsReq(t, a, "POST", path, tok, string(body))
+	if code != 409 {
+		t.Error("overlapping review accepted", code)
+	}
+	code, _ = dsReq(t, a, "POST", path, tok, `{"action":"stop"}`)
+	if code != 200 {
+		t.Error("stop", code)
+	}
+	select {
+	case c := <-result:
+		if c != 409 {
+			t.Error("review not cancelled", c)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("cancellation timed out")
+	}
+	code, raw = dsReq(t, a, "GET", path, tok, "")
+	var saved meetingRoom
+	if code != 200 || json.Unmarshal(raw, &saved) != nil || len(saved.Tasks) != 1 || saved.Working ||
+		saved.Tasks[0].ReviewDraft != "" || saved.Tasks[0].Done || calls.Load() != 1 {
+		t.Fatal("cancelled review persisted or still active", code, string(raw))
 	}
 }

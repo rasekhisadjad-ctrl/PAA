@@ -413,7 +413,7 @@ const paaMeetings=(()=>{
   if(preset&&!q(root,'source').value)status(root,L('تحلیل مورد نظر در فهرست مجاز یافت نشد.','Requested analysis unavailable.'));
   const history=()=>{
    const filtered=rows.filter(m=>m.title.toLowerCase().includes(q(root,'search').value.toLowerCase()));
-   q(root,'history').innerHTML=filtered.map(m=>`<button class="mt-history" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${m.working?L('در حال اجرا در پس‌زمینه','Running in background'):m.archived?L('آرشیو','Archived'):m.ended?L('پایان‌یافته','Ended'):L('ادامه جلسه','Resume')} · ${esc(new Date(m.updated).toLocaleDateString(L('fa-IR','en')))}</small></button>`).join('')||`<p>${L('جلسه‌ای پیدا نشد.','No meetings found.')}</p>`;
+   q(root,'history').innerHTML=filtered.map(m=>`<button class="mt-history" data-id="${esc(m.id)}"><b>${esc(m.title)}</b><small>${m.working?L('در حال پردازش','Processing'):m.archived?L('آرشیو','Archived'):m.ended?L('پایان‌یافته','Ended'):L('ادامه جلسه','Resume')} · ${esc(new Date(m.updated).toLocaleDateString(L('fa-IR','en')))}</small></button>`).join('')||`<p>${L('جلسه‌ای پیدا نشد.','No meetings found.')}</p>`;
   };
   q(root,'search').oninput=history;history();
   const running=rows.find(row=>row.working);
@@ -596,6 +596,8 @@ const paaMeetings=(()=>{
      const added=arr(next.messages).slice(arr(m.messages).length);
      const joined=next.roles.length!==m.roles.length;
      const newDraft=next.draft&&next.draft.id!==m.draft?.id;
+     const wasReview=m.working&&!arr(m.pending).length;
+     const reviewSaved=wasReview&&arr(next.tasks).some(t=>t.reviewDraft&&!arr(m.tasks).some(old=>old.id===t.id&&old.reviewDraft===t.reviewDraft));
      m=next;if(joined)updateMembers();renderLog();desk();paint();
      if(newDraft&&!root.classList.contains('mt-mini'))studio.panel('work');
      if((!m.ended||m.autonomous)&&!m.archived&&!document.hidden){
@@ -603,7 +605,10 @@ const paaMeetings=(()=>{
      }
      if(!m.working){
       sessionStorage.removeItem('mt-running');
-      if(m.workerNote!=='done')status(root,workerMessage(m.workerNote));
+      if(reviewSaved)status(root,L('پیش‌نویس بررسی ذخیره شد؛ اقدام هنوز باز است.','Review draft saved; the action remains open.'));
+      else if(m.workerNote&&m.workerNote!=='done')status(root,workerMessage(m.workerNote));
+      else if(wasReview&&!m.workerNote)status(root,L('پردازش پایان یافت؛ وضعیت اقدام را بررسی کنید.','Processing ended; check the action status.'));
+      return;
      }
     }catch(e){if(live()&&[401,403,404,409].includes(e.status))return go('/meetings');if(live())poll()}
    },1600);
@@ -635,10 +640,10 @@ const paaMeetings=(()=>{
    const pending=m.pending?.length,closed=m.ended||m.archived,waiting=m.questionTo==='host',working=m.working;
    if(working){speaker=m.pending?.[0]||'';sessionStorage.setItem('mt-running',m.id);poll()}
    const awaitingEnd=m.requireHostEnd&&!working&&!pending&&arr(m.messages).at(-1)?.role==='minutes';
-   q(root,'state').textContent=awaitingEnd&&!closed?L('منتظر پایان توسط میزبان','Awaiting host closure'):closed?L('پایان‌یافته','Ended'):working?L('پس‌زمینه','Background'):waiting?L('منتظر شما','Your turn'):L('جلسه زنده','Live meeting');
+   q(root,'state').textContent=awaitingEnd&&!closed?L('منتظر پایان توسط میزبان','Awaiting host closure'):working?L('در حال پردازش','Processing'):closed?L('پایان‌یافته','Ended'):waiting?L('منتظر شما','Your turn'):L('جلسه زنده','Live meeting');
    q(root,'state').classList.toggle('mt-online',!closed);
    root.querySelectorAll('.mt-seat[data-role]').forEach(x=>x.classList.toggle('mt-active',x.dataset.role===(state.presenting?m.messages?.[state.reading]?.role:speaker)));
-   q(root,'controls').innerHTML=working?btn('stop',L('توقف پس‌زمینه','Stop background')):busy?btn('pause',L('قطع پاسخ','Interrupt'))+btn('pauseRound',L('مکث پس از نوبت','Pause after turn')):(pending||waiting)&&!closed?(!waiting?btn('resume',L('ادامه','Resume'),'primary')+btn('background',L('پس‌زمینه','Background')):'')+btn('skip',L('لغو ادامهٔ دور','Skip round')):'';
+   q(root,'controls').innerHTML=working?btn('stop',L('توقف پردازش','Stop processing')):busy?btn('pause',L('قطع پاسخ','Interrupt'))+btn('pauseRound',L('مکث پس از نوبت','Pause after turn')):(pending||waiting)&&!closed?(!waiting?btn('resume',L('ادامه','Resume'),'primary')+btn('background',L('پس‌زمینه','Background')):'')+btn('skip',L('لغو ادامهٔ دور','Skip round')):'';
    q(root,'entry').hidden=closed;
    const spend=m.usage?.totalTokens||0,estimated=m.estimatedTokens||0;
    const reported=m.usage?.measuredRequests?spend:L('نامشخص','unknown');

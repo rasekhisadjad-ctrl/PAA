@@ -71,3 +71,46 @@ jobs:
             dist/PAA-*-windows-x64.zip
             dist/release-manifest.json
             dist/SHA256SUMS.txt
+
+  controlled-ui:
+    name: synthetic browser and concurrency acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Controlled UI and concurrency checks
+        shell: pwsh
+        run: ./scripts/paa.ps1 check -Browser -Race
+      - name: Show controlled browser failure details
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path .artifacts/browser.log) { Get-Content .artifacts/browser.log -Tail 45 }
+          if (Test-Path .artifacts/browser-server.log) { Get-Content .artifacts/browser-server.log -Tail 25 }
+          if (Test-Path .artifacts/race.log) { Select-String -Path .artifacts/race.log -Pattern 'FAIL|DATA RACE|_test.go:' | Select-Object -Last 60 | ForEach-Object { $_.Line } }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: browser-and-race
+          path: |
+            .artifacts/browser*.log
+            .artifacts/browser*.json
+            .artifacts/race.log
+            .artifacts/meeting-action-*.png
+          retention-days: 14
+          include-hidden-files: true

@@ -4,3 +4,5 @@
 - [ ] Validate natural speech on physical VDI and live provider quality separately.
 
 - [ ] T033: reject missing consent, unassigned/closed or already-reviewed action, revoked access, stale revisions and source drift; meter the real read-only request; preserve persisted results in the subsequent same-scope daily. Verify UI or browser and transcript independently of live model and VDI.
+
+- [ ] T034: re-save an older daily after a newer archived daily; do not carry closed, private or differently scoped actions. Cancel a blocked review from the same authorized room in another tab; reject overlapping requests and check no draft is saved. Verify explicit consent, draft, completion and persistence in both locales and themes with a loopback provider.

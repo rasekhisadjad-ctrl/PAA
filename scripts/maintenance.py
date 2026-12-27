@@ -193,7 +193,7 @@ def check(browser=False, race=False):
         public = scan(history=False)
         report['checks'].append({'name':'public-scan','returncode':0 if public['success'] else 1,'log':'.artifacts/public-scan.json'})
         if race:
-            run_logged('race',['go','test','-race','-json','-count=1','-run','TestSDD|TestAssistantEdit|TestAssistantPersisted','./...'],report,cwd=ROOT/'source')
+            run_logged('race',['go','test','-race','-json','-count=1','-run','TestSDD|TestAssistantEdit|TestAssistantPersisted|TestMeeting|TestStudio','./...'],report,cwd=ROOT/'source')
         if browser:
             run_logged('browser',[sys.executable,'-X','utf8','quality/run-repository-browser.py'],report)
         report['success'] = all(c['returncode'] == 0 for c in report['checks'])

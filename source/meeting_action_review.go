@@ -80,7 +80,11 @@ func (a *App) reviewMeetingAction(w http.ResponseWriter, r *http.Request, h *ass
 
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	defer a.bindMeeting(token, *u, &meetingWorker{m.ID, cancel})()
+	worker := &meetingWorker{m.ID, cancel}
+	defer a.bindMeeting(token, *u, worker)()
+	key := prefix + m.ID
+	a.meetingWorkers.Store(key, worker)
+	defer a.meetingWorkers.CompareAndDelete(key, worker)
 	if ctx.Err() != nil || !a.assistantScopeCurrent(token, *u) {
 		jsonError(w, 403, "فضای کاری تغییر کرده است")
 		return

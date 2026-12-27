@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -359,6 +360,71 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	}
 	return true
 }
+// Choose history by its original start, not by SQLite replacement rowid or a
+// mutable update time. An archive changes visibility, not action continuity.
+func (h *assistantHub) latestDailyForCarry(prefix string, m *meetingRoom) (*meetingRoom, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	st, err := h.db.prepare("SELECT payload FROM assistant_data WHERE k LIKE " + sqlQuote(prefix+"%") + " ORDER BY rowid DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer st.close()
+	var best []byte
+	var bestTime time.Time
+	bestID := ""
+	bestDated := false
+	cutoff, _ := time.Parse(time.RFC3339, m.Started)
+	for {
+		ok, err := st.step()
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			break
+		}
+		raw, _ := st.columnValue(0).([]byte)
+		var r struct {
+			ID, Scope, ReportScope, Started, Updated string
+			TeamID, ReportTeam, AnalysisID, IncidentID int
+			WorkspaceWide, Private bool
+			VisibleTeams []int
+		}
+		if json.Unmarshal(raw, &r) != nil || r.ID == "" || r.ID == m.ID || r.Private ||
+			r.Scope != "daily" || r.TeamID != m.TeamID || r.WorkspaceWide != m.WorkspaceWide ||
+			r.ReportTeam != m.ReportTeam || r.ReportScope != m.ReportScope || r.AnalysisID != m.AnalysisID ||
+			r.IncidentID != m.IncidentID {
+			continue
+		}
+		if m.WorkspaceWide && (len(r.VisibleTeams) == 0 || len(r.VisibleTeams) != len(m.VisibleTeams) ||
+			slices.ContainsFunc(r.VisibleTeams, func(id int) bool { return !slices.Contains(m.VisibleTeams, id) })) {
+			continue
+		}
+		started, parseErr := time.Parse(time.RFC3339, r.Started)
+		dated := parseErr == nil
+		if dated && !cutoff.IsZero() && started.After(cutoff) {
+			continue
+		}
+		// Old snapshots without a start can only be ordered by last update;
+		// they never displace a dated daily.
+		if !dated {
+			started, _ = time.Parse(time.RFC3339, r.Updated)
+		}
+		if best == nil || dated && !bestDated || dated == bestDated && (started.After(bestTime) || dated && started.Equal(bestTime) && r.ID > bestID) {
+			best = append([]byte(nil), raw...)
+			bestTime, bestDated, bestID = started, dated, r.ID
+		}
+	}
+	if best == nil {
+		return nil, nil
+	}
+	var room meetingRoom
+	if err := json.Unmarshal(best, &room); err != nil {
+		return nil, err
+	}
+	return &room, nil
+}
+
 // A daily is a historical snapshot, not an instruction to rewrite old rooms.
 func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom) error {
 	if m.Private {
@@ -367,48 +433,31 @@ func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom
 	if _, ok := a.meetingEvidence(u, m, false); !ok {
 		return nil
 	}
-	rows, e := h.meetingList(prefix)
-	if e != nil {
-		return e
+	r, err := h.latestDailyForCarry(prefix, m)
+	if err != nil || r == nil {
+		return err
 	}
-	for _, r := range rows {
-		if r.Archived || r.Private || r.TeamID != m.TeamID || r.Scope != "daily" || r.WorkspaceWide != m.WorkspaceWide || r.ReportTeam != m.ReportTeam {
+	// Recheck authorization outside the assistant storage lock. Do not fall
+	// back to an older snapshot if the latest source is no longer authorized.
+	if _, ok := a.meetingEvidence(u, r, false); !ok {
+		return nil
+	}
+	for _, v := range r.Tasks {
+		if v.Done || len(m.Tasks) >= 50 || slices.ContainsFunc(m.Tasks, func(row meetingTask) bool { return row.ID == v.ID }) {
 			continue
 		}
-		// Load the full room, not the stripped list projection.
-		if h.load(prefix+r.ID, &r) != nil {
-			continue
+		carried := v
+		if carried.SourceRoom == "" {
+			carried.SourceRoom, carried.SourceTask = r.ID, v.ID
 		}
-		if r.WorkspaceWide && len(r.VisibleTeams) == 0 {
-			continue
+		if carried.Status == "" || carried.Status == "done" {
+			carried.Status = "open"
 		}
-		if _, ok := a.meetingEvidence(u, &r, false); !ok {
-			continue
+		m.PreviousActionRows = append(m.PreviousActionRows, carried)
+		m.Tasks = append(m.Tasks, carried)
+		if len(m.PreviousTasks) < 6 {
+			m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
 		}
-		if m.WorkspaceWide && (len(r.VisibleTeams) != len(m.VisibleTeams) || slices.ContainsFunc(r.VisibleTeams, func(id int) bool { return !slices.Contains(m.VisibleTeams, id) })) {
-			continue
-		}
-		for _, v := range r.Tasks {
-			if v.Done || slices.ContainsFunc(m.Tasks, func(row meetingTask) bool { return row.ID == v.ID }) {
-				continue
-			}
-			carried := v
-			if carried.SourceRoom == "" {
-				carried.SourceRoom, carried.SourceTask = r.ID, v.ID
-			}
-			if carried.Status == "" || carried.Status == "done" {
-				carried.Status = "open"
-			}
-			m.PreviousActionRows = append(m.PreviousActionRows, carried)
-			m.Tasks = append(m.Tasks, carried)
-			if len(m.PreviousTasks) < 6 {
-				m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
-			}
-			if len(m.Tasks) >= 50 {
-				break
-			}
-		}
-		break
 	}
 	return nil
 }
