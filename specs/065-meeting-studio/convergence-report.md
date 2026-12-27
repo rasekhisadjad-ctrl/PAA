@@ -157,3 +157,5 @@ Source 21f125560b4ece5f2476c5d8eb82b0784ea671a4 passed [repository checks](https
 ## T034 — chronology, scoped cancellation and controlled browser/race acceptance
 
 2026-12-28 (Tehran). Candidate 3.1.7: fix daily history ordering after editing or archiving a room, preserve only eligible unresolved action state, register in-flight read-only reviews for scoped stop, and add fixture-based regression and browser/race checks to the candidate workflow. The new GitHub run must determine the result; no pass is asserted yet. No live model or target VDI test was made. Official publication and merge remain blocked. Prior 3.1.6 candidate evidence is unchanged.
+
+Run 52188373970 on 7260287: Windows candidate job passed, Linux full Go/vet/JS and expanded race suite passed. Browser fixture reached a persisted specialist draft and host-confirmed completion, then failed the viewport containment assertion. Corrected the immersive layout and made the fixture report stage/drawer geometry and capture a screenshot before asserting containment. Re-run pending; do not claim complete browser acceptance or offer this unaccepted candidate as an official release.

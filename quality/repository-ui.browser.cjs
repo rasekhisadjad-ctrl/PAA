@@ -143,8 +143,16 @@ const {chromium} = require('playwright');
       assert.equal(paidRequests,1,'reload must not repeat review');
       for (const width of [1440,390]) {
         await page.setViewportSize({width,height:900});
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'meeting page fits viewport');
         await page.screenshot({path:path.join(out,'meeting-action-'+locale+'-'+theme+'-'+width+'.png')});
+        const bounds=await page.evaluate(()=>{
+          const measure=el=>({width:el.clientWidth,scroll:el.scrollWidth});
+          const doc=document.documentElement,stage=document.querySelector('.mt-stage'),drawer=stage.querySelector('.mt-drawer:not([hidden])');
+          return {viewport:innerWidth,document:measure(doc),stage:measure(stage),drawer:drawer?measure(drawer):null,
+            overflow:[...stage.querySelectorAll('*')].filter(el=>el.getClientRects().length&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+2)
+              .map(el=>[el.tagName,el.className?.baseVal||String(el.className),el.clientWidth,el.scrollWidth]).slice(0,12)};
+        });
+        assert(bounds.document.scroll<=width+1&&bounds.stage.scroll<=bounds.stage.width+1&&bounds.drawer&&bounds.drawer.scroll<=bounds.drawer.width+1,
+          'meeting containment '+locale+'/'+theme+'/'+width+': '+JSON.stringify(bounds));
       }
       await page.locator('[data-do=back]').click();
       await page.locator('.logout').waitFor();

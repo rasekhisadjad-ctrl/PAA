@@ -8,7 +8,7 @@
 
 - **FR-001** Resolve bilingual names, route host and participant questions, stage useful invitations and ground daily or model questions in permitted team context. Preserve the active peer question when shortening long histories and respect invitation boundaries, blind rounds and explicit audiences.
 - **FR-002** Default new rooms to no meeting spend cap, preserve opt-in budgets, disclose the selected model and keep interruptions recoverable.
-- **FR-003** Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls.
+- **FR-003** Offer a full-window stage, minimization, photo fit, sequential entry, local speech and settings-only customization with localized controls. Keep the stage and action drawer within the viewport, including narrow windows, without reserving hidden application shell space.
 - **FR-004** Stage host decisions as editable proposals, deliver private approval receipts with scoped links and an optional spoken explanation.
 
 - **FR-005** Present readable Persian turns and route contract gaps to the API advisor with authorized, version-specific evidence and peer review.

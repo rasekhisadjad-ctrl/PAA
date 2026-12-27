@@ -274,3 +274,19 @@ dialog.paa-transfer details a{display:block;color:var(--pt-ink);text-decoration:
 dialog.mt-dictation[open]{flex-wrap:wrap;justify-content:flex-start}
 .mt-dictation p{margin:0;line-height:1.9;flex-basis:100%}
 dialog.mt-dictation .btn{font-size:14px;min-height:44px;line-height:1.5}
+
+/* Contain the immersive stage without reserving the hidden application shell.
+   The regular shell is restored when the meeting is minimized or closed. */
+body.in-meeting :is(.sidebar,.topbar,#paa-assistant-launcher){display:none!important}
+body.in-meeting .app-shell,body.in-meeting .main,body.in-meeting .content{min-inline-size:0;max-inline-size:100%}
+body.in-meeting .main{inline-size:100%;margin:0}
+.mt-immersive:not(.mt-mini){inline-size:100%;max-inline-size:100vw;overflow-x:hidden;overflow-y:auto}
+.mt-immersive :is(.mt-head,.mt-name,.mt-buttons,.mt-overview,.mt-cost,.mt-grid-live,.mt-floor,.mt-thread,.mt-desk,.mt-drawer,.mt-bar){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.mt-immersive .mt-drawer{box-sizing:border-box;max-inline-size:calc(100% - 24px)}
+.mt-immersive .mt-drawer :is(.mt-item,.mt-field,.mt-grid,.btn){min-inline-size:0;max-inline-size:100%}
+@media(max-width:850px){
+ .mt-immersive:not(.mt-mini) .mt-grid-live{flex:0 0 auto;min-inline-size:0}
+ .mt-immersive:not(.mt-mini) .mt-head .mt-name{flex:1 1 190px}
+ .mt-immersive:not(.mt-mini) .mt-head .mt-buttons{flex:0 1 auto;flex-wrap:wrap}
+ .mt-immersive .mt-drawer{inset-inline:12px;width:auto;max-inline-size:none}
+}
