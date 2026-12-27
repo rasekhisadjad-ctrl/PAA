@@ -1,11 +1,11 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
   "reason": "Review v3.1.4 accountability execution lifecycle and carried-task evidence",
-  "reviewedAt": "2026-12-27T00:35:00Z",
+  "reviewedAt": "2026-12-27T00:45:00Z",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
     ".gitattributes": "34c3f912d95d8390eae156f31570eb49cd82d7ea12e68f13a85571337bcd7d22",
-    ".github/workflows/meeting-acceptance.yml": "b4aa55a4f7d087c294efbb0ff05de23775c70b25aa98726b1c6048653acfca24",
+    ".github/workflows/meeting-acceptance.yml": "721d154e33c7ddee16334fa11f9a4428b18e03127548a13306d666b5f1c56148",
     ".github/workflows/publish-existing.yml": "25ad7b6c9cf42360b1a59cbabe5ff9efe3bde95a81f9aeeed0b870cdacc268e8",
     ".github/workflows/release-draft.yml": "8dd1b802a230f7c53ccc928499ac9202b9a2825d5bd1ed1efd791b6c1a9c4afb",
     ".github/workflows/sdd-quality.yml": "165971aacffec95d27c21b8d1ff03e33587e8b827f3346eabedc69f502a57264",
@@ -143,7 +143,7 @@
     "source/meeting_contract.go": "04a8d7c66f44d9710d2de3312bf634a1fe54c0a173381fd15ed9da480cff3ddb",
     "source/meeting_cost.go": "dc90c2bd08d8309f4fb5205dc8025185b977046a23c5f8b0c841234b7d0052de",
     "source/meeting_dialogue.go": "d3a4a7a1daff79e09b8280408c1791861b72b56bfe1862c10d5ab357ebf229f0",
-    "source/meeting_documents.go": "7ec1560cfa0417c74cd8fae0ceecc1e74eda5ecaba7eaa5d2dcf819e6f31f58b",
+    "source/meeting_documents.go": "f0226c2c43e2417e3a36558b8ac607e478155b7fe0815455f4d338365eeabba2",
     "source/meeting_invitation.go": "c041439adeca5e5fd11f85e20fe2a0598224be1319b708dbe2efdc2318e93cc9",
     "source/meeting_live_test.go": "e18b27edee71ca9f2e04e68f69b7233b7f162c4cd0f2600a6104a83288d665d3",
     "source/meeting_portable.go": "1f5d5cc73bbfa9dedf2d08de308d72f53078fbb2bc176e5949a662af647ff33d",
