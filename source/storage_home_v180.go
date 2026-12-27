@@ -31,16 +31,10 @@ func preparePersistentData(root string) (string, error) {
 	if _, err := os.Stat(legacy); os.IsNotExist(err) {
 		return dest, os.MkdirAll(dest, 0700)
 	}
-	if err := os.MkdirAll(dest, 0700); err != nil {
-		return "", err
-	}
-	if err := migrateLegacyFiles(legacy, dest); err != nil {
-		return "", err
-	}
-	if err := os.WriteFile(filepath.Join(dest, "legacy-import.completed"), []byte("verified import from "+legacy+"\n"), 0600); err != nil {
-		return "", err
-	}
-	return dest, nil
+	// The package is portable: opening the existing data tree is immediate and
+	// avoids copying potentially huge recordings/attachments before the UI appears.
+	// The legacy directory is never deleted or modified.
+	return legacy, nil
 }
 func migrateLegacyFiles(from, to string) error {
 	return filepath.Walk(from, func(path string, info os.FileInfo, err error) error {
