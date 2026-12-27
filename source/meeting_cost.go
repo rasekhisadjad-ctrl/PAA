@@ -142,11 +142,38 @@ func (m *meetingRoom) meetingPrompt(role, evidence string) (string, int) {
 		context["addressed"] = []string{role}
 		context["answerParticipant"] = m.AskedBy
 	}
-	if len(m.PreviousTasks) > 0 && first == 0 {
-		context["lastStandupOpenTasks"] = m.PreviousTasks
+	if first == 0 && m.Scope == "daily" && !m.Private {
+		var assigned []map[string]string
+		remaining := 0
+		for _, t := range m.Tasks {
+			if t.SourceRoom == "" || m.taskRole(t) != role {
+				continue
+			}
+			if len(assigned) == 4 {
+				remaining++
+				continue
+			}
+			assigned = append(assigned, map[string]string{
+				"action": assistantLimitText(t.Text, 220), "owner": t.Owner, "due": t.Due, "status": t.Status,
+				"hostEvidence": assistantLimitText(t.Evidence, 300),
+				"aiReviewDraft": assistantLimitText(t.ReviewDraft, 400), "reviewedAt": t.ReviewedAt,
+			})
+		}
+		if len(assigned) > 0 {
+			context["lastStandupOpenTasks"] = assigned
+			context["moreAssignedActions"] = remaining
+		}
 	}
 	if role == "minutes" {
-		context["actions"] = m.Tasks
+		actions := make([]meetingTask, 0, len(m.Tasks))
+		for _, t := range m.Tasks {
+			t.Text = assistantLimitText(t.Text, 180)
+			t.Evidence = assistantLimitText(t.Evidence, 180)
+			t.ReviewDraft = assistantLimitText(t.ReviewDraft, 240)
+			t.SourceRoom, t.SourceTask = "", ""
+			actions = append(actions, t)
+		}
+		context["actions"] = actions
 		context["advisoryVotes"] = m.Votes
 	}
 	if evidence != "" {

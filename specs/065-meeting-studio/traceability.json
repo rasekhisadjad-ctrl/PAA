@@ -1,10 +1,43 @@
 {
   "requirements": [
     {
+      "requirement": "FR-016",
+      "task": "T033",
+      "code": [
+        "source/meeting_action_review.go",
+        "source/meeting_dialogue.go",
+        "source/meeting_cost.go",
+        "source/meetings.go",
+        "source/meeting_worker.go",
+        "source/meeting_documents.go",
+        "source/web/meeting_tools.js",
+        "source/tests/meeting-room.test.cjs"
+      ],
+      "tests": [
+        "TestMeetingActionReview",
+        "TestMeetingActionCarry",
+        "TestMeetingActionPrompt"
+      ]
+    },
+    {
       "requirement": "FR-015",
       "task": "T032",
-      "code": ["source/main.go", "source/launch.go", "source/platform_windows.go", "source/platform_other.go", "source/storage_home_v180.go", "source/store.go", "scripts/maintenance.py"],
-      "tests": ["TestLocalLaunchGate", "TestLocalLaunchIdentity", "TestLegacyMediaStaysInProfile", "TestBrowserLaunchFallback", "TestLegacyLookupIndex"]
+      "code": [
+        "source/main.go",
+        "source/launch.go",
+        "source/platform_windows.go",
+        "source/platform_other.go",
+        "source/storage_home_v180.go",
+        "source/store.go",
+        "scripts/maintenance.py"
+      ],
+      "tests": [
+        "TestLocalLaunchGate",
+        "TestLocalLaunchIdentity",
+        "TestLegacyMediaStaysInProfile",
+        "TestBrowserLaunchFallback",
+        "TestLegacyLookupIndex"
+      ]
     },
     {
       "requirement": "FR-014",

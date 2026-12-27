@@ -317,33 +317,43 @@ func meetingTranscript(m *meetingRoom, en bool) meetingDocument {
 		}
 		rows = append(rows, fmt.Sprintf("%d. %s\n%s", i+1, name, body))
 	}
-	for _, task := range m.PreviousActionRows {
-		status := labels["open"]
-		if task.Done {
-			status = labels["done"]
-		}
-		if task.Status != "" {
-			status = task.Status
-		} else if task.Done {
-			status = labels["done"]
-		}
-		parts := []string{
-			labels["carried"],
-			labels["owner"] + ": " + strings.TrimSpace(task.Owner),
-			labels["due"] + ": " + strings.TrimSpace(task.Due),
-			labels["status"] + ": " + status,
-			labels["open"] + ": " + strings.TrimSpace(task.Text),
-			strings.TrimSpace(task.Evidence),
-		}
-		rows = append(rows, strings.Join(parts, " · "))
-	}
+	// Use current action rows, not their stale arrival snapshot. Historic
+	// PreviousActionRows are retained for compatibility, not rendered twice.
 	for _, task := range m.Tasks {
-		state := "open"
+		state := labels["open"]
 		if task.Done {
-			state = "done"
+			state = labels["done"]
+		} else if task.Status == "in_progress" {
+			state = "در حال پیگیری"
+			if en {
+				state = "In progress"
+			}
 		}
-		parts := []string{labels["task"], labels["owner"] + ": " + strings.TrimSpace(task.Owner), labels["due"] + ": " + strings.TrimSpace(task.Due), labels[state] + ": " + strings.TrimSpace(task.Text)}
-		rows = append(rows, strings.Join(parts, " · "))
+		kind := labels["task"]
+		if task.SourceRoom != "" {
+			kind = labels["carried"]
+		}
+		owner := strings.TrimSpace(task.Owner)
+		if role := m.taskRole(task); role != "" {
+			owner = m.displayName(role, lang) + " / " + roleLabels[role]
+		}
+		parts := []string{kind, labels["owner"] + ": " + owner, labels["due"] + ": " + strings.TrimSpace(task.Due), labels["status"] + ": " + state, strings.TrimSpace(task.Text)}
+		row := strings.Join(parts, " · ")
+		if task.ReviewDraft != "" {
+			label := "پیش‌نویس بررسی هوش مصنوعی (نه تأیید انجام)"
+			if en {
+				label = "AI review draft (not confirmed completion)"
+			}
+			row += "\n" + label + " · " + task.ReviewedAt + "\n" + task.ReviewDraft
+		}
+		if task.Evidence != "" {
+			label := "گزارش میزبان"
+			if en {
+				label = "Host report"
+			}
+			row += "\n" + label + "\n" + task.Evidence
+		}
+		rows = append(rows, row)
 	}
 	for _, doc := range m.Documents {
 		rows = append(rows, labels["approved"]+" · "+doc.Title+"\n"+doc.Text)

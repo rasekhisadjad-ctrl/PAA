@@ -309,6 +309,7 @@ func (h *assistantHub) meetingList(prefix string) ([]meetingRoom, error) {
 			m.Decisions = nil
 			m.Votes = nil
 			m.PreviousTasks = nil
+			m.PreviousActionRows = nil
 			m.Profiles = nil
 			out = append(out, m)
 		}
@@ -459,7 +460,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 	}
 	readingReviews := r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/reviews")
 	readingSource := r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/evidence")
-	evidence, allowed := a.meetingEvidence(u, &m, readingReviews || readingSource || id == "" || in.Action == "next" || in.Action == "minutes" || slices.Contains([]string{"ask", "answer", "vote", "challenge", "background"}, in.Action))
+	evidence, allowed := a.meetingEvidence(u, &m, readingReviews || readingSource || id == "" || in.Action == "next" || in.Action == "minutes" || slices.Contains([]string{"ask", "answer", "vote", "challenge", "background", "execute"}, in.Action))
 	if !allowed {
 		jsonError(w, 409, "دسترسی یا داده‌های منبع تغییر کرد. جلسهٔ تازه باز کنید")
 		return
@@ -531,7 +532,7 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			jsonWrite(w, 200, map[string]bool{"deleted": true})
 			return
 		}
-		if m.Archived && in.Action != "restore" || m.Ended && !slices.Contains([]string{"archive", "restore", "rename", "approve", "propose", "reject", "complete", "reopen", "removeTask"}, in.Action) {
+		if m.Archived && in.Action != "restore" || m.Ended && !slices.Contains([]string{"archive", "restore", "rename", "approve", "propose", "reject", "complete", "reopen", "removeTask", "reportTask", "execute"}, in.Action) {
 			jsonError(w, 409, "جلسه بسته است")
 			return
 		}
@@ -561,7 +562,6 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 			m.WorkerNote = ""
 			m.Revision++
 			m.Updated = now()
-			_ = syncCarriedTasks(h, prefix, &m)
 			if h.save(prefix+id, m) != nil {
 				jsonError(w, 500, "خطای ذخیره")
 				return
@@ -576,7 +576,14 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 				jsonError(w, 409, "پرسش فعالی وجود ندارد")
 				return
 			}
-		case "task", "complete", "reopen", "removeTask", "reportTask", "execute":
+		case "execute":
+			a.reviewMeetingAction(w, r, h, prefix, token, u, &m, in, evidence)
+			return
+		case "task", "complete", "reopen", "removeTask", "reportTask":
+			if u.Role == "VIEWER" {
+				jsonError(w, 403, "فقط مجوز مشاهده دارید")
+				return
+			}
 			if !m.task(in) {
 				jsonError(w, 422, "اقدام یا تاریخ نامعتبر است")
 				return
@@ -786,30 +793,6 @@ func (a *App) meetingHTTP(w http.ResponseWriter, r *http.Request, u *User) {
 }
 
 func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meetingRoom, role, evidence, locale string) (string, error) {
-	before := c.EncRefresh
-	key, err := a.connectionTokenLocked(&c)
-	if err != nil {
-		return "", err
-	}
-	if c.Mode == "CHATGPT_OAUTH" && before != "" {
-		a.store.mu.Lock()
-		if old := a.store.aiByIDLocked(c.ID); old != nil && old.UserID == u.ID && old.EncRefresh == before && old.AccessExpiresAt != c.AccessExpiresAt {
-			old.EncRefresh, old.EncAccess, old.AccessExpiresAt = c.EncRefresh, c.EncAccess, c.AccessExpiresAt
-			err = a.store.saveLocked()
-		}
-		a.store.mu.Unlock()
-		if err != nil {
-			return "", err
-		}
-	}
-	if c.Mode == "ENTERPRISE_CHAT" {
-		key, err = makeEnterpriseToken(key, c, u.ID, "paa-meeting-"+m.ID)
-		if err != nil {
-			return "", err
-		}
-	} else if c.Mode == "COMPATIBLE_API" {
-		key = compatToken(c.Provider, key)
-	}
 	lang := "Persian"
 	if locale == "en" {
 		lang = "English"
@@ -849,9 +832,38 @@ func (a *App) meetingReply(ctx context.Context, c AIConnection, u *User, m *meet
 	}
 	rules += " Use plain language, never JSON keys, enum codes, indexes or internal role IDs in prose. Describe evidence by human title. In Persian use everyday short sentences and Persian equivalents. For a handoff, address a colleague by name and append the ask tag. The application handles invitations and attaches approved documents. Draft requested changes directly without claiming they were saved. If asked to explain to another participant, speak to them, do not speak on their behalf."
 	if m.dailyFloor(role) {
-		rules += " Daily stand-up. Give one brief update about yesterday supported by evidence, respond to one earlier colleague by name, or combine both. Use at most two short sentences and one idea per sentence. First check lastStandupOpenTasks for commitments assigned to you. Report a verified result, or say what remains and give your next step. Do not claim completion without evidence. Never repeat another speaker's full wording, totals or already-settled point. Add only a new fact, blocker, change or next step. If there is no recorded work, respond to one useful earlier point or offer one concrete check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
+		rules += " Daily stand-up. Give one brief update about yesterday supported by evidence, respond to one earlier colleague by name, or combine both. Use at most two short sentences and one idea per sentence. First check lastStandupOpenTasks for your commitments. An AI review draft is a suggestion, not verified execution; report its actual finding as a draft and say what remains. Host evidence is not your own work. Do not claim completion from a draft. If more actions remain, give a short next step. Do not claim completion without evidence. Never repeat another speaker's full wording, totals or already-settled point. Add only a new fact, blocker, change or next step. If there is no recorded work, respond to one useful earlier point or offer one concrete check. The app supplies greetings and names the next speaker. Do not add a greeting or nominate someone yourself. Use an ask tag only for a real question."
 	}
 	raw, limit := m.meetingPrompt(role, evidence)
+	return a.meetingModelRequest(ctx, c, u, m, rules, raw, limit)
+}
+
+// Share the metered, scoped transport with read-only action reviews.
+func (a *App) meetingModelRequest(ctx context.Context, c AIConnection, u *User, m *meetingRoom, rules, raw string, limit int) (string, error) {
+	before := c.EncRefresh
+	key, err := a.connectionTokenLocked(&c)
+	if err != nil {
+		return "", err
+	}
+	if c.Mode == "CHATGPT_OAUTH" && before != "" {
+		a.store.mu.Lock()
+		if old := a.store.aiByIDLocked(c.ID); old != nil && old.UserID == u.ID && old.EncRefresh == before && old.AccessExpiresAt != c.AccessExpiresAt {
+			old.EncRefresh, old.EncAccess, old.AccessExpiresAt = c.EncRefresh, c.EncAccess, c.AccessExpiresAt
+			err = a.store.saveLocked()
+		}
+		a.store.mu.Unlock()
+		if err != nil {
+			return "", err
+		}
+	}
+	if c.Mode == "ENTERPRISE_CHAT" {
+		key, err = makeEnterpriseToken(key, c, u.ID, "paa-meeting-"+m.ID)
+		if err != nil {
+			return "", err
+		}
+	} else if c.Mode == "COMPATIBLE_API" {
+		key = compatToken(c.Provider, key)
+	}
 	enterprise := c.Mode == "ENTERPRISE_CHAT"
 	if enterprise && c.EnterpriseThinking {
 		// The gateway counts reasoning against the completion ceiling.

@@ -443,3 +443,27 @@ test('microphone setup retries only a missing pack, within the same room and wor
   assert.equal(mic.disabled,false);media.close();
  }
 });
+
+test('action review asks for consent and shows the returned draft without marking completion',async()=>{
+ for(const lang of ['fa','en']){
+  const nodes=new Map(),node=k=>{if(!nodes.has(k))nodes.set(k,{value:'',innerHTML:'',hidden:false});return nodes.get(k)};
+  const calls=[],notes=[];let consent=false;
+  const m={id:'fixture',title:'Daily',scope:'daily',roles:['qa'],tasks:[{id:'one',owner:'Mahsa',ownerRole:'qa',text:'Check recovery',status:'open'}],messages:[],documents:[]};
+  const context={window:{},document:{documentElement:{dataset:{theme:'dotin'}}},
+   paaLocalized:(fa,en)=>lang==='en'?en:fa,esc:v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),arr:v=>v||[],user:()=>({role:'ANALYST'}),
+   confirm:()=>consent,setInterval:()=>1,clearInterval(){},Date};
+  vm.runInNewContext(js('meeting_tools.js')+';this.mount=meetingTools.tools',context);
+  const render=context.mount({root:{},q:(r,k)=>node(k),btn:(k,v)=>'<button data-do="'+k+'">'+v+'</button>',opt:()=>'',name:()=> 'Mahsa',job:()=> 'QA',keys:['qa'],field:()=>'',prose:()=>'',read:()=>m,note:v=>notes.push(v),
+   perform:async(action,opts)=>{calls.push([action,opts.target,opts.consent]);m.tasks[0].reviewDraft='Review <draft>';m.tasks[0].status='in_progress';return true}});
+  render();
+  assert.match(node('tasks').innerHTML,/data-do="execute-0"/);
+  const click=()=>node('desk').onclick({target:{closest:()=>({dataset:{do:'execute-0'}})},stopPropagation(){}});
+  click();await Promise.resolve();assert.equal(calls.length,0);
+  consent=true;click();await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(calls,[['execute','one',true]]);
+  assert.ok(!m.tasks[0].done);
+  assert.match(node('tasks').innerHTML,/Review &lt;draft>/);
+  assert.doesNotMatch(node('tasks').innerHTML,/data-do="execute-0"/);
+  assert.equal(node('actionProgress').hidden,true);
+ }
+});

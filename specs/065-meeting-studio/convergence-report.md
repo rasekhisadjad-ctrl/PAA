@@ -146,3 +146,8 @@ Source 21f125560b4ece5f2476c5d8eb82b0784ea671a4 passed [repository checks](https
 - The local Node meeting suite passed 27 tests, including fragmented speech status events and HTTP failure reporting.
 - Added Go regression coverage for progress during upstream waits and bilingual transcript dates across midnight in Tehran. Windows candidate CI provides the build and smoke checks.
 - Live model access, the original workstation failure and physical VDI acceptance remain open. The stand-up prompt asks owners to report on recorded commitments. Independent action execution remains open.
+
+## 2026-12-27 — T033 / 3.1.6 candidate
+
+- Implemented consent-gated, metered read-only specialist action reviews using the selected connection and bounded allowed evidence. Drafts never confirm action completion. Prior room snapshots are not modified; current eligible daily carries open action state, owner, draft and host report. Historical unstructured ownerless summaries are not sent as assigned tasks. No autonomous external execution is claimed.
+- Local `node --check source/web/meeting_tools.js` and targeted two-language component test (`action review asks for consent and shows the returned draft without marking completion`) passed. The full Go, browser and Windows candidate checks are pending CI; this environment lacks the production Go compiler. Real model, microphone/speaker, VDI and official release remain unverified.

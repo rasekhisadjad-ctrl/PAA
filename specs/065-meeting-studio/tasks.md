@@ -1,5 +1,7 @@
 # Delivery and verification
 
+- [ ] T033 FR-016 Verify explicit specialist read-only action review, consent, budget, cancellation, ownership, persisted result and scoped daily carry-over. Live task quality and VDI remain open.
+
 - [ ] T032 FR-015 Check direct launch and profile restart on Windows, then verify visible startup and manual fallback on the target VDI.
 
 - [x] T030 FR-013 Verify light Windows delivery, optional in-app microphone and playback downloads, cancellation, retry and editable drafts in both languages.

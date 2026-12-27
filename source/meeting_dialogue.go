@@ -24,6 +24,9 @@ type meetingTask struct {
 	ID string `json:"id"`
 	Text string `json:"text"`
 	Owner string `json:"owner"`
+	OwnerRole string `json:"ownerRole,omitempty"`
+	ReviewDraft string `json:"reviewDraft,omitempty"`
+	ReviewedAt string `json:"reviewedAt,omitempty"`
 	Due string `json:"due"`
 	Done bool `json:"done"`
 	Status string `json:"status,omitempty"`
@@ -80,23 +83,36 @@ func (m *meetingRoom) task(in meetingInput) bool {
 				return false
 			}
 		}
-		m.Tasks = append(m.Tasks, meetingTask{ID: assistantID(), Text: in.Text, Owner: in.Owner, Due: in.Due, Status: "open"})
+		m.Tasks = append(m.Tasks, meetingTask{ID: assistantID(), Text: in.Text, Owner: in.Owner, OwnerRole: m.actionOwner(in.Owner), Due: in.Due, Status: "open"})
 		return true
 	}
 	for i := range m.Tasks {
-		if m.Tasks[i].ID == in.Target {
-			if in.Action == "removeTask" {
-				m.Tasks = slices.Delete(m.Tasks, i, i+1)
-			} else {
-				switch in.Action {
-case "complete": m.Tasks[i].Done, m.Tasks[i].Status, m.Tasks[i].Evidence = true, "done", assistantLimitText(in.Text, 800); m.Tasks[i].Reported = nowISO()
-case "reopen": m.Tasks[i].Done, m.Tasks[i].Status = false, "open"
-case "reportTask": if strings.TrimSpace(in.Text)=="" { return false }; m.Tasks[i].Status, m.Tasks[i].Evidence = "in_progress", assistantLimitText(in.Text,800); m.Tasks[i].Reported=nowISO(); m.Tasks[i].Attempts++
-case "execute": m.Tasks[i].Status="in_progress"; m.Tasks[i].Reported=nowISO(); m.Tasks[i].Attempts++
-}
-			}
-			return true
+		t := &m.Tasks[i]
+		if t.ID != in.Target {
+			continue
 		}
+		switch in.Action {
+		case "removeTask":
+			m.Tasks = slices.Delete(m.Tasks, i, i+1)
+		case "complete":
+			if (t.OwnerRole != "" || m.taskRole(*t) != "") && strings.TrimSpace(in.Text) == "" {
+				return false
+			}
+			t.Done, t.Status, t.Evidence = true, "done", assistantLimitText(in.Text, 800)
+			t.Reported = nowISO()
+		case "reopen":
+			t.Done, t.Status, t.Evidence = false, "open", ""
+			t.Reported = nowISO()
+		case "reportTask":
+			if t.Done || strings.TrimSpace(in.Text) == "" {
+				return false
+			}
+			t.Status, t.Evidence = "in_progress", assistantLimitText(in.Text, 800)
+			t.Reported = nowISO()
+		default:
+			return false
+		}
+		return true
 	}
 	return false
 }
@@ -343,45 +359,56 @@ func (m *meetingRoom) prepareRound(in meetingInput) bool {
 	}
 	return true
 }
+// A daily is a historical snapshot, not an instruction to rewrite old rooms.
 func (a *App) carryTasks(h *assistantHub, prefix string, u *User, m *meetingRoom) error {
+	if m.Private {
+		return nil
+	}
+	if _, ok := a.meetingEvidence(u, m, false); !ok {
+		return nil
+	}
 	rows, e := h.meetingList(prefix)
 	if e != nil {
 		return e
 	}
 	for _, r := range rows {
-		if r.Archived || r.TeamID != m.TeamID || r.Scope != "daily" {
+		if r.Archived || r.Private || r.TeamID != m.TeamID || r.Scope != "daily" || r.WorkspaceWide != m.WorkspaceWide || r.ReportTeam != m.ReportTeam {
+			continue
+		}
+		// Load the full room, not the stripped list projection.
+		if h.load(prefix+r.ID, &r) != nil {
+			continue
+		}
+		if r.WorkspaceWide && len(r.VisibleTeams) == 0 {
 			continue
 		}
 		if _, ok := a.meetingEvidence(u, &r, false); !ok {
 			continue
 		}
+		if m.WorkspaceWide && (len(r.VisibleTeams) != len(m.VisibleTeams) || slices.ContainsFunc(r.VisibleTeams, func(id int) bool { return !slices.Contains(m.VisibleTeams, id) })) {
+			continue
+		}
 		for _, v := range r.Tasks {
-			if !v.Done {
-				// Keep the full accountability tuple for the export and a short prompt-safe summary.
-				if !slices.ContainsFunc(m.PreviousActionRows, func(row meetingTask) bool { return row.ID == v.ID }) {
-					carried := v
-					carried.SourceRoom, carried.SourceTask = r.ID, v.ID
-					carried.Status = "open"
-					m.PreviousActionRows = append(m.PreviousActionRows, carried)
-					m.Tasks = append(m.Tasks, carried)
-					m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
-				}
+			if v.Done || slices.ContainsFunc(m.Tasks, func(row meetingTask) bool { return row.ID == v.ID }) {
+				continue
 			}
-			if len(m.PreviousActionRows) == 6 {
+			carried := v
+			if carried.SourceRoom == "" {
+				carried.SourceRoom, carried.SourceTask = r.ID, v.ID
+			}
+			if carried.Status == "" || carried.Status == "done" {
+				carried.Status = "open"
+			}
+			m.PreviousActionRows = append(m.PreviousActionRows, carried)
+			m.Tasks = append(m.Tasks, carried)
+			if len(m.PreviousTasks) < 6 {
+				m.PreviousTasks = append(m.PreviousTasks, fmt.Sprintf("%s · %s · %s", assistantLimitText(v.Text, 160), v.Owner, v.Due))
+			}
+			if len(m.Tasks) >= 50 {
 				break
 			}
 		}
 		break
 	}
 	return nil
-}
-
-func syncCarriedTasks(h *assistantHub, prefix string, m *meetingRoom) error {
- for _, current := range m.Tasks {
-  if current.SourceRoom=="" || current.SourceTask=="" || current.Status=="open" { continue }
-  var source meetingRoom
-  if h.load(prefix+current.SourceRoom,&source)!=nil { continue }
-  for i := range source.Tasks { if source.Tasks[i].ID==current.SourceTask { source.Tasks[i].Done=current.Done; source.Tasks[i].Status=current.Status; source.Tasks[i].Evidence=current.Evidence; source.Tasks[i].Reported=current.Reported; source.Tasks[i].Attempts+=current.Attempts; _=h.save(prefix+source.ID,source); break } }
- }
- return nil
 }

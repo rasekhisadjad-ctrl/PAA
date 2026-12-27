@@ -1,4 +1,4 @@
-# Meeting studio 3.1.5
+# Meeting studio 3.1.6
 
 - **FR-015** Opening the Windows EXE directly must expose startup progress before storage work, offer a manual address if the browser fails to appear, and protect existing profile data.
 
@@ -26,3 +26,5 @@
 - **FR-012** Enable Persian and English speech from a verified offline pack beside the Windows executable, independently of a successful setup download on the user’s workstation. Distinguish missing assets, synthesis errors and browser playback restrictions. Keep customer text local.
 
 - **FR-014** Label daily exports with the Tehran meeting date, the reviewed date and participant role. Apply this to past rooms and to manual and scheduled meetings. Render each action with owner, due date and status, carry open actions into the next daily and require the owner to report a new fact, blocker or next step without repeating another speaker.
+
+- **FR-016** For a recorded action assigned to a present virtual specialist, the host may explicitly authorize one read-only AI review using the selected room model, budget and authorized evidence, including after minutes. Save the actual returned review draft and time, never mark completion from model text or perform external writes. Host confirmation of specialist completion requires a nonempty evidence report. Repeated, stale, unauthorized and unassigned requests must not silently execute. The latest eligible daily carries open action state and review drafts into the next daily without rewriting historical rooms. Show the real draft and status in the UI and exports, distinguishing host-confirmed completion from AI review.
