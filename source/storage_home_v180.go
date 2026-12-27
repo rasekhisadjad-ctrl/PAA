@@ -37,6 +37,16 @@ func preparePersistentData(root string) (string, error) {
 	if legacyHasLargeMedia(legacy) {
 		return legacy, nil
 	}
+	if err := os.MkdirAll(dest, 0700); err != nil {
+		return "", err
+	}
+	if err := migrateLegacyFiles(legacy, dest); err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(filepath.Join(dest, "legacy-import.completed"), []byte("verified import from "+legacy+"\\n"), 0600); err != nil {
+		return "", err
+	}
+	return dest, nil
 }
 func legacyHasLargeMedia(root string) bool {
 	entries, err := os.ReadDir(root)
