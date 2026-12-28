@@ -1,8 +1,8 @@
 # Delivery and verification
 
-- [ ] T035 FR-017 Verify automatic writer framing, transcript, text-only controls, outcome panel and scoped follow-up results on real routes with a fixture model. Model quality and target VDI acceptance remain open.
+- [x] T035 FR-017 Verify automatic writer framing, transcript, text-only controls, outcome panel and scoped follow-up results on real routes with a fixture model. Model quality and target VDI acceptance remain open.
 
-- [ ] T034 FR-016 Verify immutable chronology across edited and archived dailies, scoped cross-tab cancellation, and controlled browser/race coverage; record each result separately.
+- [x] T034 FR-016 Verify immutable chronology across edited and archived dailies, scoped cross-tab cancellation, and controlled browser/race coverage; record each result separately.
 
 - [ ] T033 FR-016 Verify explicit specialist read-only action review, consent, budget, cancellation, ownership, persisted result and scoped daily carry-over. Live task quality and VDI remain open.
 

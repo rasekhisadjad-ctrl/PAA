@@ -1,6 +1,6 @@
 {
   "hashPolicy": "sha256-text-lf-v1",
-  "reason": "Review text-first meeting presentation and scoped specialist action continuity in candidate 3.1.8",
+  "reason": "Record successful controlled browser, Linux race and Windows candidate checks for 3.1.8",
   "reviewedAt": "2026-12-27T23:57:25.304199+00:00",
   "filesSha256": {
     ".agents/skills-inventory.json": "33e50137ddddd39f8e0efa06c637361ccd268786fa081d7b978adb7e8b586ef1",
@@ -24,7 +24,7 @@
     "RUN_DIAGNOSTICS.cmd": "9e43f92f305b07ac123d3a08d51a7460a051da72d1aadf8d890c5833ab934f70",
     "STOP_PRODUCT_ANALYSIS_AGENT.cmd": "4ce0d93dd7909d20b46d6cd84707c007d77a1158374e7bafb956c29def2078f2",
     "THIRD_PARTY_NOTICES.txt": "bb731c20f30d08ddc8e9a12d531cbee4f57148364d46c0210eab9a1579e8e1e1",
-    "WORKBOARD.md": "aab496e03f0f8dc9ee775bc746cec02ec59a2c5dd3204c2f2f3cbdc0af31f496",
+    "WORKBOARD.md": "c4e431e3714fd4982a2e6d8785021f4808c2da95b056fa404832b85df31a2116",
     "docs/ANALYST_GUIDE_FA.md": "bc59c8bbe9c25a6e24c3b3687f5778e1aa52fd2976bbaef45615893d5c94c61e",
     "docs/INSTALLATION_FA.md": "1d767e6b86dfacb99a81c1543c8ef1bad86dc2c2d3f8ae7556697c21c35529be",
     "docs/SOURCE_ASSET_NOTICE_FA.md": "86638b6a9f6aae7009077dab994e7c63948f4d9ff9798e53f47fee2c80a397f9",
@@ -711,10 +711,10 @@
     "specs/064-online-meetings/traceability.json": "e8becaaf91e7eeb121441a0bc544056d9b4716ebe910ab405d63b057bf5a38c7",
     "specs/065-meeting-studio/checklists/requirements.md": "740941d3511c5dbdb6b359d7335ec8b1f06c4fc864ce6e387e895ef9f1bb267c",
     "specs/065-meeting-studio/contracts/contract.md": "c6816d86e61440e3b92f80b378a48d9982e26e9cf2d923202ba528d604d12b73",
-    "specs/065-meeting-studio/convergence-report.md": "8a9901f4aa6e112f01f01118188e20bb38280ee2fd0dd97b5e3832a32aa9eb53",
+    "specs/065-meeting-studio/convergence-report.md": "ab812d45f8a890d5a2a2fba51640cb8af4324af3155f7bd474dd17f128c2f6c1",
     "specs/065-meeting-studio/plan.md": "803cda0ed3a9886b6de5b286fed09e80fd631bf80444f6ed7e7db2e5e8143340",
     "specs/065-meeting-studio/spec.md": "7b993050e22d7ce6e35cb3a3b76483d642a8a631baa5d448cc6e59595fbffbd3",
-    "specs/065-meeting-studio/tasks.md": "8cddfefae5e9af1ee675df3a812c2d67698757880d09bbadc495a853ac9ec8e8",
+    "specs/065-meeting-studio/tasks.md": "585b75aab9d7564d64bf952e2bc3a4b648d4fa742f33a4e35c02d052639c3fe1",
     "specs/065-meeting-studio/traceability.json": "6c9199ad0269e2dba18e266c1bfe2bb987365e7f782699ba5d49239fef754ae4"
   }
 }
