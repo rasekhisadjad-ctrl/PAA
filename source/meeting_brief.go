@@ -35,16 +35,51 @@ func (a *App) meetingBrief(u *User, m *meetingRoom, include bool) (string, bool)
 	a.store.mu.RLock()
 	defer a.store.mu.RUnlock()
 	s := a.store
-	if m.AnalysisID != 0 || !slices.Contains([]string{"team", "daily", "models", "swagger"}, m.Scope) ||
-		(u.WorkspaceMode == "team" && u.WorkspaceTeamID != m.TeamID) ||
-		!s.workspaceTeamAllowedLocked(u, m.TeamID) {
+	if m.AnalysisID != 0 || !slices.Contains([]string{"team", "daily", "models", "swagger"}, m.Scope) {
+		return "", false
+	}
+	allowed := func(id int) bool {
+		return id > 0 && (u.WorkspaceMode != "team" || u.WorkspaceTeamID == id) && s.workspaceTeamAllowedLocked(u, id) && s.hasTeamAccessLocked(u.ID, u.Role, id)
+	}
+	if m.WorkspaceWide {
+		if m.TeamID != 0 || m.Scope == "swagger" || (u.WorkspaceMode != "personal" && u.WorkspaceMode != "team") {
+			return "", false
+		}
+		if len(m.VisibleTeams) == 0 {
+			for _, team := range s.state.Teams {
+				if allowed(team.ID) {
+					m.VisibleTeams = append(m.VisibleTeams, team.ID)
+				}
+			}
+		}
+		if len(m.VisibleTeams) == 0 {
+			return "", false
+		}
+		for _, id := range m.VisibleTeams {
+			if !allowed(id) {
+				return "", false
+			}
+		}
+	} else if !allowed(m.TeamID) {
 		return "", false
 	}
 	if !include {
 		return "", true
 	}
-	team := s.teamByIDLocked(m.TeamID)
-	m.Source = assistantTeamTitle(*team)
+	visible := func(id int) bool {
+		if m.WorkspaceWide {
+			return slices.Contains(m.VisibleTeams, id)
+		}
+		return id == m.TeamID
+	}
+	if m.WorkspaceWide {
+		m.Source = "همهٔ تیم‌های مجاز"
+		if m.Locale == "en" {
+			m.Source = "All accessible teams"
+		}
+	} else {
+		m.Source = assistantTeamTitle(*s.teamByIDLocked(m.TeamID))
+	}
 	daily := m.Scope == "daily"
 	view := map[string]any{"team": m.Source, "scope": m.Scope, "workspace": u.WorkspaceMode}
 	if daily {
@@ -58,7 +93,7 @@ func (a *App) meetingBrief(u *User, m *meetingRoom, include bool) (string, bool)
 		activity := 0
 		for i := len(s.state.Runs) - 1; i >= 0; i-- {
 			r := s.state.Runs[i]
-			if r.TeamID != m.TeamID || r.Archived || r.SupersededByRunID != 0 || !a.workspaceRunAllowed(u, r) {
+			if !visible(r.TeamID) || r.Archived || r.SupersededByRunID != 0 || !a.workspaceRunAllowed(u, r) {
 				continue
 			}
 			statuses[r.Status]++
@@ -100,6 +135,9 @@ func (a *App) meetingBrief(u *User, m *meetingRoom, include bool) (string, bool)
 				continue
 			}
 			title := assistantLimitText(assistantAnalysisTitle(r, nil), 150)
+			if m.WorkspaceWide {
+				title = assistantLimitText(assistantTeamTitle(*s.teamByIDLocked(r.TeamID)), 70) + " · " + title
+			}
 			titles[r.ID] = title
 			row := map[string]any{"analysis": title, "currentStatus": r.Status}
 			if daily {
@@ -172,7 +210,7 @@ func (a *App) meetingBrief(u *User, m *meetingRoom, include bool) (string, bool)
 		count := 0
 		for i := len(s.state.SwaggerMonitorEvents) - 1; i >= 0; i-- {
 			e := s.state.SwaggerMonitorEvents[i]
-			if e.TeamID != m.TeamID || e.availabilityEvent() || daily && !m.onDay(e.CreatedAt) {
+			if !visible(e.TeamID) || e.availabilityEvent() || daily && !m.onDay(e.CreatedAt) {
 				continue
 			}
 			count++
@@ -186,7 +224,11 @@ func (a *App) meetingBrief(u *User, m *meetingRoom, include bool) (string, bool)
 				}
 				changes = append(changes, map[string]any{"operation": assistantLimitText(strings.SplitN(ch.Operation, "?", 2)[0], 130), "kind": ch.Kind, "field": assistantLimitText(ch.Field, 110), "breaking": ch.Breaking})
 			}
-			events = append(events, map[string]any{"at": e.CreatedAt, "comparison": e.comparisonStatus(), "count": e.changeCount(), "examples": changes})
+			event := map[string]any{"at": e.CreatedAt, "comparison": e.comparisonStatus(), "count": e.changeCount(), "examples": changes}
+			if m.WorkspaceWide {
+				event["team"] = assistantTeamTitle(*s.teamByIDLocked(e.TeamID))
+			}
+			events = append(events, event)
 		}
 		view["swaggerEvents"] = count
 		view["swaggerSample"] = events

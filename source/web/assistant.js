@@ -15,7 +15,7 @@ const paaAssistant = {
   timer: null,
 };
 async function asAPI(path, options = {}) {
-  const r = await fetch('/api/assistant/' + path, {
+  const r = await (options.body instanceof FormData&&typeof paaTransfers!=='undefined'?paaTransfers.transfer:fetch)('/api/assistant/' + path, {
     ...options,
     headers: {
       Authorization: 'Bearer ' + token(),
@@ -565,7 +565,7 @@ function asDeleteSaved(item) {
 }
 async function asDownloadSaved(item,index) {
   try {
-    const response=await fetch(paaExportURL('/api/assistant/private/'+item.id+'/files/'+index),{headers:{Authorization:'Bearer '+token()}});
+    const response=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)(paaExportURL('/api/assistant/private/'+item.id+'/files/'+index),{headers:{Authorization:'Bearer '+token()}});
     if (!response.ok) throw new Error(paaResponseMessage(await response.json().catch(()=>null),'دریافت فایل انجام نشد',response.status));
     const url=URL.createObjectURL(await response.blob());
     const link=asNode('a');link.href=url;link.download=item.files[index];link.click();

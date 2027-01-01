@@ -5,12 +5,13 @@ const paaSwaggerNotificationKinds = [
 ];
 
 function paaSwaggerNotificationTabs(surface, teamId=0) {
- const tabs = paaSwaggerNotificationKinds.map(([kind,label],index) =>
+ const kinds=surface==="bell"?[...paaSwaggerNotificationKinds,["meeting",paaLocalized("پیام‌های جلسه","Meeting messages")]]:paaSwaggerNotificationKinds;
+ const tabs = kinds.map(([kind,label],index) =>
   `<button type="button" class="btn ghost" role="tab" data-kind="${kind}" id="${surface}-${kind}-tab" aria-controls="${surface}-${kind}-panel" aria-selected="${index===0}" tabindex="${index===0?0:-1}">${paaT(label)}</button>`).join('');
- const panels = paaSwaggerNotificationKinds.map(([kind],index) =>
+ const panels = kinds.map(([kind],index) =>
   `<div role="tabpanel" id="${surface}-${kind}-panel" aria-labelledby="${surface}-${kind}-tab" ${index?'hidden':''}>
     ${surface==='monitor'? `<div class="paa-sw-report-actions"><button class="btn paa-sw-report-button" type="button" onclick="paaOpenSwaggerReport('${kind}',${teamId})">${paaT('گزارش‌گیری')}</button></div>`:''}
-    ${surface==='bell'?`<div class="paa-sw-bell-actions"><button class="btn small ghost" type="button" data-clear-swagger="${kind}" onclick="paaClearSwaggerBell(this)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg><span>${paaT(kind==='availability'?'پاک‌کردن اعلان‌های دسترسی':'پاک‌کردن اعلان‌های تغییرات')}</span></button></div>`:''}
+    ${surface==='bell'&&kind!=='meeting'?`<div class="paa-sw-bell-actions"><button class="btn small ghost" type="button" data-clear-swagger="${kind}" onclick="paaClearSwaggerBell(this)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg><span>${paaT(kind==='availability'?'پاک‌کردن اعلان‌های دسترسی':'پاک‌کردن اعلان‌های تغییرات')}</span></button></div>`:''}
     <div data-swagger-items="${kind}"><span class="paa-sw-muted">${paaT('در حال دریافت اعلان‌ها…')}</span></div>
    </div>`).join('');
  return `<div class="paa-sw-notification-tabs"><div role="tablist" aria-label="${paaT('اعلان‌های Swagger')}" onclick="paaSelectSwaggerNotificationTab(event)" onkeydown="paaSelectSwaggerNotificationTab(event)">${tabs}</div>${panels}</div>`;
@@ -35,6 +36,7 @@ function paaSelectSwaggerNotificationTab(event) {
   button.tabIndex = selected?0:-1;
   document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
  }
+ if(next.dataset.kind==="meeting")void meetingStudio.inbox(document.getElementById(next.getAttribute("aria-controls")));
  next.focus();
 }
 

@@ -40,6 +40,23 @@ def write_json(path, value):
     path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 
 
+def validate_vazirmatn_asset(root=ROOT):
+    font = root/'source/web/Vazirmatn.ttf'
+    license_file = root/'source/web/Vazirmatn-OFL.txt'
+    data = font.read_bytes()
+    license_text = license_file.read_text(encoding='utf-8')
+    if len(data) < 200_000 or data[:4] != b'\x00\x01\x00\x00':
+        raise ValueError('Embedded Vazirmatn asset is missing or invalid')
+    if 'SIL OPEN FONT LICENSE Version 1.1' not in license_text:
+        raise ValueError('Vazirmatn OFL 1.1 license text is missing')
+    return {
+        'name': 'Vazirmatn 33.0.3',
+        'sourceRevision': '6e553e33489a8f9dfaccc76860a2e3f3c1e66de7',
+        'sha256': hashlib.sha256(data).hexdigest(),
+        'licenseSHA256': hashlib.sha256(license_file.read_bytes()).hexdigest(),
+    }
+
+
 def go_test_counts(output):
     counts = dict.fromkeys(('pass','fail','skip'),0)
     for line in output.splitlines():
@@ -176,7 +193,7 @@ def check(browser=False, race=False):
         public = scan(history=False)
         report['checks'].append({'name':'public-scan','returncode':0 if public['success'] else 1,'log':'.artifacts/public-scan.json'})
         if race:
-            run_logged('race',['go','test','-race','-json','-count=1','-run','TestSDD|TestAssistantEdit|TestAssistantPersisted','./...'],report,cwd=ROOT/'source')
+            run_logged('race',['go','test','-race','-json','-count=1','-run','TestSDD|TestAssistantEdit|TestAssistantPersisted|TestMeeting|TestStudio','./...'],report,cwd=ROOT/'source')
         if browser:
             run_logged('browser',[sys.executable,'-X','utf8','quality/run-repository-browser.py'],report)
         report['success'] = all(c['returncode'] == 0 for c in report['checks'])
@@ -186,6 +203,7 @@ def check(browser=False, race=False):
 
 
 def build():
+    font_info = validate_vazirmatn_asset()
     compiler = subprocess.check_output(['go','version'],text=True).strip()
     if not re.search(r'\bgo'+re.escape(GO_VERSION)+r'\b',compiler):
         raise ValueError('Install the pinned Go '+GO_VERSION+' compiler before building')
@@ -196,7 +214,8 @@ def build():
     metadata = {'version':read_version(),'revision':git('rev-parse','HEAD'),
                 'dirty':bool(git('status','--porcelain')),'compiler':compiler,
                 'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),
-                'missingVisualAssets':[p for p in ['source/web/Vazirmatn-VariableFont_wght.ttf','source/web/Vazirmatn.ttf'] if not (ROOT/p).exists()],
+                'bundledVisualAssets':[font_info],
+                'missingVisualAssets':[],
                 'nativeAcceptance':'not implied by compilation'}
     write_json(out/'build.json',metadata)
     print('Built '+str(binary),flush=True)
@@ -211,7 +230,7 @@ def smoke():
     revision = git('rev-parse','HEAD')
     binary = ROOT/'dist/ProductAnalysisAgent.exe'
     report = {'revision':revision,'version':read_version(),'success':False,
-              'scope':'native Windows startup/SQLite/health only; not VDI, UI or live provider acceptance'}
+              'scope':'Windows background and foreground EXE, SQLite restart, health and HTML; excludes visible browser, VDI and live AI'}
     with tempfile.TemporaryDirectory(prefix='paa-native-') as temporary:
         root = Path(temporary)
         shutil.copyfile(binary,root/binary.name)
@@ -219,25 +238,36 @@ def smoke():
             sock.bind(('127.0.0.1',0));port = sock.getsockname()[1]
         env = dict(os.environ,PAA_DATA_HOME=str(root/'disposable-data'),
                    PAA_BIND='127.0.0.1:'+str(port),PAA_SWAGGER_AUTO='0')
-        process = subprocess.Popen([str(root/binary.name),'--background'],env=env,cwd=root)
+        base = 'http://127.0.0.1:'+str(port)
         try:
-            for _ in range(100):
-                if process.poll() is not None:
-                    raise ValueError('Native application exited before health was ready')
+            for args in (['--background'], []):
+                mode = 'background' if args else 'direct'
+                process = subprocess.Popen([str(root/binary.name), *args],env=env,cwd=root)
                 try:
-                    with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/api/health',timeout=.5) as response:
-                        health = json.load(response)
-                    if health.get('version') != read_version() or not (root/'disposable-data/paa.db').is_file():
-                        raise ValueError('Native health/version/SQLite check failed')
-                    report['success'] = True
-                    report['exeSHA256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
-                    return
-                except OSError:
-                    time.sleep(.15)
-            raise ValueError('Native health readiness timed out')
+                    deadline = time.monotonic() + 30
+                    while time.monotonic() < deadline:
+                        if process.poll() is not None:
+                            raise ValueError(mode+' application exited before health was ready')
+                        try:
+                            with urllib.request.urlopen(base+'/api/health',timeout=.5) as response:
+                                health = json.load(response)
+                            break
+                        except OSError:
+                            time.sleep(.15)
+                    else:
+                        raise ValueError(mode+' health readiness timed out')
+                    if health.get('version') != read_version() or health.get('status') != 'ok' or not (root/'disposable-data/paa.db').is_file():
+                        raise ValueError(mode+' health/version/SQLite check failed')
+                    with urllib.request.urlopen(base+'/',timeout=5) as page:
+                        if b'<html' not in page.read().lower():
+                            raise ValueError(mode+' HTML unavailable')
+                    print(mode+' Windows EXE: health, SQLite and HTML passed',flush=True)
+                finally:
+                    if process.poll() is None:
+                        process.terminate();process.wait(timeout=10)
+            report['success'] = True
+            report['exeSHA256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
         finally:
-            if process.poll() is None:
-                process.terminate();process.wait(timeout=10)
             write_json(ROOT/'.artifacts/native-smoke.json',report)
 
 
@@ -245,6 +275,7 @@ def create_package(root, revision):
     def load(name):
         return json.loads((root/name).read_text(encoding='utf-8'))
     require_checks(load('.artifacts/checks.json'),revision)
+    font_info = validate_vazirmatn_asset(root)
     build_info = load('dist/build.json')
     binary = root/'dist/ProductAnalysisAgent.exe'
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
@@ -261,7 +292,7 @@ def create_package(root, revision):
     files = {'ProductAnalysisAgent.exe':binary}
     for name in ['START_PRODUCT_ANALYSIS_AGENT.cmd','STOP_PRODUCT_ANALYSIS_AGENT.cmd','START_PAA_SILENT.vbs',
                  'ENABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','DISABLE_BACKGROUND_MONITOR_ON_LOGIN.cmd','LICENSE','THIRD_PARTY_NOTICES.txt',
-                 'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt']:
+                 'docs/INSTALLATION_FA.md','docs/SOURCE_ASSET_NOTICE_FA.md','source/web/NotoSans-LICENSE.txt','source/web/Vazirmatn-OFL.txt']:
         files[Path(name).name] = root/name
     payload = {}
     for name,file in files.items():
@@ -271,6 +302,7 @@ def create_package(root, revision):
     manifest = {'version':read_version(root),'sourceRevision':revision,'target':'windows/amd64',
                 'compiler':build_info['compiler'],'status':'release candidate; publication requires successful full release workflow',
                 'files':{name:hashlib.sha256(data).hexdigest() for name,data in sorted(payload.items())},
+                'bundledVisualAssets':build_info.get('bundledVisualAssets',[font_info]),
                 'missingVisualAssets':build_info.get('missingVisualAssets',[]),
                 'acceptanceLimit':'Native startup is not Windows VDI, live AI/OAuth or target monorepo acceptance.'}
     payload['release-manifest.json'] = (json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8')

@@ -1,0 +1,103 @@
+name: Check portable Windows speech dependencies
+on:
+  push:
+    branches: [feat/065-meeting-studio]
+    paths: [.github/workflows/voice-check.yml, source/meeting_portable.go, source/meeting_portable_test.go, source/meeting_quiet_windows.go]
+permissions:
+  contents: read
+jobs:
+  voices:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Run clean repository checks and real synthesis against fixed public assets
+        shell: pwsh
+        env:
+          PAA_TEST_PORTABLE_VOICES: '1'
+          PAA_SPEECH_FIXTURE_OUT: ${{ runner.temp }}/speech-pilot
+        run: ./scripts/paa.ps1 check
+      - name: Show concise voice-check failures
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($name in @('go','vet','javascript')) {
+            $path = ".artifacts/$name.log"
+            if (Test-Path $path) {
+              Write-Output "--- $name"
+              Select-String -Path $path -Pattern 'FAIL|Error|_test.go:[0-9]+|SPEECH|invalid voice' | Select-Object -Last 80 | ForEach-Object { $_.Line }
+            }
+          }
+
+      - name: Gather upstream sources and notices for the separate offline speech pack
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/speech-pilot
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $items = @{
+            'piper-source.zip' = 'https://codeload.github.com/rhasspy/piper/zip/refs/tags/2023.11.14-2'
+            'phonemize-source.zip' = 'https://codeload.github.com/rhasspy/piper-phonemize/zip/fccd4f335aa68ac0b72600822f34d84363daa2bf'
+            'espeak-source.zip' = 'https://codeload.github.com/rhasspy/espeak-ng/zip/0f65aa301e0d6bae5e172cc74197d32a6182200f'
+            'fmt-source.zip' = 'https://codeload.github.com/fmtlib/fmt/zip/refs/tags/10.0.0'
+            'spdlog-source.zip' = 'https://codeload.github.com/gabime/spdlog/zip/refs/tags/v1.12.0'
+            'onnxruntime-license.txt' = 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.1/LICENSE'
+            'onnxruntime-notices.txt' = 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.1/ThirdPartyNotices.txt'
+          }
+          foreach ($item in $items.GetEnumerator()) {
+            Invoke-WebRequest -Uri $item.Value -OutFile $item.Key -MaximumRetryCount 2 -RetryIntervalSec 4
+            if ((Get-Item $item.Key).Length -lt 500) { throw 'Empty source or notice' }
+          }
+          $items | ConvertTo-Json | Set-Content -Encoding utf8 sources.json
+          @'
+          Unmodified Piper Windows 2023.11.14-2 and piper-phonemize (Michael Hansen, MIT).
+          eSpeak NG is covered by GPL version 3 or later. See espeak-source.zip for COPYING and source.
+          Corresponding code, license texts and build scripts accompany this runtime in the source archives.
+          For the historical builds use the enclosed snapshots for floating master references.
+          ONNX Runtime 1.14.1 (Microsoft, MIT) https://github.com/microsoft/onnxruntime/tree/v1.14.1
+          Language models from https://huggingface.co/rhasspy/piper-voices/tree/375a0fe641dea077c2a47b4e9a056d6da521eed3
+          Amir and Ganji (Persian, CC0 datasets), LJSpeech (English, public domain dataset).
+          Sample recordings use fixed synthetic test sentences. No user audio or meeting data.
+          '@ | Set-Content -Encoding utf8 NOTICE.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: offline-runtime
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/speech-pilot/piper_windows_amd64.zip
+            ${{ runner.temp }}/speech-pilot/*-source.zip
+            ${{ runner.temp }}/speech-pilot/onnxruntime-*.txt
+            ${{ runner.temp }}/speech-pilot/sources.json
+            ${{ runner.temp }}/speech-pilot/NOTICE.txt
+            ${{ runner.temp }}/speech-pilot/*.wav
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: offline-amir
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/speech-pilot/fa_IR-amir-medium.onnx*
+            ${{ runner.temp }}/speech-pilot/NOTICE.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: offline-ganji
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/speech-pilot/fa_IR-ganji-medium.onnx*
+            ${{ runner.temp }}/speech-pilot/NOTICE.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: offline-english
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/speech-pilot/en_US-ljspeech-medium.onnx*
+            ${{ runner.temp }}/speech-pilot/NOTICE.txt

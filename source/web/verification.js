@@ -101,7 +101,7 @@ function paaMountVerification() {
   frame.hidden=true;
   status.textContent=t('در حال آماده‌سازی پیش‌نمایش…','Preparing preview…');
   try {
-   const r=await fetch(endpoint+'?'+parameters('html',true),{headers:{Authorization:'Bearer '+token()},signal:request.signal,cache:'no-store'});
+   const r=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)(endpoint+'?'+parameters('html',true),{headers:{Authorization:'Bearer '+token()},signal:request.signal,cache:'no-store'});
    if (!r.ok) throw new Error(paaResponseMessage(await r.json().catch(()=>null),'پیش‌نمایش آماده نشد.',r.status));
    const blob=await r.blob();
    if(request.signal.aborted||detached)return;

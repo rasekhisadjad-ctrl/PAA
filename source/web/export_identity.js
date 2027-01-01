@@ -10,7 +10,7 @@ function paaExportURL(path){
 async function paaSaveResponse(url,name){
  const end=paaBeginWait();
  try{
-  const r=await fetch(url,{headers:{Authorization:`Bearer ${token()}`},cache:'no-store'});
+  const r=await (typeof paaTransfers==='undefined'?fetch:paaTransfers.transfer)(url,{headers:{Authorization:`Bearer ${token()}`},cache:'no-store'});
   if(!r.ok){toast(paaResponseMessage(await r.json().catch(()=>null),'دریافت فایل موفق نبود.',r.status),'error');return}
   const disposition=r.headers.get('Content-Disposition')||'';
   const serverName=disposition.match(/filename\s*=\s*"([^"]+)"|filename\s*=\s*([^;]+)/i);

@@ -2,9 +2,9 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,19 +19,41 @@ func swaggerAutomaticMonitoringEnabled() bool {
 }
 
 func main() {
-	// If an instance is already listening, do not initialize SQLite twice.
-	existing := http.Client{Timeout: 600 * time.Millisecond}
-	if response, pingErr := existing.Get("http://127.0.0.1:8765/api/health"); pingErr == nil {
-		defer response.Body.Close()
-		if response.StatusCode == 200 {
-			// Do not open a stale or unrelated backend when upgrading.
-			var health map[string]any
-			if json.NewDecoder(response.Body).Decode(&health) == nil && health["app"] == "Product Analysis Agent" && health["version"] == appVersion {
-				openBrowser("http://127.0.0.1:8765")
-				return
+	defer clearSpeechRuntime()
+	background := len(os.Args) > 1 && os.Args[1] == "--background"
+	addr := strings.TrimSpace(os.Getenv("PAA_BIND"))
+	if addr == "" {
+		addr = "127.0.0.1:8765"
+	}
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		fatalUI(err.Error())
+		return
+	}
+	var gate *launchGate
+	var stopped chan error
+	// Team hosts still use app.start with its mandatory TLS checks.
+	if host == "localhost" || net.ParseIP(host).IsLoopback() {
+		listener, bindErr := net.Listen("tcp", addr)
+		if bindErr != nil {
+			base := "http://" + addr
+			if matchingServer(base) {
+				if !background {
+					launchBrowser(base, nil)
+				}
+			} else {
+				fatalUI("پورت برنامه در دسترس نیست. نسخهٔ قبلی یا برنامهٔ دیگری ممکن است فعال باشد.\nCannot start PAA on " + addr + ". Check for a running instance.\n" + bindErr.Error())
 			}
-			fatalUI("An older PAA server is running on port 8765. Stop it before opening this release.")
 			return
+		}
+		defer listener.Close()
+		addr = listener.Addr().String()
+		gate = newLaunchGate()
+		stopped = make(chan error, 1)
+		srv := &http.Server{Handler: gate, ReadHeaderTimeout: 15 * time.Second}
+		go func() { stopped <- srv.Serve(listener) }()
+		if !background {
+			go launchBrowser("http://"+addr, gate.visited)
 		}
 	}
 	exe, err := os.Executable()
@@ -40,11 +62,13 @@ func main() {
 		return
 	}
 	root := filepath.Dir(exe)
+	gate.stage("بررسی و انتقال داده‌ها / Checking local data")
 	dataDir, err := preparePersistentData(root)
 	if err != nil {
 		fatalUI("Data migration failed: " + err.Error())
 		return
 	}
+	gate.stage("بازیابی اطلاعات / Checking pending imports and backups")
 	if err := applyPendingLegacyImport(dataDir); err != nil {
 		fatalUI("Legacy import stopped safely: " + err.Error())
 		return
@@ -62,7 +86,6 @@ func main() {
 		}
 		_ = os.Remove(filepath.Join(dataDir, ".pending-restore.paabackup"))
 	}
-	ensureLocalVazirmatnFont(dataDir, root)
 	_ = os.Setenv("PAA_DATA_HOME", dataDir)
 	_ = os.Setenv("PAA_SQLITE", "1")
 	_ = os.MkdirAll(filepath.Join(dataDir, "logs"), 0700)
@@ -71,6 +94,7 @@ func main() {
 		log.SetOutput(lf)
 		defer lf.Close()
 	}
+	gate.stage("بارگذاری پایگاه داده / Loading SQLite and saved files")
 	store, err := NewStore(root)
 	if err != nil {
 		log.Printf("store init failed: %v", err)
@@ -87,16 +111,12 @@ func main() {
 	}
 	store.mu.Unlock()
 	app := &App{store: store, root: root}
-	background := len(os.Args) > 1 && os.Args[1] == "--background"
-	if background {
-		client := http.Client{Timeout: 1500 * time.Millisecond}
-		if resp, e := client.Get("http://127.0.0.1:8765/api/health"); e == nil {
-			resp.Body.Close()
-			if resp.StatusCode == 200 {
-				return
-			}
-		}
+	if gate != nil {
+		gate.stage("آماده‌سازی رابط / Preparing interface")
+		gate.ready(app.routes())
+		gate.stage("آماده / Ready")
 	}
+	go ensureLocalVazirmatnFont(dataDir, root)
 	// Respect the user's per-team monitor Enabled and IntervalSeconds settings.
 	// Monitoring is ON by default; only an explicit diagnostic opt-out may pause it.
 	if swaggerAutomaticMonitoringEnabled() {
@@ -105,26 +125,15 @@ func main() {
 	} else {
 		log.Print("Swagger automatic monitoring temporarily paused by explicit PAA_SWAGGER_AUTO=0")
 	}
+	go app.meetingScheduleLoop()
 	go app.autoBackupLoop()
-	addr := "127.0.0.1:8765"
-	if bind := strings.TrimSpace(os.Getenv("PAA_BIND")); bind != "" {
-		addr = bind
+	log.Printf("Product Analysis Agent %s listening on %s", appVersion, addr)
+	if gate != nil {
+		err = <-stopped
+	} else {
+		err = app.start(addr)
 	}
-	log.Printf("Product Analysis Agent %s starting at http://%s", appVersion, addr)
-	if !background {
-		go func() {
-			for i := 0; i < 30; i++ {
-				time.Sleep(250 * time.Millisecond)
-				resp, err := http.Get("http://127.0.0.1:8765/api/health")
-				if err == nil {
-					resp.Body.Close()
-					openBrowser("http://127.0.0.1:8765")
-					return
-				}
-			}
-		}()
-	}
-	if err := app.start(addr); err != nil {
+	if err != nil {
 		log.Printf("server stopped: %v", err)
 		fatalUI(fmt.Sprintf("Product Analysis Agent could not start:\n%v\n\nSee application data logs app.log", err))
 	}

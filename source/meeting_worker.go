@@ -47,7 +47,14 @@ func (a *App) bindMeeting(token string, u User, w *meetingWorker) func() {
 func (a *App) workerActive(key string) bool { _, ok := a.meetingWorkers.Load(key); return ok }
 
 func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m meetingRoom) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	// Peer routing can reorder the queue while the creation response is encoded.
+	m.Pending = append([]string(nil), m.Pending...)
+	// Keep a deadline per model call, with the existing hard turn limit.
+	timeout := 5 * time.Minute
+	if m.Autonomous || m.Provider == enterpriseProvider {
+		timeout = 16 * 5 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	worker := &meetingWorker{m.ID, cancel}
 	unbind := a.bindMeeting(token, u, worker)
 	a.meetingWorkers.Store(key, worker)
@@ -76,7 +83,11 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 			}
 		}()
 		m.Working = false
-		for i := 0; i < 12 && len(m.Pending) > 0 && m.QuestionTo != "host"; i++ {
+		limit := 12
+		if m.Autonomous {
+			limit = 16
+		}
+		for i := 0; i < limit && len(m.Pending) > 0 && m.QuestionTo != "host"; i++ {
 			if ctx.Err() != nil || !a.assistantScopeCurrent(token, u) {
 				break
 			}
@@ -89,20 +100,14 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 				break
 			}
 			role := m.Pending[0]
+			a.loadContract(&u, &m, role)
 			answer, e := a.meetingReply(ctx, cfg, &u, &m, role, evidence, m.Locale)
 			if e == errMeetingBudget {
 				m.WorkerNote = "budget"
 				break
 			}
 			if e != nil && ctx.Err() == nil {
-				switch aiFailureClass(e) {
-				case "RATE_LIMIT":
-					m.WorkerNote = "429"
-				case "TRANSPORT_OR_TIMEOUT", "HTTP_TIMEOUT":
-					m.WorkerNote = "disconnect"
-				default:
-					m.WorkerNote = "provider"
-				}
+				m.WorkerNote = meetingFailure(e)
 				break
 			}
 			if ctx.Err() != nil || strings.TrimSpace(answer) == "" || !a.assistantScopeCurrent(token, u) {
@@ -137,4 +142,37 @@ func (a *App) startMeetingWorker(h *assistantHub, u User, token, key string, m m
 		m.Updated = nowISO()
 		_ = h.save(key, m)
 	}()
+}
+
+func meetingFailure(err error) string {
+	switch aiFailureClass(err) {
+	case "RATE_LIMIT":
+		return "429"
+	case "AUTH_OR_PERMISSION":
+		return "permission"
+	case "INCOMPLETE_OUTPUT":
+		return "length"
+	case "INVALID_REQUEST":
+		return "request"
+	case "TRANSPORT_OR_TIMEOUT", "HTTP_TIMEOUT":
+		return "disconnect"
+	case "EMPTY_MODEL_OUTPUT":
+		return "empty"
+	}
+	return "provider"
+}
+func meetingFailureText(code, locale string) string {
+	messages := map[string][2]string{
+		"permission": {"اعتبار اتصال و مجوز مدل را در تنظیمات بررسی کنید.", "Check connection credentials and model permissions."},
+		"length":     {"پاسخ ناقص بود. سقف خروجی مدل را بررسی کنید.", "Incomplete reply. Check the model output limit."},
+		"request":    {"سرویس مدل درخواست را نپذیرفت. تنظیمات مدل را بررسی کنید.", "The provider rejected the request. Check model settings."},
+		"429":        {"محدودیت درخواست مدل. کمی بعد دوباره تلاش کنید.", "Model rate limit. Retry later."},
+		"empty":      {"مدل متن پاسخ را برنگرداند.", "No text returned by the model."},
+		"disconnect": {"اتصال قطع شد یا مهلت پاسخ به پایان رسید.", "Connection lost or response timed out."},
+		"provider":   {"پاسخ مدل دریافت نشد.", "Model reply unavailable."},
+	}
+	if locale == "en" {
+		return messages[code][1] + " The turn is saved."
+	}
+	return messages[code][0] + " نوبت حفظ شد."
 }

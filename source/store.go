@@ -210,11 +210,12 @@ func (s *Store) fixStateLocked() {
 			s.state.AIConnections[i].EncIDToken = ""
 		}
 	}
+	var paths legacyFileIndex
 	for i := range s.state.Swagger {
-		s.state.Swagger[i].Path = s.resolveLegacyPath(s.state.Swagger[i].Path, s.state.Swagger[i].Filename)
+		s.state.Swagger[i].Path = paths.resolve(s, s.state.Swagger[i].Path, s.state.Swagger[i].Filename)
 	}
 	for i := range s.state.Sources {
-		s.state.Sources[i].Path = s.resolveLegacyPath(s.state.Sources[i].Path, s.state.Sources[i].Filename)
+		s.state.Sources[i].Path = paths.resolve(s, s.state.Sources[i].Path, s.state.Sources[i].Filename)
 	}
 
 	// Repair invariants after upgrades. Older builds could display a Swagger version
@@ -240,7 +241,7 @@ func (s *Store) repairSwaggerStateLocked() {
 			}
 			// Recompute endpoint metadata when legacy state did not store it.
 			if v.Path != "" {
-				if _, err := os.Stat(v.Path); err == nil && v.EndpointCount <= 0 {
+				if v.EndpointCount <= 0 {
 					if snap, err := parseSwaggerFile(v.Path); err == nil {
 						v.EndpointCount = len(snap.Endpoints)
 						if v.OpenAPIVersion == "" {
@@ -333,7 +334,15 @@ func (s *Store) repairAIStateLocked() {
 	}
 }
 
+// One lazy index per load, instead of walking the entire profile for each missing file.
+type legacyFileIndex map[string]string
+
 func (s *Store) resolveLegacyPath(oldPath, filename string) string {
+	var paths legacyFileIndex
+	return paths.resolve(s, oldPath, filename)
+}
+
+func (paths *legacyFileIndex) resolve(s *Store, oldPath, filename string) string {
 	if oldPath != "" {
 		if _, err := os.Stat(oldPath); err == nil {
 			return oldPath
@@ -348,17 +357,20 @@ func (s *Store) resolveLegacyPath(oldPath, filename string) string {
 	if filename == "" {
 		return oldPath
 	}
-	var found string
-	_ = filepath.WalkDir(s.dataDir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || found != "" || d.IsDir() {
+	if *paths == nil {
+		index := make(legacyFileIndex)
+		_ = filepath.WalkDir(s.dataDir, func(path string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				key := strings.ToLower(d.Name())
+				if index[key] == "" {
+					index[key] = path
+				}
+			}
 			return nil
-		}
-		if strings.EqualFold(d.Name(), filepath.Base(filename)) {
-			found = path
-		}
-		return nil
-	})
-	if found != "" {
+		})
+		*paths = index
+	}
+	if found := (*paths)[strings.ToLower(filepath.Base(filename))]; found != "" {
 		return found
 	}
 	return oldPath
